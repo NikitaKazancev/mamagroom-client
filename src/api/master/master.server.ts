@@ -6,24 +6,28 @@ import { masterApi, MasterDto } from './master.api'
 
 export const postMaster = async (formData: FormData) => {
 	const res = await masterApi.post(formData)
-	revalidateTag(REVALIDATE_TAGS.masters)
+	if (res) revalidateTag(REVALIDATE_TAGS.masters)
 
 	return res
 }
 
 export const putMaster = async (formData: FormData, initialData: MasterDto) => {
 	const res = await masterApi.put(initialData.id, formData)
-	revalidateTag(REVALIDATE_TAGS.masters)
+	if (res) revalidateTag(REVALIDATE_TAGS.masters)
 
 	return res
 }
 
 export const deleteMaster = async (id: string) => {
-	await masterApi.delete(id)
+	const result = await masterApi.delete(id)
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.masters)
+	return true
 }
 
 export const recoverMaster = async (data: MasterDto) => {
-	await masterApi.put(data.id, { ...data, isDeleted: false })
+	const result = await masterApi.put(data.id, { ...data, isDeleted: false })
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.masters)
+	return true
 }

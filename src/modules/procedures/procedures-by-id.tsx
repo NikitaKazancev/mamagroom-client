@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation'
 import { jsonLd } from '@/utils/json-ld'
 import { breedApi } from '@/api/breed/breed.api'
 import { priceApi } from '@/api/price/price.api'
@@ -23,6 +24,7 @@ export default async function ProceduresById({
 		mainImagePageType: `pages/${type}`,
 	})
 	const breed = await breedApi.findById(id)
+	if (!breed || (breed.type === 'cat') !== (type === 'cats')) notFound()
 	const prices = await priceApi.findMany({
 		breedId: id,
 		isDeleted: false,
@@ -33,19 +35,19 @@ export default async function ProceduresById({
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
 			name: breed?.name,
-			url: `${LINKS.site.url}/${locale}/dogs/${id}`,
+			url: `${LINKS.site.url}/${locale}/${type}/${id}`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: breed?.name,
-			url: `${LINKS.site.url}/${locale}/dogs/${id}#main`,
+			url: `${LINKS.site.url}/${locale}/${type}/${id}#main`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: breed?.name,
-			url: `${LINKS.site.url}/${locale}/dogs/${id}#prices`,
+			url: `${LINKS.site.url}/${locale}/${type}/${id}#prices`,
 		},
 	] as any[]
 
@@ -63,7 +65,10 @@ export default async function ProceduresById({
 	return (
 		<>
 			<UseTranslation />
-			<ImageSectionWithoutChange title={breed?.name} fileUrl={mainImageUrl} />
+			<ImageSectionWithoutChange
+				title={breed?.name}
+				fileUrl={mainImageUrl}
+			/>
 			<Prices id={id} type={type} />
 
 			{schemas.map((schema, index) => (

@@ -12,6 +12,7 @@ export type Procedure = {
 }
 
 export type ProcedureDto = {
+	id?: string
 	language: Language
 	name: string
 	description?: string
@@ -29,12 +30,20 @@ class ProcedureApi {
 		isDeleted?: boolean
 	}) {
 		const url = `/${this.url}?${basicQueryParams({ language, isDeleted })}`
-		return ((await request({ url, revalidateTag: 'procedures' })) as Procedure[]) ?? []
+		return (
+			((await request({
+				url,
+				revalidateTag: 'procedures',
+			})) as Procedure[]) ?? []
+		)
 	}
 
 	async findById(id: string) {
 		const url = `/${this.url}/${id}`
-		const data = (await request({ url, revalidateTag: 'procedures' })) as Procedure
+		const data = (await request({
+			url,
+			revalidateTag: 'procedures',
+		})) as Procedure
 
 		if (data) {
 			return data

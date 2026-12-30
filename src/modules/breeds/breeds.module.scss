@@ -2,7 +2,7 @@
 	@apply flex gap-4 justify-between items-end;
 
 	.breedTypes {
-		@apply flex gap-2 items-center;
+		@apply flex flex-wrap gap-2 items-center;
 
 		.filterButton {
 			@apply px-4 py-2 rounded-lg transition-all duration-200 bg-white text-gray-800;
@@ -134,4 +134,8 @@
 			}
 		}
 	}
+}
+
+.procedureActions {
+	left: -3.25rem !important;
 }

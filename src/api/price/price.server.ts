@@ -12,7 +12,7 @@ export const postPrice = async (
 	const data = objectFromFormData(formData)
 
 	const res = await priceApi.post({ ...permanentData, ...data })
-	revalidateTag(REVALIDATE_TAGS.prices)
+	if (res) revalidateTag(REVALIDATE_TAGS.prices)
 
 	return res
 }
@@ -21,17 +21,21 @@ export const putPrice = async (formData: FormData, initialData: PriceDto) => {
 	const data = objectFromFormData(formData)
 
 	const res = await priceApi.put(initialData.id, { ...initialData, ...data })
-	revalidateTag(REVALIDATE_TAGS.prices)
+	if (res) revalidateTag(REVALIDATE_TAGS.prices)
 
 	return res
 }
 
 export const deletePrice = async (id: string) => {
-	await priceApi.delete(id)
+	const result = await priceApi.delete(id)
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.prices)
+	return true
 }
 
 export const recoverPrice = async (data: PriceDto) => {
-	await priceApi.put(data.id, { ...data, isDeleted: false })
+	const result = await priceApi.put(data.id, { ...data, isDeleted: false })
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.prices)
+	return true
 }

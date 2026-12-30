@@ -34,6 +34,12 @@ export const SettingsProcedureForm = ({
 				required
 				value={localData.name}
 			/>
+			<Input
+				name='description'
+				title='Описание'
+				value={localData.description ?? ''}
+				onChange={onChange}
+			/>
 		</>
 	)
 }

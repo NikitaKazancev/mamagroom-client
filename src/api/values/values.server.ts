@@ -6,24 +6,28 @@ import { valueApi, ValueDto } from './values.api'
 
 export const postValue = async (formData: FormData) => {
 	const res = await valueApi.post(formData)
-	revalidateTag(REVALIDATE_TAGS.values)
+	if (res) revalidateTag(REVALIDATE_TAGS.values)
 
 	return res
 }
 
 export const putValue = async (formData: FormData, initialData: ValueDto) => {
 	const res = await valueApi.put(initialData.id, formData)
-	revalidateTag(REVALIDATE_TAGS.values)
+	if (res) revalidateTag(REVALIDATE_TAGS.values)
 
 	return res
 }
 
 export const deleteValue = async (id: string) => {
-	await valueApi.delete(id)
+	const result = await valueApi.delete(id)
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.values)
+	return true
 }
 
 export const recoverValue = async (data: ValueDto) => {
-	await valueApi.put(data.id, { ...data, isDeleted: false })
+	const result = await valueApi.put(data.id, { ...data, isDeleted: false })
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.values)
+	return true
 }

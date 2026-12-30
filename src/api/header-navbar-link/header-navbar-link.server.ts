@@ -15,7 +15,7 @@ export const postHeaderNavbarLink = async (
 	const data = objectFromFormData(formData)
 
 	const res = await headerNavbarLinkApi.post({ ...permanentData, ...data })
-	revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	if (res) revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
 
 	return res
 }
@@ -27,17 +27,21 @@ export const putHeaderNavbarLink = async (
 	const data = objectFromFormData(formData)
 
 	const res = await headerNavbarLinkApi.put({ ...initialData, ...data })
-	revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	if (res) revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
 
 	return res
 }
 
 export const deleteHeaderNavbarLink = async (id: string) => {
-	await headerNavbarLinkApi.delete(id)
+	const result = await headerNavbarLinkApi.delete(id)
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	return true
 }
 
 export const recoverHeaderNavbarLink = async (data: HeaderNavbarLinkDto) => {
-	await headerNavbarLinkApi.put({ ...data, isDeleted: false })
+	const result = await headerNavbarLinkApi.put({ ...data, isDeleted: false })
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	return true
 }

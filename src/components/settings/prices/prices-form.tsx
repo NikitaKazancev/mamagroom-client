@@ -37,6 +37,7 @@ export const SettingsPriceForm = ({
 	return (
 		<>
 			<Select
+				required
 				name='procedureId'
 				onChange={onChange}
 				title='Процедура'
@@ -51,7 +52,7 @@ export const SettingsPriceForm = ({
 				name='weight'
 				title='Вес'
 				type='number'
-				value={localData.weight}
+				value={localData.weight ?? ''}
 				onChange={onChange}
 			/>
 			<Input
@@ -74,14 +75,14 @@ export const SettingsPriceForm = ({
 				name='maxPrice'
 				title='Максимальная цена'
 				type='number'
-				value={localData.maxPrice}
+				value={localData.maxPrice ?? ''}
 				onChange={onChange}
 			/>
 			<TextArea
 				name='description'
 				title='Описание'
 				id={textareaId}
-				value={localData.description}
+				value={localData.description ?? ''}
 				onChange={onChange}
 			/>
 		</>

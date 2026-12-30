@@ -40,26 +40,33 @@ const fetchData = async ({
 	revalidateTag?: RevalidateTag
 	auth?: boolean
 }): Promise<unknown> => {
-	const freshImages =
+	const token = getToken()
+	if (auth && !token) return undefined
+	const catalog =
 		revalidateTag &&
-		['files', 'values', 'masters', 'main-slider'].includes(revalidateTag) &&
-		getToken()
+		!['constants', 'files', 'reviews'].includes(revalidateTag)
 	const config: RequestInit =
-		auth || freshImages || !revalidateTag
+		auth || token || !revalidateTag
 			? { cache: 'no-store' }
-			: { next: { revalidate: PUBLIC_TTL_SECONDS, tags: [revalidateTag] } }
-
-	if (auth) {
-		const token = getToken()
-		if (!token) return undefined
-		config.headers = { Authorization: `Bearer ${token}` }
+			: {
+					next: {
+						revalidate: PUBLIC_TTL_SECONDS,
+						tags: [revalidateTag],
+					},
+				}
+	if (token && (auth || catalog))
+		config.headers = { Authorization: 'Bearer ' + token }
+	try {
+		const target = SERVER_URL + url
+		let result = await fetch(target, config)
+		if (result.status === 401 && !auth && token && catalog) {
+			result = await fetch(target, { cache: 'no-store' })
+		}
+		return result.ok ? await result.json() : undefined
+	} catch {
+		console.error('Failed to load ' + url)
+		return undefined
 	}
-
-	return await fetch(`${SERVER_URL}${url}`, config)
-		.then(res => (res.ok ? res.json() : undefined))
-		.catch(error =>
-			console.error(`Error fetching url "${url}": `, error.message)
-		)
 }
 
 const mutation = async ({

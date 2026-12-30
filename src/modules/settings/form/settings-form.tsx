@@ -21,7 +21,7 @@ import { postMaster, putMaster } from '@/api/master/master.server'
 import { PriceDto } from '@/api/price/price.api'
 import { postPrice, putPrice } from '@/api/price/price.server'
 import { ProcedureDto } from '@/api/procedure/procedure.api'
-import { postProcedure } from '@/api/procedure/procedure.server'
+import { postProcedure, putProcedure } from '@/api/procedure/procedure.server'
 import { ReviewDto } from '@/api/review/review.api'
 import { postReview, putReview } from '@/api/review/review.server'
 import { VacancyDto } from '@/api/vacancy/vacancy.api'
@@ -210,6 +210,8 @@ export const SettingsForm = () => {
 		} else if (type === 'procedure') {
 			if (method === 'post') {
 				result = await postProcedure(formData, data as ProcedureDto)
+			} else {
+				result = await putProcedure(formData, data as ProcedureDto)
 			}
 		} else if (type === 'master') {
 			if (method === 'post') {
@@ -235,7 +237,7 @@ export const SettingsForm = () => {
 			toast.error(
 				imageForm
 					? 'Не удалось сохранить. Проверьте поля и изображение.'
-					: 'Произошла ошибка.\nСкорее всего такой элемент уже существует',
+					: 'Не удалось сохранить. Проверьте поля, права доступа и возможные дубликаты.',
 				{
 					id: toastId,
 				}
@@ -259,10 +261,18 @@ export const SettingsForm = () => {
 				<div className={styles.header}>
 					<h3 className={styles.title}>{formTitle}</h3>
 					<button>
-						<ExitIcon className={styles.exit} theme='dark' onClick={hide} />
+						<ExitIcon
+							className={styles.exit}
+							theme='dark'
+							onClick={hide}
+						/>
 					</button>
 				</div>
-				<form onSubmit={handleSubmit} className={styles.form} ref={form}>
+				<form
+					onSubmit={handleSubmit}
+					className={styles.form}
+					ref={form}
+				>
 					<div className={styles.fields}>
 						{Component && (
 							<Component

@@ -46,6 +46,14 @@ export const SettingsReviewForm = ({
 				onChange={onChange}
 				required
 			/>
+			<Input
+				name='rating'
+				title='Оценка от 1 до 5'
+				type='number'
+				value={localData.rating}
+				onChange={onChange}
+				required
+			/>
 			<TextArea
 				name='description'
 				title='Описание'

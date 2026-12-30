@@ -1,3 +1,4 @@
+import { procedureApi } from '@/api/procedure/procedure.api'
 import { breedApi } from '@/api/breed/breed.api'
 import { getLanguage, getRoles } from '@/context/my-server-context'
 import { Layout } from '@/ui/layout/layout'
@@ -16,6 +17,10 @@ export const Breeds = async ({ type }: Props) => {
 	const language = await getLanguage()
 	const roles = await getRoles()
 
+	const procedures =
+		roles.procedurePut || roles.procedureDelete
+			? await procedureApi.findMany({ language })
+			: []
 	const breeds = await breedApi.findMany({
 		language: language,
 		type,
@@ -31,6 +36,7 @@ export const Breeds = async ({ type }: Props) => {
 			<Section>
 				<Layout>
 					<BreedsClient
+						procedures={procedures}
 						breeds={breeds}
 						type={type}
 						translations={{

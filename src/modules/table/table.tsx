@@ -9,12 +9,6 @@ import classNames from 'classnames'
 import { useState } from 'react'
 import styles from './table.module.scss'
 
-export type MergedPrice = Omit<Price, 'price' | 'weight' | 'time'> & {
-	price: number[]
-	weight: number[]
-	time: number[]
-}
-
 type Props =
 	| {
 			data: User[]
@@ -23,8 +17,8 @@ type Props =
 			translations: undefined
 	  }
 	| {
-			data: MergedPrice[]
-			columns: (keyof MergedPrice)[]
+			data: Price[]
+			columns: (keyof Price)[]
 			className?: string
 			procedures: Procedure[]
 			translations: {
@@ -46,11 +40,11 @@ const userColumnsNames = {
 	password: 'Пароль',
 } as const
 
-const itIsUser = (item: User | MergedPrice): item is User => {
+const itIsUser = (item: User | Price): item is User => {
 	return 'roles' in item
 }
 
-const itIsPrice = (item: User | MergedPrice): item is MergedPrice => {
+const itIsPrice = (item: User | Price): item is Price => {
 	return 'price' in item
 }
 
@@ -76,8 +70,8 @@ export const Table = ({
 	const columnsNames = isPrice
 		? priceColumnsNames
 		: isUser
-		? userColumnsNames
-		: {}
+			? userColumnsNames
+			: {}
 
 	const header = (
 		<thead className={styles.thead}>
@@ -93,15 +87,15 @@ export const Table = ({
 		</thead>
 	)
 
-	const handleClickOnTr = (item: User | MergedPrice) => {
+	const handleClickOnTr = (item: User | Price) => {
 		if (isUser) {
 			setExpandedItem(item as User)
 		}
 	}
 
 	const dataByColumn = (
-		item: User | MergedPrice,
-		column: keyof User | keyof MergedPrice,
+		item: User | Price,
+		column: keyof User | keyof Price,
 		index: number
 	) => {
 		let value
@@ -120,39 +114,24 @@ export const Table = ({
 						{value}
 						<div className={styles.descriptionBlock}>
 							<div className={styles.openDescription}>?</div>
-							<div className={styles.description}>{description}</div>
+							<div className={styles.description}>
+								{description}
+							</div>
 						</div>
 					</span>
 				)
 			}
-		} else if (column === 'weight' && Array.isArray(itemData)) {
-			value = itemData.join(' / ')
-		} else if (column === 'time' && Array.isArray(itemData)) {
-			value = itemData.map(data => minutesToHours(data)).join(' / ')
+		} else if (column === 'weight' && itIsPrice(item)) {
+			value = item.weight ?? '—'
+		} else if (column === 'time' && itIsPrice(item)) {
+			value = minutesToHours(item.time)
+		} else if (column === 'price' && itIsPrice(item)) {
+			value =
+				item.maxPrice == null
+					? item.price
+					: item.price + ' — ' + item.maxPrice
 		} else if (typeof itemData === 'boolean') {
 			value = itemData ? 'Да' : 'Нет'
-		} else if (column === 'price' && Array.isArray(itemData)) {
-			const maxPrice = item[
-				'maxPrice' as keyof typeof item
-			] as unknown as number
-			if (maxPrice) {
-				value = `${itemData} — ${maxPrice}`
-			} else {
-				const weight = item[
-					'weight' as keyof typeof item
-				] as unknown as number[]
-
-				if (weight.length > 1) {
-					value = (
-						<div className={styles.textList}>
-							<span>{itemData.join(' / ')}</span>
-							<span>({weight.map(w => `${w}кг`).join(' / ')})</span>
-						</div>
-					)
-				} else {
-					value = itemData.join(' / ')
-				}
-			}
 		} else if (column === 'roles' && Array.isArray(itemData)) {
 			value = (
 				<div className={styles.itemsList}>
@@ -176,7 +155,10 @@ export const Table = ({
 					)}
 				</div>
 			)
-		} else if (typeof itemData === 'number' || typeof itemData === 'string') {
+		} else if (
+			typeof itemData === 'number' ||
+			typeof itemData === 'string'
+		) {
 			value = itemData
 		}
 
@@ -195,25 +177,20 @@ export const Table = ({
 				) : (
 					<span>{value}</span>
 				)}
-				{index === columns.length - 1 && isPrice && (
-					<SettingsPrice
-						data={{
-							...item,
-							price: (item as MergedPrice).price[0],
-							weight: (item as MergedPrice).weight[0],
-							time: (item as MergedPrice).time[0],
-							breedId: (item as MergedPrice).breedId,
-							procedureId: (item as MergedPrice).procedure.id,
-						}}
-						key={index}
-						iconClassname={styles.settings}
-						procedures={(props as any).procedures}
-						theme='dark'
-						formTitle={
-							isUser ? 'Изменение пользователя' : 'Изменение цены'
-						}
-					/>
-				)}
+				{index === columns.length - 1 &&
+					itIsPrice(item) &&
+					'procedures' in props && (
+						<SettingsPrice
+							data={item}
+							key={item.id}
+							iconClassname={styles.settings}
+							procedures={props.procedures}
+							theme='dark'
+							formTitle={
+								'Изменение цены • ' + item.procedure.name
+							}
+						/>
+					)}
 			</td>
 		)
 	}
@@ -225,8 +202,8 @@ export const Table = ({
 				[styles.isPrice]: isPrice,
 			})}
 		>
-			{data.map((item, index) => (
-				<tr key={index} onClick={() => handleClickOnTr(item)}>
+			{data.map(item => (
+				<tr key={item.id} onClick={() => handleClickOnTr(item)}>
 					{columns.map((column, colIndex) =>
 						dataByColumn(item, column, colIndex)
 					)}
@@ -243,7 +220,9 @@ export const Table = ({
 				if (itemData.length === 0) return null
 				return (
 					<aside key={column}>
-						<h4>{columnsNames[column as keyof typeof columnsNames]}</h4>
+						<h4>
+							{columnsNames[column as keyof typeof columnsNames]}
+						</h4>
 						<div className={styles.expandedItemGrid}>
 							{itemData.map(role => (
 								<div

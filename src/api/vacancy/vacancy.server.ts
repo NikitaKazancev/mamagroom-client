@@ -12,7 +12,7 @@ export const postVacancy = async (
 	const data = objectFromFormData(formData)
 
 	const res = await vacancyApi.post({ ...permanentData, ...data })
-	revalidateTag(REVALIDATE_TAGS.vacancies)
+	if (res) revalidateTag(REVALIDATE_TAGS.vacancies)
 
 	return res
 }
@@ -23,18 +23,25 @@ export const putVacancy = async (
 ) => {
 	const data = objectFromFormData(formData)
 
-	const res = await vacancyApi.put(initialData.id, { ...initialData, ...data })
-	revalidateTag(REVALIDATE_TAGS.vacancies)
+	const res = await vacancyApi.put(initialData.id, {
+		...initialData,
+		...data,
+	})
+	if (res) revalidateTag(REVALIDATE_TAGS.vacancies)
 
 	return res
 }
 
 export const deleteVacancy = async (id: string) => {
-	await vacancyApi.delete(id)
+	const result = await vacancyApi.delete(id)
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.vacancies)
+	return true
 }
 
 export const recoverVacancy = async (data: VacancyDto) => {
-	await vacancyApi.put(data.id, { ...data, isDeleted: false })
+	const result = await vacancyApi.put(data.id, { ...data, isDeleted: false })
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.vacancies)
+	return true
 }

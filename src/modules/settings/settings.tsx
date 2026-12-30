@@ -1,4 +1,9 @@
 'use client'
+import { useMyContext } from '@/context/my-context'
+import {
+	deleteProcedure,
+	recoverProcedure,
+} from '@/api/procedure/procedure.server'
 
 import { Breed } from '@/api/breed/breed.api'
 import { deleteBreed, recoverBreed } from '@/api/breed/breed.server'
@@ -82,6 +87,7 @@ export const Settings = ({
 	procedures?: Procedure[]
 	formTitle: string
 }) => {
+	const { roles } = useMyContext()
 	const { show } = useSettingsStore()
 	const router = useRouter()
 
@@ -98,66 +104,58 @@ export const Settings = ({
 		})
 	}
 
-	const onDelete = async () => {
-		const toast = await myToast()
-
-		const toastId = toast.loading('Удаление...')
-		if (type === 'header-navbar-link') {
-			await deleteHeaderNavbarLink((data as HeaderNavbarLinkDto).id)
-		} else if (type === 'value') {
-			await deleteValue((data as ValueDto).id)
-		} else if (type === 'main-slider') {
-			await deleteMainSlider((data as MainSlider).id)
-		} else if (type === 'breed') {
-			await deleteBreed((data as Breed).id)
-		} else if (type === 'price') {
-			await deletePrice((data as Price).id)
-		} else if (type === 'master') {
-			await deleteMaster((data as Master).id)
-		} else if (type === 'vacancy') {
-			await deleteVacancy((data as Vacancy).id)
-		} else if (type === 'review') {
-			await deleteReview((data as Review).id)
-			toast.success('Удалено', {
-				id: toastId,
-			})
-			router.refresh()
-			return
-		}
-
-		toast.success('Помечено на удаление', {
-			id: toastId,
-		})
-		router.refresh()
-	}
-
-	const onRecover = async () => {
-		const toast = await myToast()
-
-		const toastId = toast.loading('Восстановление...')
-		if (type === 'header-navbar-link') {
-			await recoverHeaderNavbarLink(data as HeaderNavbarLinkDto)
-		} else if (type === 'value') {
-			await recoverValue(data as ValueDto)
-		} else if (type === 'main-slider') {
-			await recoverMainSlider(data as MainSlider)
-		} else if (type === 'breed') {
-			await recoverBreed(data as Breed)
-		} else if (type === 'price') {
-			await recoverPrice(data as Price)
-		} else if (type === 'master') {
-			await recoverMaster(data as Master)
-		} else if (type === 'vacancy') {
-			await recoverVacancy(data as Vacancy)
-		}
-
-		toast.success('Восстановлено', {
-			id: toastId,
-		})
-		router.refresh()
-	}
-
-	if (isDeleted === undefined) {
+	const actions = {
+		breed: [
+			roles.breedPut,
+			roles.breedDelete,
+			deleteBreed,
+			() => recoverBreed(data as Breed),
+		],
+		procedure: [
+			roles.procedurePut,
+			roles.procedureDelete,
+			deleteProcedure,
+			() => recoverProcedure(data as Procedure),
+		],
+		price: [
+			roles.pricePut,
+			roles.priceDelete,
+			deletePrice,
+			() => recoverPrice(data as Price),
+		],
+		'header-navbar-link': [
+			roles.headerNavbarLinkPut,
+			roles.headerNavbarLinkDelete,
+			deleteHeaderNavbarLink,
+			() => recoverHeaderNavbarLink(data as HeaderNavbarLinkDto),
+		],
+		'main-slider': [
+			roles.mainSliderPut,
+			roles.mainSliderDelete,
+			deleteMainSlider,
+			() => recoverMainSlider(data as MainSlider),
+		],
+		value: [
+			roles.valuePut,
+			roles.valueDelete,
+			deleteValue,
+			() => recoverValue(data as ValueDto),
+		],
+		master: [
+			roles.masterPut,
+			roles.masterDelete,
+			deleteMaster,
+			() => recoverMaster(data as Master),
+		],
+		vacancy: [
+			roles.vacancyPut,
+			roles.vacancyDelete,
+			deleteVacancy,
+			() => recoverVacancy(data as Vacancy),
+		],
+		review: [roles.reviewPut, roles.reviewDelete, deleteReview, undefined],
+	} as const
+	if (!type || !(type in actions)) {
 		return (
 			<button type='button' aria-label={formTitle} onClick={handleClick}>
 				<SettingsIcon
@@ -167,21 +165,78 @@ export const Settings = ({
 			</button>
 		)
 	}
-
+	if (!data || !('id' in data) || !data.id) return null
+	const { id } = data
+	const [canEdit, canDelete, remove, recover] =
+		actions[type as keyof typeof actions]
+	const update = async () => {
+		if (
+			!isDeleted &&
+			type === 'review' &&
+			!window.confirm('Удалить отзыв без возможности восстановления?')
+		)
+			return
+		const toast = await myToast()
+		const toastId = toast.loading(
+			isDeleted ? 'Восстановление...' : 'Удаление...'
+		)
+		const ok = await (isDeleted ? recover?.() : remove(id))?.catch(
+			() => false
+		)
+		if (!ok) {
+			toast.error(
+				'Не удалось изменить запись. Проверьте права и обновите страницу.',
+				{ id: toastId }
+			)
+			return
+		}
+		toast.success(
+			isDeleted
+				? 'Восстановлено'
+				: type === 'review'
+					? 'Удалено'
+					: 'Помечено на удаление',
+			{ id: toastId }
+		)
+		router.refresh()
+	}
 	return (
 		<div className={classNames(styles.wrapper, iconClassname)}>
-			{isDeleted ? (
-				<button>
-					<CheckIcon onClick={onRecover} theme={theme} />
-				</button>
-			) : (
-				<button>
-					<ExitIcon theme={theme} onClick={onDelete} />
+			{isDeleted
+				? canEdit &&
+					recover && (
+						<button
+							type='button'
+							aria-label={
+								'Восстановить • ' +
+								formTitle.replace(/^Изменение /i, '')
+							}
+							onClick={update}
+						>
+							<CheckIcon theme={theme} />
+						</button>
+					)
+				: canDelete && (
+						<button
+							type='button'
+							aria-label={
+								'Удалить • ' +
+								formTitle.replace(/^Изменение /i, '')
+							}
+							onClick={update}
+						>
+							<ExitIcon theme={theme} />
+						</button>
+					)}
+			{!isDeleted && canEdit && (
+				<button
+					type='button'
+					aria-label={formTitle}
+					onClick={handleClick}
+				>
+					<SettingsIcon theme={theme} />
 				</button>
 			)}
-			<button>
-				<SettingsIcon onClick={handleClick} theme={theme} />
-			</button>
 		</div>
 	)
 }

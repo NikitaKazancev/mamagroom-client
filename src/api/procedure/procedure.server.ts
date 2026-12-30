@@ -12,7 +12,38 @@ export const postProcedure = async (
 	const data = objectFromFormData(formData)
 
 	const res = await procedureApi.post({ ...permanentData, ...data })
-	revalidateTag(REVALIDATE_TAGS.procedures)
+	if (res) revalidateTag(REVALIDATE_TAGS.procedures)
 
 	return res
+}
+
+export const putProcedure = async (formData: FormData, data: ProcedureDto) => {
+	if (!data.id) return
+	const res = await procedureApi.put(data.id, {
+		...data,
+		...objectFromFormData(formData),
+	})
+	if (res) {
+		revalidateTag(REVALIDATE_TAGS.procedures)
+		revalidateTag(REVALIDATE_TAGS.prices)
+	}
+	return res
+}
+export const deleteProcedure = async (id: string) => {
+	const result = await procedureApi.delete(id)
+	if (!result) return false
+	revalidateTag(REVALIDATE_TAGS.procedures)
+	revalidateTag(REVALIDATE_TAGS.prices)
+	return true
+}
+export const recoverProcedure = async (data: ProcedureDto) => {
+	if (!data.id) return false
+	const result = await procedureApi.put(data.id, {
+		...data,
+		isDeleted: false,
+	})
+	if (!result) return false
+	revalidateTag(REVALIDATE_TAGS.procedures)
+	revalidateTag(REVALIDATE_TAGS.prices)
+	return true
 }

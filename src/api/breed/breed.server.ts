@@ -12,7 +12,7 @@ export const postBreed = async (
 	const data = objectFromFormData(formData)
 
 	const res = await breedApi.post({ ...permanentData, ...data })
-	revalidateTag(REVALIDATE_TAGS.breeds)
+	if (res) revalidateTag(REVALIDATE_TAGS.breeds)
 
 	return res
 }
@@ -21,17 +21,23 @@ export const putBreed = async (formData: FormData, initialData: BreedDto) => {
 	const data = objectFromFormData(formData)
 
 	const res = await breedApi.put(initialData.id, { ...initialData, ...data })
-	revalidateTag(REVALIDATE_TAGS.breeds)
+	if (res) revalidateTag(REVALIDATE_TAGS.breeds)
 
 	return res
 }
 
 export const deleteBreed = async (id: string) => {
-	await breedApi.delete(id)
+	const result = await breedApi.delete(id)
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.breeds)
+	revalidateTag(REVALIDATE_TAGS.prices)
+	return true
 }
 
 export const recoverBreed = async (data: BreedDto) => {
-	await breedApi.put(data.id, { ...data, isDeleted: false })
+	const result = await breedApi.put(data.id, { ...data, isDeleted: false })
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.breeds)
+	revalidateTag(REVALIDATE_TAGS.prices)
+	return true
 }

@@ -3,8 +3,8 @@ import { request } from '../request'
 export type Price = {
 	id: string
 	price: number
-	maxPrice: number
-	description: string
+	maxPrice: number | null
+	description: string | null
 	createdAt: Date
 	updatedAt: Date
 	isDeleted: boolean
@@ -14,7 +14,7 @@ export type Price = {
 		id: string
 		name: string
 	}
-	weight: number
+	weight: number | null
 	time: number
 }
 
@@ -22,11 +22,11 @@ export type PriceDto = {
 	id: string
 	breedId: string
 	procedureId: string
-	weight?: number
+	weight?: number | null
 	time?: number
 	price: number
-	maxPrice?: number
-	description?: string
+	maxPrice?: number | null
+	description?: string | null
 	isDeleted?: boolean
 }
 

@@ -6,7 +6,7 @@ import { mainSliderApi, MainSliderDto } from './main-slider.api'
 
 export const postMainSlider = async (formData: FormData) => {
 	const res = await mainSliderApi.post(formData)
-	revalidateTag(REVALIDATE_TAGS.mainSlider)
+	if (res) revalidateTag(REVALIDATE_TAGS.mainSlider)
 
 	return res
 }
@@ -16,17 +16,24 @@ export const putMainSlider = async (
 	initialData: MainSliderDto
 ) => {
 	const res = await mainSliderApi.put(initialData.id, formData)
-	revalidateTag(REVALIDATE_TAGS.mainSlider)
+	if (res) revalidateTag(REVALIDATE_TAGS.mainSlider)
 
 	return res
 }
 
 export const deleteMainSlider = async (id: string) => {
-	await mainSliderApi.delete(id)
+	const result = await mainSliderApi.delete(id)
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.mainSlider)
+	return true
 }
 
 export const recoverMainSlider = async (data: MainSliderDto) => {
-	await mainSliderApi.put(data.id, { ...data, isDeleted: false })
+	const result = await mainSliderApi.put(data.id, {
+		...data,
+		isDeleted: false,
+	})
+	if (!result) return false
 	revalidateTag(REVALIDATE_TAGS.mainSlider)
+	return true
 }

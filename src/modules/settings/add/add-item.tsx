@@ -42,11 +42,11 @@ export const AddItem = ({
 	if (type === 'master' && !roles.masterPost) return null
 	if (type === 'procedure' && !roles.procedurePost) return null
 	if (type === 'vacancy' && !roles.vacancyPost) return null
-	if (type === 'header-navbar-link' && !roles.headerNavbarLinkPost) return null
+	if (type === 'header-navbar-link' && !roles.headerNavbarLinkPost)
+		return null
 	if (type === 'main-slider' && !roles.mainSliderPost) return null
 	if (type === 'file' && !roles.filePostPut) return null
 	if (type === 'review' && !roles.reviewPost) return null
-	;(data as any).language = language
 
 	const handleClick = () => {
 		show({
@@ -54,7 +54,7 @@ export const AddItem = ({
 			Component,
 			headerNavbarLinks,
 			procedures,
-			data,
+			data: data ? { ...data, language } : undefined,
 			method: 'post',
 			formTitle,
 		})
@@ -62,6 +62,8 @@ export const AddItem = ({
 
 	return (
 		<button
+			type='button'
+			aria-label={formTitle}
 			className={classNames(styles.add, className, styles[theme])}
 			onClick={handleClick}
 		>
