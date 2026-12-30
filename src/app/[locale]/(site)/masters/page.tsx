@@ -2,10 +2,10 @@ import { masterApi } from '@/api/master/master.api'
 import { Cards } from '@/components/cards/cards'
 import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 import { Language } from '@/i18n/types'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
-import { buildMetadata, generalPageData } from '@/utils/functions'
+import { buildMetadata, generalPageData } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
 
 export async function generateMetadata(
@@ -25,7 +25,7 @@ export async function generateMetadata(
 }
 
 const MastersPage = async ({ params }: { params: { locale: Language } }) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 	const { constants, mainImageUrl } = await generalPageData({
 		params,
 		constantsPageType: 'mastersPage',

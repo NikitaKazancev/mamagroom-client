@@ -7,7 +7,7 @@ export const LogoutIcon = ({
 	onClick,
 }: {
 	className?: string
-	onClick: () => void
+	onClick?: () => void
 }) => {
 	return (
 		<MdLogout

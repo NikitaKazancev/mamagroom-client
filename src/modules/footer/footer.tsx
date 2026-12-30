@@ -2,7 +2,7 @@ import { Logout } from '@/components/logout/logout'
 import { ReloadCache } from '@/components/reload-cache/reload-cache'
 import { YandexMap } from '@/components/yandex/map/yandex-map'
 import { LINKS } from '@/constants/links.constants'
-import { useToken } from '@/context/my-server-context'
+import { getSession } from '@/context/my-server-context'
 import { TelegramIcon } from '@/ui/icons/telegram/telegram'
 import { WhatsAppIcon } from '@/ui/icons/whatsapp/whatsapp'
 import { Layout } from '@/ui/layout/layout'
@@ -17,7 +17,7 @@ import styles from './footer.module.scss'
 export const Footer = async () => {
 	const t = await getTranslations('Footer')
 	const tYandex = await getTranslations('Yandex')
-	const token = await useToken()
+	const session = await getSession()
 
 	return (
 		<footer className={styles.footer} id='footer'>
@@ -62,9 +62,9 @@ export const Footer = async () => {
 				</div>
 			</Layout>
 
-			{token ? (
+			{session ? (
 				<>
-					<ReloadCache theme='light' className={styles.reload} />
+					{session.roles.length > 0 && <ReloadCache theme='light' className={styles.reload} />}
 					<Logout className={styles.auth} />
 				</>
 			) : (

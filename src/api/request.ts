@@ -3,11 +3,7 @@ import { Language } from '@/i18n/types'
 import { getToken } from '@/utils/cookies/cookies-server.api'
 import axios, { AxiosRequestConfig } from 'axios'
 
-// to make variable public
-export const SERVER_URL =
-	process.env.NODE_ENV === 'development'
-		? 'http://localhost:8080/api'
-		: 'https://mamagroom.ru/api'
+import { SERVER_URL } from './url'
 
 const PUBLIC_TTL_SECONDS = 30 * 60
 
@@ -60,7 +56,6 @@ const fetchData = async ({
 			console.error(
 				`Error fetching url "${url}": `,
 				error.message,
-				error.response?.data
 			)
 		)
 }
@@ -78,6 +73,7 @@ const mutation = async ({
 }): Promise<unknown> => {
 	const config: AxiosRequestConfig = {
 		method,
+		timeout: 15000,
 		url: `${SERVER_URL}${url}`,
 		headers: {
 			Accept: 'application/json',
@@ -100,7 +96,6 @@ const mutation = async ({
 			console.error(
 				`Error fetching url "${url}": `,
 				error.message,
-				error.response?.data
 			)
 		)
 }

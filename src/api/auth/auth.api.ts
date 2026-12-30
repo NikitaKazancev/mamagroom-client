@@ -9,7 +9,6 @@ type Auth = {
 	updatedAt: Date
 	roles: Role[]
 	email: string
-	password: string
 	token: string
 }
 

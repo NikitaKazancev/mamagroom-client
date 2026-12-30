@@ -21,7 +21,6 @@
 		"date-fns": "^4.1.0",
 		"i18next": "^23.12.2",
 		"i18next-resources-to-backend": "^1.2.1",
-		"jose": "^5.9.6",
 		"js-cookie": "^3.0.5",
 		"lucide-react": "^0.477.0",
 		"mamagroom-client": "file:",

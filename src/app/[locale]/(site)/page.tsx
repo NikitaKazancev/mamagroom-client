@@ -6,7 +6,7 @@ import { MainImageSection } from '@/modules/main-image-section/main-image-sectio
 import { MainPageAboutUs } from '@/page/main/about-us-section/about-us-section'
 import { MainPageProcedures } from '@/page/main/procedures/procedures'
 import { MainPageValues } from '@/page/main/values/values'
-import { generalPageData } from '@/utils/functions'
+import { generalPageData } from '@/utils/page-data'
 
 export default async function Home({
 	params,

@@ -2,7 +2,7 @@ import { ConstantDto } from '@/api/constant/constant.types'
 import { ExternalPath } from '@/api/file/file.api'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
 import { SettingsFileForm } from '@/components/settings/file/settings-file-form'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 import { Settings } from '@/modules/settings/settings'
 import { Layout } from '@/ui/layout/layout'
 import { Section } from '@/ui/section/section'
@@ -22,7 +22,7 @@ export const MainImageSection = async ({
 	fileUrl,
 	externalPath,
 }: Props) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 
 	return (
 		<Section

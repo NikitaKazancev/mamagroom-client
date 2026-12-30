@@ -1,6 +1,6 @@
 import { mainSliderApi } from '@/api/main-slider/main-slider.api'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 import { Slider } from '@/modules/slider/slider'
 import { Layout } from '@/ui/layout/layout'
 import { SectionTitle } from '@/ui/section-title/section-title'
@@ -13,7 +13,7 @@ type Props = {
 }
 
 export const MainPageAboutUs = async ({ title, description }: Props) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 	const mainSliders = await mainSliderApi.findMany({
 		isDeleted:
 			roles.mainSliderDelete || roles.mainSliderPost || roles.mainSliderPut

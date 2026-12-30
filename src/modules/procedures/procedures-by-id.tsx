@@ -4,7 +4,7 @@ import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
 import { Language } from '@/i18n/types'
 import { Prices } from '@/modules/prices/prices'
-import { generalPageData } from '@/utils/functions'
+import { generalPageData } from '@/utils/page-data'
 import { ImageSectionWithoutChange } from '../main-image-section/image-section-without-change/image-section-without-change'
 
 export default async function ProceduresById({

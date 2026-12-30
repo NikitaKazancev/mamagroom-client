@@ -1,6 +1,6 @@
 import { Language } from '@/i18n/types'
 import Procedures from '@/modules/procedures/procedures'
-import { buildMetadata } from '@/utils/functions'
+import { buildMetadata } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
 
 export async function generateMetadata(

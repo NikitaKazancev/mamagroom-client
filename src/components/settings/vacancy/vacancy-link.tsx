@@ -1,11 +1,11 @@
 'use server'
 
 import { VacancyDto } from '@/api/vacancy/vacancy.api'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsVacancyForm } from './vacancy-form'
 
-export const SettingsVacancy = ({
+export const SettingsVacancy = async ({
 	data,
 	iconClassname,
 	theme,
@@ -16,7 +16,7 @@ export const SettingsVacancy = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 	if (!roles.vacancyPut && !roles.vacancyDelete) return null
 
 	return (

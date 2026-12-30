@@ -2,10 +2,10 @@ import { vacancyApi } from '@/api/vacancy/vacancy.api'
 import { Feed } from '@/components/feed/feed'
 import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 import { Language } from '@/i18n/types'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
-import { buildMetadata, generalPageData } from '@/utils/functions'
+import { buildMetadata, generalPageData } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
@@ -30,7 +30,7 @@ export default async function Vacancies({
 }: {
 	params: { locale: Language }
 }) {
-	const roles = useRoles()
+	const roles = await getRoles()
 	const { constants, mainImageUrl } = await generalPageData({
 		params,
 		constantsPageType: 'vacanciesPage',

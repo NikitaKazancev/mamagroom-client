@@ -5,7 +5,7 @@ import { SettingsConstant } from '@/components/settings/constant/settings-consta
 import { SettingsReviewForm } from '@/components/settings/review/review-form'
 import { SettingsReview } from '@/components/settings/review/review-link'
 import { LINKS } from '@/constants/links.constants'
-import { getLanguage, useRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/my-server-context'
 import { Button } from '@/ui/button/button'
 import { YandexMapsIcon } from '@/ui/icons/yandex-maps/yandex-maps'
 import { Layout } from '@/ui/layout/layout'
@@ -27,7 +27,7 @@ export const Reviews = async () => {
 	const reviews = await reviewApi.findMany()
 	const t = await getTranslations('Yandex')
 	const tGeneral = await getTranslations('General')
-	const roles = useRoles()
+	const roles = await getRoles()
 
 	return (
 		<Section>

@@ -3,7 +3,7 @@ import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
 import { Language } from '@/i18n/types'
 import { Breeds } from '@/modules/breeds/breeds'
-import { generalPageData } from '@/utils/functions'
+import { generalPageData } from '@/utils/page-data'
 import { MainImageSection } from '../main-image-section/main-image-section'
 
 export default async function Procedures({

@@ -32,7 +32,6 @@ import { useRouter } from '@/i18n/routing'
 import { AuthFormBtns } from '@/modules/auth/auth-form-btns'
 import { Button } from '@/ui/button/button'
 import { ExitIcon } from '@/ui/icons/exit/exit'
-import { setToken } from '@/utils/cookies/cookies-client.api'
 import myToast from '@/utils/dynamics/toast'
 import { compressImage, isFileReceived } from '@/utils/functions'
 import classNames from 'classnames'
@@ -82,19 +81,14 @@ export const SettingsForm = () => {
 		const toast = await myToast()
 
 		if (type === 'auth') {
-			await toast.promise(login(formData), {
-				loading: 'Авторизация...',
-				success: data => {
-					if (!data) throw new Error('Неверные данные')
-					setToken(data)
-					closeAndClearForm()
-					return 'Авторизация прошла успешно'
-				},
-				error: error => {
-					return error.message || 'Неверные данные'
-				},
-			})
-
+			const id = toast.loading('Авторизация...')
+			const ok = await login(formData).catch(() => false)
+			if (!ok) {
+				toast.error('Проверьте данные для входа и капчу', { id })
+				return
+			}
+			closeAndClearForm()
+			toast.success('Авторизация прошла успешно', { id })
 			router.refresh()
 			return
 		}

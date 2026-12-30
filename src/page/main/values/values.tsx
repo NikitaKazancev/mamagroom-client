@@ -2,7 +2,7 @@ import { valueApi } from '@/api/values/values.api'
 import { InsideCards } from '@/components/inside-cards/inside-cards'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
 import { SettingsValueForm } from '@/components/settings/values/values-form'
-import { getLanguage, useRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/my-server-context'
 import { GridList } from '@/modules/grid-list/grid-list'
 import { AddItem } from '@/modules/settings/add/add-item'
 import { Layout } from '@/ui/layout/layout'
@@ -15,7 +15,7 @@ type Props = {
 }
 
 export const MainPageValues = async ({ title }: Props) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 	const language = await getLanguage()
 	const values = await valueApi.findMany({
 		language: language,

@@ -4,7 +4,7 @@ import { reviewApi } from '@/api/review/review.api'
 import { YandexMetrika } from '@/components/yandex/metrics/yandex-metrics'
 import { LINKS } from '@/constants/links.constants'
 import { MyProvider } from '@/context/my-context-provider'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 import { Language } from '@/i18n/types'
 import { AcceptCookiePopUpServer } from '@/modules/accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { Footer } from '@/modules/footer/footer'
@@ -147,7 +147,7 @@ export default async function RootLayout({
 	params: { locale: Language }
 }>) {
 	const t = await getTranslations('General')
-	const roles = useRoles()
+	const roles = await getRoles()
 
 	const navLinks = await headerNavbarLinkApi.findMany({
 		language: params.locale,

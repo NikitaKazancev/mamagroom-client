@@ -1,11 +1,11 @@
 'use server'
 
 import { MasterDto } from '@/api/master/master.api'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsMasterForm } from './master-form'
 
-export const SettingsMaster = ({
+export const SettingsMaster = async ({
 	data,
 	iconClassname,
 	theme,
@@ -16,7 +16,7 @@ export const SettingsMaster = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 	if (!roles.masterPut && !roles.masterDelete) return null
 
 	return (

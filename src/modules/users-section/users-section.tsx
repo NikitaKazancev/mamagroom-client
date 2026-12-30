@@ -4,10 +4,10 @@ import { SectionTitle } from '@/ui/section-title/section-title'
 import { Section } from '@/ui/section/section'
 import { Table } from '../table/table'
 import styles from './users-section.module.scss'
-import { useRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/my-server-context'
 
 export const UsersSection = async () => {
-	const roles = useRoles()
+	const roles = await getRoles()
 
 	const users = await userApi.findMany({
 		isDeleted:

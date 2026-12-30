@@ -1,5 +1,5 @@
 import { breedApi } from '@/api/breed/breed.api'
-import { getLanguage, useRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/my-server-context'
 import { Layout } from '@/ui/layout/layout'
 import { Section } from '@/ui/section/section'
 import { getTranslations } from 'next-intl/server'
@@ -14,7 +14,7 @@ export const Breeds = async ({ type }: Props) => {
 	const t = await getTranslations('Procedures')
 	const tGeneral = await getTranslations('General')
 	const language = await getLanguage()
-	const roles = useRoles()
+	const roles = await getRoles()
 
 	const breeds = await breedApi.findMany({
 		language: language,

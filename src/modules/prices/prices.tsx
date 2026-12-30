@@ -2,7 +2,7 @@ import { Price, priceApi } from '@/api/price/price.api'
 import { procedureApi } from '@/api/procedure/procedure.api'
 import { SettingsPriceForm } from '@/components/settings/prices/prices-form'
 import { LINKS } from '@/constants/links.constants'
-import { getLanguage, useRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/my-server-context'
 import { Link } from '@/i18n/routing'
 import { Layout } from '@/ui/layout/layout'
 import { Section } from '@/ui/section/section'
@@ -54,7 +54,7 @@ export const Prices = async ({
 	id: string
 	type: 'dogs' | 'cats'
 }) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 	const language = await getLanguage()
 	const prices = await priceApi.findMany({
 		breedId: id,

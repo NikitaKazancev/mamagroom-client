@@ -14,15 +14,3 @@ export const setCookie = async (
 		sameSite: 'lax',
 	})
 }
-
-export const setToken = async (token: string) => {
-	Cookies.set(COOKIES.token, token, {
-		expires: 7,
-		sameSite: 'lax',
-		secure: true,
-	})
-}
-
-export const removeToken = async () => {
-	Cookies.remove(COOKIES.token)
-}

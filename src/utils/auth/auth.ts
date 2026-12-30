@@ -1,21 +1,11 @@
-import { Role } from '@/api/user/user.types'
-import { headers } from 'next/headers'
+import type { Role } from '@/api/user/user.types'
 
 export type Roles = { [P in Role]: boolean }
 
-export const rolesFromHeader = (): Roles => {
-	const hdr = headers()
-	const raw = hdr.get('x-user-roles')
-	if (!raw) return generateRolesWith(false)
-
-	try {
-		const roles = JSON.parse(raw) as Role[]
-		const hasFull = roles.includes('fullAccess')
-		const roleSet = new Set(roles)
-		return generateRolesWith(role => hasFull || roleSet.has(role))
-	} catch {
-		return generateRolesWith(false)
-	}
+export const generateRoles = (roles: Role[]): Roles => {
+ const hasFull = roles.includes('fullAccess')
+ const roleSet = new Set(roles)
+ return generateRolesWith(role => hasFull || roleSet.has(role))
 }
 
 const generateRolesWith = (fn: boolean | ((role: Role) => boolean)): Roles => {

@@ -1,28 +1,25 @@
 'use server'
 
-import { objectFromFormData } from '@/utils/functions'
 import { authApi } from './auth.api'
-import { removeToken } from '@/utils/cookies/cookies-server.api'
+import { removeToken, setToken } from '@/utils/cookies/cookies-server.api'
 
 export const login = async (formData: FormData) => {
-	const data = objectFromFormData(formData)
-
-	const fetchedData = await authApi.login({
-		email: data.email.toString(),
-		password: data.password.toString(),
-		recaptchaToken: data['g-recaptcha-response']
-			? data['g-recaptcha-response'].toString()
-			: undefined,
+	const email = formData.get('email')
+	const password = formData.get('password')
+	if (typeof email !== 'string' || typeof password !== 'string') return false
+	const data = await authApi.login({
+		email, password,
+		recaptchaToken: formData.get('g-recaptcha-response')?.toString(),
 	})
-
-	if (fetchedData) {
-		return fetchedData.token
-	}
-
-	return undefined
+	if (!data?.token) return false
+	setToken(data.token)
+	return true
 }
 
 export const logout = async () => {
-	await authApi.logout()
-	removeToken()
+	try {
+		await authApi.logout()
+	} finally {
+		removeToken()
+	}
 }

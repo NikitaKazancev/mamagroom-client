@@ -1,7 +1,7 @@
 import { breedApi } from '@/api/breed/breed.api'
 import { Language } from '@/i18n/types'
 import ProceduresById from '@/modules/procedures/procedures-by-id'
-import { buildMetadata } from '@/utils/functions'
+import { buildMetadata } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
 
 export async function generateMetadata(

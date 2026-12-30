@@ -1,4 +1,4 @@
-import { SERVER_URL } from '@/api/request'
+import { SERVER_URL } from '@/api/url'
 import { Button } from '@/ui/button/button'
 import { GithubIcon } from '@/ui/icons/github/github'
 import { GoogleIcon } from '@/ui/icons/google/google'

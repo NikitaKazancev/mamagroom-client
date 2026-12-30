@@ -1,5 +1,5 @@
 import { ConstantDto } from '@/api/constant/constant.types'
-import { getLanguage, useRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/my-server-context'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsFormType } from '@/modules/settings/utils/store'
 import { SettingsConstantForm } from './settings-constant-form'
@@ -21,7 +21,7 @@ export const SettingsConstantServer = async ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const roles = useRoles()
+	const roles = await getRoles()
 	const language = await getLanguage()
 
 	return (

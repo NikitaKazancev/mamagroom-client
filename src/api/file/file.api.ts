@@ -1,4 +1,5 @@
-import { request, SERVER_URL } from '../request'
+import { SERVER_URL } from '../url'
+import { request } from '../request'
 
 export const FILE_NAMES = {
 	mainBg: 'main-bg',

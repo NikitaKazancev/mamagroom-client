@@ -159,9 +159,8 @@ export const Settings = ({
 
 	if (isDeleted === undefined) {
 		return (
-			<button>
+			<button type='button' aria-label={formTitle} onClick={handleClick}>
 				<SettingsIcon
-					onClick={handleClick}
 					className={classNames(styles.wrapper, iconClassname)}
 					theme={theme}
 				/>

@@ -6,7 +6,6 @@ export type User = {
 	updatedAt: Date
 	isDeleted: boolean
 	email: string
-	password: string
 }
 
 export type UserDto = {
