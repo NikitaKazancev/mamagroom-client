@@ -1,3 +1,4 @@
+import { jsonLd } from '@/utils/json-ld'
 import { breedApi } from '@/api/breed/breed.api'
 import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
@@ -28,28 +29,28 @@ export default async function Procedures({
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
-			name: constants.dogsPage_mainTitle,
-			description: constants.dogsPage_mainDescription,
-			url: `${LINKS.site.url}/${locale}/dogs`,
+			name: constants[`${type}Page_mainTitle`],
+			description: constants[`${type}Page_mainDescription`],
+			url: `${LINKS.site.url}/${locale}/${type}`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
-			name: constants.dogsPage_mainTitle,
-			description: constants.dogsPage_mainDescription,
-			url: `${LINKS.site.url}/${locale}/dogs#main`,
+			name: constants[`${type}Page_mainTitle`],
+			description: constants[`${type}Page_mainDescription`],
+			url: `${LINKS.site.url}/${locale}/${type}#main`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
-			name: constants.dogsPage_aboutUsTitle,
-			description: constants.dogsPage_aboutUsDescription,
-			url: `${LINKS.site.url}/${locale}/dogs#breeds`,
+			name: constants[`${type}Page_aboutUsTitle`],
+			description: constants[`${type}Page_aboutUsDescription`],
+			url: `${LINKS.site.url}/${locale}/${type}#breeds`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'ItemList',
-			name: constants.dogsPage_valuesTitle,
+			name: constants[`${type}Page_valuesTitle`],
 			itemListElement: breeds.map(breed => ({
 				'@type': 'ListItem',
 				name: breed.name,
@@ -84,7 +85,7 @@ export default async function Procedures({
 					type='application/ld+json'
 					suppressHydrationWarning
 					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(schema),
+						__html: jsonLd(schema),
 					}}
 				/>
 			))}

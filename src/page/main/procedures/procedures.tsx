@@ -9,10 +9,10 @@ import { LuCat, LuDog } from 'react-icons/lu'
 import styles from './procedures.module.scss'
 
 type Props = {
-	dogsTitle: string
-	dogsDescription: string
-	catsTitle: string
-	catsDescription: string
+	dogsTitle?: string
+	dogsDescription?: string
+	catsTitle?: string
+	catsDescription?: string
 }
 
 export const MainPageProcedures = ({
@@ -38,12 +38,9 @@ export const MainPageProcedures = ({
 							theme='dark'
 							formTitle='Заголовок'
 						>
-							<Link
-								href={LINKS.pages.dogs}
-								className={styles.titleWrapper}
-							>
+							<Link href={LINKS.pages.dogs} className={styles.titleWrapper}>
 								<SectionTitle
-									text={dogsTitle}
+									text={dogsTitle ?? ''}
 									color='blue'
 									className={styles.title}
 								/>
@@ -62,12 +59,9 @@ export const MainPageProcedures = ({
 							theme='dark'
 							formTitle='Заголовок'
 						>
-							<Link
-								href={LINKS.pages.cats}
-								className={styles.titleWrapper}
-							>
+							<Link href={LINKS.pages.cats} className={styles.titleWrapper}>
 								<SectionTitle
-									text={catsTitle}
+									text={catsTitle ?? ''}
 									color='blue'
 									className={styles.title}
 								/>
@@ -135,12 +129,9 @@ export const MainPageProcedures = ({
 							theme='dark'
 							formTitle='Заголовок'
 						>
-							<Link
-								href={LINKS.pages.dogs}
-								className={styles.titleWrapper}
-							>
+							<Link href={LINKS.pages.dogs} className={styles.titleWrapper}>
 								<SectionTitle
-									text={dogsTitle}
+									text={dogsTitle ?? ''}
 									color='blue'
 									className={styles.title}
 								/>
@@ -181,12 +172,9 @@ export const MainPageProcedures = ({
 							theme='dark'
 							formTitle='Заголовок'
 						>
-							<Link
-								href={LINKS.pages.cats}
-								className={styles.titleWrapper}
-							>
+							<Link href={LINKS.pages.cats} className={styles.titleWrapper}>
 								<SectionTitle
-									text={catsTitle}
+									text={catsTitle ?? ''}
 									color='blue'
 									className={styles.title}
 								/>

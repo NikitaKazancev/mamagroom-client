@@ -23,19 +23,20 @@ export const SettingsConstantServer = async ({
 }) => {
 	const roles = await getRoles()
 	const language = await getLanguage()
+	const create = data.value === undefined
 
 	return (
 		<div className='relative'>
 			{children}
-			{roles.constantPut && (
+			{(create ? roles.constantPost : roles.constantPut) && (
 				<Settings
 					Component={SettingsConstantForm}
 					componentProps={{ title }}
 					iconClassname={iconClassname}
 					type={type}
-					data={{ ...data, language }}
+					data={{ ...data, language, create, value: data.value ?? '' }}
 					theme={theme}
-					formTitle={formTitle}
+					formTitle={create ? 'Добавить — ' + formTitle : formTitle}
 				/>
 			)}
 		</div>

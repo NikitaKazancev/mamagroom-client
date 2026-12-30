@@ -44,9 +44,9 @@ export const Reviews = async () => {
 					theme='dark'
 					formTitle='Заголовок'
 				>
-					<SectionTitle text={constants.reviews_title} color='blue' />
+					<SectionTitle text={constants.reviews_title ?? ''} color='blue' />
 				</SettingsConstant>
-				{roles.constantPut && (
+				{(roles.constantPut || roles.constantPost) && (
 					<aside className={styles.settingsBlock}>
 						<SettingsConstant
 							data={{
@@ -134,85 +134,95 @@ export const Reviews = async () => {
 						</SettingsConstant>
 					</aside>
 				)}
-				<Link href={LINKS.yandex.map} target='_blank'>
-					<div className={styles.yandex}>
-						<div
-							className={classNames(
-								styles.ratingBlock,
-								styles.generalRating
-							)}
-						>
-							<div className={styles.top}>
-								<YandexMapsIcon />
-								<span>{constants.reviews_rating}</span>
-								<RatingInStars rating={constants.reviews_rating} />
+				{constants.reviews_rating && constants.reviews_amount && (
+					<Link href={LINKS.yandex.map} target='_blank'>
+						<div className={styles.yandex}>
+							<div
+								className={classNames(styles.ratingBlock, styles.generalRating)}
+							>
+								<div className={styles.top}>
+									<YandexMapsIcon />
+									<span>{constants.reviews_rating}</span>
+									<RatingInStars rating={constants.reviews_rating} />
+								</div>
+								<span className={styles.bottom}>{`${
+									constants.reviews_amount
+								} ${wordByAmount(
+									Number(constants.reviews_amount),
+									t('reviewWord')
+								)} ${t('generalRating')}`}</span>
 							</div>
-							<span className={styles.bottom}>{`${
-								constants.reviews_amount
-							} ${wordByAmount(
-								Number(constants.reviews_amount),
-								t('reviewWord')
-							)} ${t('generalRating')}`}</span>
+							{constants.reviews_personalRating &&
+								constants.reviews_personalAmount && (
+									<div
+										className={classNames(
+											styles.ratingBlock,
+											styles.personalRating
+										)}
+									>
+										<div className={styles.top}>
+											<span>{t('personalRating')}</span>
+											<span className={styles.rating}>
+												{Math.round(
+													Number(constants.reviews_personalRating) * 10000
+												) / 100}
+												%
+											</span>
+										</div>
+										<span className={styles.bottom}>{`${
+											constants.reviews_personalAmount
+										} ${wordByAmount(
+											Number(constants.reviews_personalAmount),
+											t('reviewWord')
+										)}`}</span>
+									</div>
+								)}
+							{constants.reviews_cleanRating &&
+								constants.reviews_cleanAmount && (
+									<div
+										className={classNames(
+											styles.ratingBlock,
+											styles.cleanRating
+										)}
+									>
+										<div className={styles.top}>
+											<span>{t('cleanRating')}</span>
+											<span className={styles.rating}>
+												{Math.round(
+													Number(constants.reviews_cleanRating) * 10000
+												) / 100}
+												%
+											</span>
+										</div>
+										<span className={styles.bottom}>{`${
+											constants.reviews_cleanAmount
+										} ${wordByAmount(
+											Number(constants.reviews_cleanAmount),
+											t('reviewWord')
+										)}`}</span>
+									</div>
+								)}
 						</div>
-						<div
-							className={classNames(
-								styles.ratingBlock,
-								styles.personalRating
-							)}
-						>
-							<div className={styles.top}>
-								<span>{t('personalRating')}</span>
-								<span className={styles.rating}>
-									{Number(constants.reviews_personalRating) * 100}%
-								</span>
-							</div>
-							<span className={styles.bottom}>{`${
-								constants.reviews_personalAmount
-							} ${wordByAmount(
-								Number(constants.reviews_personalAmount),
-								t('reviewWord')
-							)}`}</span>
-						</div>
-						<div
-							className={classNames(
-								styles.ratingBlock,
-								styles.cleanRating
-							)}
-						>
-							<div className={styles.top}>
-								<span>{t('cleanRating')}</span>
-								<span className={styles.rating}>
-									{Number(constants.reviews_cleanRating) * 100}%
-								</span>
-							</div>
-							<span className={styles.bottom}>{`${
-								constants.reviews_cleanAmount
-							} ${wordByAmount(
-								Number(constants.reviews_cleanAmount),
-								t('reviewWord')
-							)}`}</span>
-						</div>
-					</div>
-				</Link>
+					</Link>
+				)}
 				<div className={styles.wrapper}>
 					<div className={styles.container}>
 						<ul className={styles.list}>
 							{reviews.map(review => {
-								const formattedDate = new Date(
-									review.date
-								).toLocaleDateString(language, {
-									day: 'numeric',
-									month: 'long',
-								})
+								const formattedDate = new Date(review.date).toLocaleDateString(
+									language,
+									{
+										day: 'numeric',
+										month: 'long',
+									}
+								)
 
 								return (
 									<li key={review.id} className={styles.item}>
 										<h4 className={styles.title}>{review.name}</h4>
 										<div className={styles.dateAndRating}>
 											<RatingInStars rating={review.rating} />
-											<span className={styles.date}>
-												{formattedDate}
-											</span>
+											<span className={styles.date}>{formattedDate}</span>
 										</div>
 										<p className={styles.description}>
 											{compactText(review.description, 255)}

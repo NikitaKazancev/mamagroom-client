@@ -1,83 +1,35 @@
+import 'server-only'
+import { getToken } from '@/utils/cookies/cookies-server.api'
 import { Language } from '@/i18n/types'
 import { kebabToCamel } from '@/utils/functions'
 import { request } from '../request'
 import {
 	Constant,
-	CONSTANT_NAMES,
 	CONSTANT_TYPES,
-	ConstantDto,
-	ConstantName,
 	ConstantType,
 	FullConstantName,
 } from './constant.types'
 
-class ConstantApi {
-	url = 'constants'
-
-	async findMany(queryParams: {
-		language?: Language
-		type?: ConstantType
-		name?: ConstantName
-	}) {
-		const url = `/${this.url}?${this.queryParams(queryParams)}`
-		const data = (await request({
-			url,
-			revalidateTag: 'constants',
-		})) as Constant[]
-
-		// @ts-ignore
-		const res: FullConstantName = {}
-
-		data.forEach((item: Constant) => {
-			res[`${kebabToCamel(item.type)}_${kebabToCamel(item.name)}`] =
-				item.value
-		})
-
-		return res
-	}
-
-	async put(constant: ConstantDto) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'put',
-			body: constant,
-		})) as Constant
-
-		if (data) {
-			return data
-		}
-	}
-
-	async delete(queryParams: {
-		language?: Language
-		type?: ConstantType
-		name?: ConstantName
-	}) {
-		const url = `/${this.url}?${this.queryParams(queryParams)}`
-		const data = (await request({ url, method: 'delete' })) as Constant
-
-		if (data) {
-			return data
-		}
-	}
-
-	private queryParams({
+export const constantApi = {
+	async findMany({
 		language,
 		type,
-		name,
 	}: {
-		language?: Language
-		type?: ConstantType
-		name?: ConstantName
+		language: Language
+		type: ConstantType
 	}) {
-		const queryParams = new URLSearchParams()
-		if (language !== undefined) queryParams.append('language', language)
-		if (type !== undefined) queryParams.append('type', CONSTANT_TYPES[type])
-		if (name !== undefined) queryParams.append('name', CONSTANT_NAMES[name])
-
-		return queryParams.toString()
-	}
+		const query = new URLSearchParams({ language, type: CONSTANT_TYPES[type] })
+		const data = await request({
+			url: '/constants?' + query,
+			revalidateTag: getToken() ? undefined : 'constants',
+		})
+		if (!Array.isArray(data)) throw new Error('Unable to load constants')
+		const result: FullConstantName = {}
+		for (const item of data as Constant[]) {
+			const key =
+				`${kebabToCamel(item.type)}_${kebabToCamel(item.name)}` as keyof FullConstantName
+			result[key] = item.value
+		}
+		return result
+	},
 }
-
-export const constantApi = new ConstantApi()

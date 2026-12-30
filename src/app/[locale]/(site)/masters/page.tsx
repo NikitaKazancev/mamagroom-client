@@ -1,3 +1,4 @@
+import { jsonLd } from '@/utils/json-ld'
 import { masterApi } from '@/api/master/master.api'
 import { Cards } from '@/components/cards/cards'
 import { UseTranslation } from '@/components/use-translation/use-translation'
@@ -93,7 +94,7 @@ const MastersPage = async ({ params }: { params: { locale: Language } }) => {
 				fileUrl={mainImageUrl}
 				externalPath='pages/masters/main-bg'
 			/>
-			<Cards title={'наша команда'} data={masters} />
+			<Cards title={constants.mastersPage_aboutUsTitle} data={masters} />
 
 			{schemas.map((schema, index) => (
 				<script
@@ -101,7 +102,7 @@ const MastersPage = async ({ params }: { params: { locale: Language } }) => {
 					type='application/ld+json'
 					suppressHydrationWarning
 					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(schema),
+						__html: jsonLd(schema),
 					}}
 				/>
 			))}

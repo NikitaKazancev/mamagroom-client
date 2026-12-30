@@ -3,7 +3,7 @@
 import { login } from '@/api/auth/auth.server'
 import { BreedDto } from '@/api/breed/breed.api'
 import { postBreed, putBreed } from '@/api/breed/breed.server'
-import { putConstant } from '@/api/constant/constant.server'
+import { saveConstant } from '@/api/constant/constant.server'
 import { ConstantDto } from '@/api/constant/constant.types'
 import { postFile } from '@/api/file/file.server'
 import { HeaderNavbarLinkDto } from '@/api/header-navbar-link/header-navbar-link.api'
@@ -109,7 +109,26 @@ export const SettingsForm = () => {
 				result = 'true'
 			}
 		} else if (type && type.startsWith('constant')) {
-			result = await putConstant(formData, data as ConstantDto)
+			const status = await saveConstant(formData, data as ConstantDto)
+			if (status !== 200 && status !== 201) {
+				const errors: Record<number, string> = {
+					400:
+						(data as ConstantDto).type === 'reviews'
+							? 'Рейтинг от 0 до 5, доля от 0 до 1, количество — целое число. Дроби вводите через точку.'
+							: 'Введите непустой текст',
+					401: 'Войдите на сайт заново',
+					403: 'Недостаточно прав для сохранения',
+					404: 'Запись удалена. Обновите страницу и откройте форму заново.',
+					409: 'Запись уже создана. Обновите страницу и проверьте её значение.',
+				}
+				toast.error(
+					errors[status] ??
+						'Не удалось сохранить. Проверьте соединение и повторите попытку.',
+					{ id: toastId }
+				)
+				return
+			}
+			result = 'true'
 		} else if (type === 'header-navbar-link') {
 			if (formData.get('parentLinkId')) {
 				formData.delete('parentLinkId')
@@ -230,11 +249,7 @@ export const SettingsForm = () => {
 				<div className={styles.header}>
 					<h3 className={styles.title}>{formTitle}</h3>
 					<button>
-						<ExitIcon
-							className={styles.exit}
-							theme='dark'
-							onClick={hide}
-						/>
+						<ExitIcon className={styles.exit} theme='dark' onClick={hide} />
 					</button>
 				</div>
 				<form onSubmit={handleSubmit} className={styles.form} ref={form}>

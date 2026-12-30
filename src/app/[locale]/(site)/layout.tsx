@@ -1,3 +1,4 @@
+import { jsonLd } from '@/utils/json-ld'
 import { constantApi } from '@/api/constant/constant.api'
 import { headerNavbarLinkApi } from '@/api/header-navbar-link/header-navbar-link.api'
 import { reviewApi } from '@/api/review/review.api'
@@ -172,6 +173,9 @@ export default async function RootLayout({
 	})
 	const reviews = await reviewApi.findMany()
 
+	const hasRating =
+		Number(reviewsConstants.reviews_amount) > 0 &&
+		!!reviewsConstants.reviews_rating
 	const schemas = [
 		{
 			'@context': 'https://schema.org',
@@ -210,12 +214,14 @@ export default async function RootLayout({
 				longitude: '37.7249',
 			},
 			sameAs: [LINKS.foreign.telegram, LINKS.foreign.whatsapp],
-			aggregateRating: {
-				'@type': 'AggregateRating',
-				ratingValue: reviewsConstants.reviews_rating,
-				reviewCount: reviewsConstants.reviews_amount,
-				ratingCount: reviewsConstants.reviews_amount,
-			},
+			aggregateRating: !hasRating
+				? undefined
+				: {
+						'@type': 'AggregateRating',
+						ratingValue: reviewsConstants.reviews_rating,
+						reviewCount: reviewsConstants.reviews_amount,
+						ratingCount: reviewsConstants.reviews_amount,
+					},
 		},
 		{
 			'@context': 'https://schema.org',
@@ -233,21 +239,9 @@ export default async function RootLayout({
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
-			name: constants.reviews_title,
+			name: reviewsConstants.reviews_title,
 			description: tMetadata('reviewsDescription'),
 			url: `${LINKS.site.url}/${params.locale}#reviews`,
-		},
-		{
-			'@context': 'https://schema.org',
-			'@type': 'AggregateRating',
-			ratingValue: reviewsConstants.reviews_rating,
-			ratingCount: reviewsConstants.reviews_amount,
-			itemReviewed: {
-				'@type': 'Organization',
-				name: tMetadata('siteName'),
-				logo: `${LINKS.site.url}/logos/logo-full-256.png`,
-				url: LINKS.site.url,
-			},
 		},
 		{
 			'@context': 'https://schema.org',
@@ -297,15 +291,12 @@ export default async function RootLayout({
 								type='application/ld+json'
 								suppressHydrationWarning
 								dangerouslySetInnerHTML={{
-									__html: JSON.stringify(schema),
+									__html: jsonLd(schema),
 								}}
 							/>
 						))}
 
-						<Header
-							translations={{ book: t('book') }}
-							navLinks={navLinks}
-						/>
+						<Header translations={{ book: t('book') }} navLinks={navLinks} />
 						<SettingsForm />
 						<main>
 							{children}

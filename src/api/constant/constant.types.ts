@@ -33,7 +33,9 @@ export const CONSTANT_NAMES = {
 
 export type ConstantName = keyof typeof CONSTANT_NAMES
 
-export type FullConstantName = Record<`${ConstantType}_${ConstantName}`, string>
+export type FullConstantName = Partial<
+	Record<`${ConstantType}_${ConstantName}`, string>
+>
 
 export type Constant = {
 	createdAt: Date
@@ -46,7 +48,8 @@ export type Constant = {
 
 export type ConstantDto = {
 	language?: Language
+	create?: boolean
 	type: CamelToKebab<ConstantType>
 	name: CamelToKebab<ConstantName>
-	value: string
+	value?: string
 }

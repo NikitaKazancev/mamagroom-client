@@ -34,7 +34,7 @@ export const MainImageSection = async ({
 		>
 			<Image
 				src={fileUrl ? fileUrl : ''}
-				alt={titleData.value}
+				alt={titleData.value ?? ''}
 				priority
 				fill
 				sizes='100vw'
@@ -73,9 +73,7 @@ export const MainImageSection = async ({
 						type='constant_long'
 						formTitle='Главное описание'
 					>
-						<h2 className={styles.description}>
-							{descriptionData.value}
-						</h2>
+						<h2 className={styles.description}>{descriptionData.value}</h2>
 					</SettingsConstant>
 				</div>
 			</Layout>

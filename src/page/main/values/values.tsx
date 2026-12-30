@@ -11,7 +11,7 @@ import { Section } from '@/ui/section/section'
 import styles from './values.module.scss'
 
 type Props = {
-	title: string
+	title?: string
 }
 
 export const MainPageValues = async ({ title }: Props) => {
@@ -40,7 +40,7 @@ export const MainPageValues = async ({ title }: Props) => {
 					theme='dark'
 					formTitle='Заголовок'
 				>
-					<SectionTitle text={title} color='blue' />
+					<SectionTitle text={title ?? ''} color='blue' />
 				</SettingsConstant>
 				<GridList className={styles.gridList} content={values} />
 				<InsideCards data={values} className={styles.insideCards} />

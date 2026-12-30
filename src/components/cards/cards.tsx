@@ -10,7 +10,7 @@ import { SettingsMaster } from '../settings/master/master-link'
 import styles from './cards.module.scss'
 
 type Props = {
-	title: string
+	title?: string
 	data: MasterDto[]
 }
 
@@ -20,7 +20,7 @@ export const Cards = ({ data, title }: Props) => {
 			<Layout>
 				<SettingsConstant
 					data={{
-						type: 'home-page',
+						type: 'masters-page',
 						name: 'about-us-title',
 						value: title,
 					}}
@@ -30,7 +30,7 @@ export const Cards = ({ data, title }: Props) => {
 					theme='dark'
 					formTitle='Заголовок секции'
 				>
-					<SectionTitle text={title} color='blue' />
+					<SectionTitle text={title ?? ''} color='blue' />
 				</SettingsConstant>
 				<ul className={styles.cards}>
 					{data.map(item => (

@@ -1,3 +1,4 @@
+import { jsonLd } from '@/utils/json-ld'
 import { vacancyApi } from '@/api/vacancy/vacancy.api'
 import { Feed } from '@/components/feed/feed'
 import { UseTranslation } from '@/components/use-translation/use-translation'
@@ -106,7 +107,7 @@ export default async function Vacancies({
 					type='application/ld+json'
 					suppressHydrationWarning
 					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(schema),
+						__html: jsonLd(schema),
 					}}
 				/>
 			))}

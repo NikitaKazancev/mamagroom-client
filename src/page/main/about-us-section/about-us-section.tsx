@@ -8,8 +8,8 @@ import { Section } from '@/ui/section/section'
 import styles from './about-us-section.module.scss'
 
 type Props = {
-	title: string
-	description: string
+	title?: string
+	description?: string
 }
 
 export const MainPageAboutUs = async ({ title, description }: Props) => {
@@ -38,7 +38,7 @@ export const MainPageAboutUs = async ({ title, description }: Props) => {
 							theme='dark'
 							formTitle='Заголовок'
 						>
-							<SectionTitle text={title} color='blue' />
+							<SectionTitle text={title ?? ''} color='blue' />
 						</SettingsConstant>
 						<SettingsConstant
 							data={{

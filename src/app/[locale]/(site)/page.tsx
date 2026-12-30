@@ -1,3 +1,4 @@
+import { jsonLd } from '@/utils/json-ld'
 import { valueApi } from '@/api/values/values.api'
 import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
@@ -113,7 +114,7 @@ export default async function Home({
 					type='application/ld+json'
 					suppressHydrationWarning
 					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(schema),
+						__html: jsonLd(schema),
 					}}
 				/>
 			))}

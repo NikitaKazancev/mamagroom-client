@@ -1,3 +1,4 @@
+import { jsonLd } from '@/utils/json-ld'
 import { breedApi } from '@/api/breed/breed.api'
 import { priceApi } from '@/api/price/price.api'
 import { UseTranslation } from '@/components/use-translation/use-translation'
@@ -62,10 +63,7 @@ export default async function ProceduresById({
 	return (
 		<>
 			<UseTranslation />
-			<ImageSectionWithoutChange
-				title={breed?.name}
-				fileUrl={mainImageUrl}
-			/>
+			<ImageSectionWithoutChange title={breed?.name} fileUrl={mainImageUrl} />
 			<Prices id={id} type={type} />
 
 			{schemas.map((schema, index) => (
@@ -74,7 +72,7 @@ export default async function ProceduresById({
 					type='application/ld+json'
 					suppressHydrationWarning
 					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(schema),
+						__html: jsonLd(schema),
 					}}
 				/>
 			))}
