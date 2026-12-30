@@ -40,8 +40,12 @@ const fetchData = async ({
 	revalidateTag?: RevalidateTag
 	auth?: boolean
 }): Promise<unknown> => {
+	const freshImages =
+		revalidateTag &&
+		['files', 'values', 'masters', 'main-slider'].includes(revalidateTag) &&
+		getToken()
 	const config: RequestInit =
-		auth || !revalidateTag
+		auth || freshImages || !revalidateTag
 			? { cache: 'no-store' }
 			: { next: { revalidate: PUBLIC_TTL_SECONDS, tags: [revalidateTag] } }
 
@@ -52,12 +56,9 @@ const fetchData = async ({
 	}
 
 	return await fetch(`${SERVER_URL}${url}`, config)
-		.then(res => res.ok ? res.json() : undefined)
+		.then(res => (res.ok ? res.json() : undefined))
 		.catch(error =>
-			console.error(
-				`Error fetching url "${url}": `,
-				error.message,
-			)
+			console.error(`Error fetching url "${url}": `, error.message)
 		)
 }
 
@@ -95,17 +96,11 @@ const mutation = async ({
 	return await axios(config)
 		.then(res => res.data)
 		.catch(error =>
-			console.error(
-				`Error fetching url "${url}": `,
-				error.message,
-			)
+			console.error(`Error fetching url "${url}": `, error.message)
 		)
 }
 
-const processRequestByBody = (
-	body: any,
-	config: AxiosRequestConfig
-) => {
+const processRequestByBody = (body: any, config: AxiosRequestConfig) => {
 	if (!config.headers) {
 		config.headers = {}
 	}

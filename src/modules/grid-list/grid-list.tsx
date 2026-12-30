@@ -233,13 +233,15 @@ const Item = ({
 			) : (
 				<>
 					<p className={styles.description}>{description}</p>
-					<Image
-						src={imageName}
-						alt={title}
-						fill
-						className={styles.img}
-						sizes='400px'
-					/>
+					{imageName && (
+						<Image
+							src={imageName}
+							alt={title}
+							fill
+							className={styles.img}
+							sizes='400px'
+						/>
+					)}
 				</>
 			)}
 		</article>

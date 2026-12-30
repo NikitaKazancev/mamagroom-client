@@ -2,6 +2,10 @@
 	@apply w-full h-screen relative flex content-end flex-wrap overflow-hidden;
 	background-color: rgba(0, 0, 0, 0.2);
 
+	&:not(:has(img)) {
+		background-color: #145766;
+	}
+
 	.headers {
 		@apply mb-40 ml-10 text-white;
 	}

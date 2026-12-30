@@ -20,13 +20,15 @@ export const InsideCards = ({ data, className }: Props) => {
 					>
 						<h4 className={styles.title}>{item.title}</h4>
 						<p className={styles.description}>{item.description}</p>
-						<Image
-							src={item.imageName}
-							alt={item.title}
-							fill
-							className={styles.img}
-							sizes='400px'
-						/>
+						{item.imageName && (
+							<Image
+								src={item.imageName}
+								alt={item.title}
+								fill
+								className={styles.img}
+								sizes='400px'
+							/>
+						)}
 						<SettingsValue
 							data={{ ...item }}
 							iconClassname={styles.settings}

@@ -43,12 +43,14 @@ export const Slider = ({ data }: Props) => {
 								index === activeSlideIndex ? styles.active : ''
 							)}
 						>
-							<Image
-								fill
-								src={slider.imageName}
-								alt={`Slide ${index + 1}`}
-								sizes='550px'
-							/>
+							{slider.imageName && (
+								<Image
+									fill
+									src={slider.imageName}
+									alt={`Slide ${index + 1}`}
+									sizes='550px'
+								/>
+							)}
 							<SettingsMainSlider
 								data={slider}
 								iconClassname={styles.settings}

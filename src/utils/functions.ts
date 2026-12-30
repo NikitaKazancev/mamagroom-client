@@ -81,32 +81,27 @@ export const wordByAmount = (amount: number, words: string) => {
 	}
 }
 
-export const compressImage = async (formData: FormData, toastId: string) => {
-	if (!isFileReceived(formData)) {
-		return
-	}
-
-	const file = formData.get('file') as File
-
-	const maxFileSize = 500 * 1024
-	if (file.size < maxFileSize) {
-		return
-	}
-
-	if (file) {
-		const toast = await myToast()
-		toast.loading('Обработка файла...', {
-			id: toastId,
-		})
-		const compressedFile = await imageCompression(file as File, {
-			maxSizeMB: maxFileSize / 1024,
-		})
-		formData.delete('file')
-		formData.append('file', compressedFile)
-	}
+export const isFileReceived = (formData: FormData) => {
+	const file = formData.get('file')
+	return file instanceof File && file.size > 0
 }
 
-export const isFileReceived = (formData: FormData) => {
-	const file = formData.get('file') as File
-	return file !== null && file.name && file.name !== 'undefined'
+export const compressImage = async (formData: FormData, toastId: string) => {
+	const file = formData.get('file')
+	if (
+		!(file instanceof File) ||
+		!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
+	)
+		throw new Error('Unsupported image')
+	if (file.size <= 500 * 1024) return
+	const toast = await myToast()
+	toast.loading('Обработка файла...', { id: toastId })
+	const compressed = await imageCompression(file, {
+		maxSizeMB: 500 / 1024,
+		maxWidthOrHeight: 2560,
+	})
+	// Leave room for multipart fields below Next.js's 1 MiB action limit.
+	if (!compressed.size || compressed.size > 768 * 1024)
+		throw new Error('Image too large')
+	formData.set('file', compressed, file.name)
 }

@@ -32,13 +32,15 @@ export const MainImageSection = async ({
 			pBottom={false}
 			id='main'
 		>
-			<Image
-				src={fileUrl ? fileUrl : ''}
-				alt={titleData.value ?? ''}
-				priority
-				fill
-				sizes='100vw'
-			/>
+			{fileUrl && (
+				<Image
+					src={fileUrl}
+					alt={titleData.value ?? ''}
+					priority
+					fill
+					sizes='100vw'
+				/>
+			)}
 			{roles.filePostPut && (
 				<Settings
 					Component={SettingsFileForm}

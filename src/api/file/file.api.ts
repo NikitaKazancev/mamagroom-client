@@ -31,21 +31,12 @@ class FileAPI {
 	async findDestination(path: FilePath, name: FileName) {
 		const url = `/${this.url}?${this.queryParams({ path, name })}`
 		const data = (await request({ url, revalidateTag: 'files' })) as {
-			fileUrl: string
+			fileUrl: string | null
 		}
 
-		if (data) {
+		if (data?.fileUrl) {
 			return `${SERVER_URL}${data.fileUrl}`
 		}
-	}
-
-	async post(path: ExternalPath, data: FormData) {
-		const url = `/${this.url}/${path}`
-		await request({
-			url,
-			method: 'post',
-			body: data,
-		})
 	}
 
 	private queryParams({ path, name }: { path: FilePath; name: FileName }) {

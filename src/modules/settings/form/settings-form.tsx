@@ -96,18 +96,44 @@ export const SettingsForm = () => {
 		const toastId = toast.loading('Загрузка...')
 		let result: SettingsFormResultType = undefined
 
-		if (type === 'file') {
-			if (!isFileReceived(formData)) {
-				toast.dismiss(toastId)
-				result = undefined
+		const imageForm =
+			type === 'file' ||
+			type === 'master' ||
+			type === 'main-slider' ||
+			type === 'value'
+		if (imageForm) {
+			if (isFileReceived(formData)) {
+				try {
+					await compressImage(formData, toastId)
+				} catch {
+					toast.error(
+						'Выберите изображение JPEG, PNG или WebP меньшего размера.',
+						{ id: toastId }
+					)
+					return
+				}
 			} else {
-				await compressImage(formData, toastId)
-				toast.loading('Отправка файла...', {
-					id: toastId,
-				})
-				await postFile(formData)
-				result = 'true'
+				if (type === 'file') {
+					toast.error('Выберите изображение', { id: toastId })
+					return
+				}
+				formData.delete('file')
 			}
+		}
+		if (type === 'file') {
+			toast.loading('Отправка файла...', { id: toastId })
+			const status = await postFile(formData).catch(() => 503)
+			if (status !== 201) {
+				const message =
+					status === 401 || status === 403
+						? 'Проверьте вход и права на изменение фона'
+						: status === 400 || status === 413 || status === 415
+							? 'Нужен корректный JPEG, PNG или WebP до 24 мегапикселей'
+							: 'Не удалось сохранить фон. Повторите попытку.'
+				toast.error(message, { id: toastId })
+				return
+			}
+			result = 'true'
 		} else if (type && type.startsWith('constant')) {
 			const status = await saveConstant(formData, data as ConstantDto)
 			if (status !== 200 && status !== 201) {
@@ -150,12 +176,6 @@ export const SettingsForm = () => {
 				)
 			}
 		} else if (type === 'value') {
-			if (isFileReceived(formData)) {
-				await compressImage(formData, toastId)
-			} else {
-				formData.delete('file')
-			}
-
 			if (method === 'post') {
 				if (formData.get('order') === '') {
 					formData.delete('order')
@@ -166,12 +186,6 @@ export const SettingsForm = () => {
 				result = await putValue(formData, data as ValueDto)
 			}
 		} else if (type === 'main-slider') {
-			if (isFileReceived(formData)) {
-				await compressImage(formData, toastId)
-			} else {
-				formData.delete('file')
-			}
-
 			if (method === 'post') {
 				if (formData.get('order') === '') {
 					formData.delete('order')
@@ -198,12 +212,6 @@ export const SettingsForm = () => {
 				result = await postProcedure(formData, data as ProcedureDto)
 			}
 		} else if (type === 'master') {
-			if (isFileReceived(formData)) {
-				await compressImage(formData, toastId)
-			} else {
-				formData.delete('file')
-			}
-
 			if (method === 'post') {
 				result = await postMaster(formData)
 			} else {
@@ -225,7 +233,9 @@ export const SettingsForm = () => {
 
 		if (!result) {
 			toast.error(
-				'Произошла ошибка.\nСкорее всего такой элемент уже существует',
+				imageForm
+					? 'Не удалось сохранить. Проверьте поля и изображение.'
+					: 'Произошла ошибка.\nСкорее всего такой элемент уже существует',
 				{
 					id: toastId,
 				}

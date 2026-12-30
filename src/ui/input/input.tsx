@@ -51,11 +51,7 @@ export const Input = ({
 		required,
 		type,
 		name,
-		placeholder: placeholder
-			? placeholder
-			: !required
-			? 'Не обязательно'
-			: '',
+		placeholder: placeholder ? placeholder : !required ? 'Не обязательно' : '',
 		value,
 		className,
 	}
@@ -70,7 +66,13 @@ export const Input = ({
 	if (type === 'file') {
 		return (
 			<div className={classNames(styles.fileContainer, className)}>
-				<input type='file' name='file' required={required} />
+				<input
+					type='file'
+					accept='image/jpeg,image/png,image/webp'
+					aria-label='JPEG, PNG, WebP'
+					name={name}
+					required={required}
+				/>
 			</div>
 		)
 	}
@@ -121,11 +123,7 @@ export const Input = ({
 					>
 						-
 					</button>
-					<button
-						type='button'
-						className={styles.plus}
-						onClick={increaseValue}
-					>
+					<button type='button' className={styles.plus} onClick={increaseValue}>
 						+
 					</button>
 				</div>
