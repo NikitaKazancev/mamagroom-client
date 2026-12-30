@@ -1,12 +1,10 @@
-'use server'
-
 import { ConstantDto } from '@/api/constant/constant.types'
-import { useLanguage, useRoles } from '@/context/my-server-context'
+import { getLanguage, useRoles } from '@/context/my-server-context'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsFormType } from '@/modules/settings/utils/store'
 import { SettingsConstantForm } from './settings-constant-form'
 
-export const SettingsConstantServer = ({
+export const SettingsConstantServer = async ({
 	children,
 	title,
 	data,
@@ -23,10 +21,8 @@ export const SettingsConstantServer = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const language = useLanguage()
 	const roles = useRoles()
-
-	data.language = language
+	const language = await getLanguage()
 
 	return (
 		<div className='relative'>
@@ -37,7 +33,7 @@ export const SettingsConstantServer = ({
 					componentProps={{ title }}
 					iconClassname={iconClassname}
 					type={type}
-					data={data}
+					data={{ ...data, language }}
 					theme={theme}
 					formTitle={formTitle}
 				/>

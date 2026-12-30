@@ -1,5 +1,3 @@
-'use server'
-
 import { ConstantDto } from '@/api/constant/constant.types'
 import { SettingsFormType } from '@/modules/settings/utils/store'
 import { SettingsConstantServer } from './settings-constant-server'
