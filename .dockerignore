@@ -3,3 +3,5 @@
 .dockerignore
 node_modules
 .next
+.env*
+bun.lockb

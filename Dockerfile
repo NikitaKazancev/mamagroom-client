@@ -1,14 +1,16 @@
-FROM node:current-slim
-
+FROM node:22-bookworm-slim AS build
 WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package*.json ./
+RUN npm ci --no-fund --no-audit
 COPY . .
-ENV NODE_ENV=production
-
-RUN npm install -g bun@1.1.45
-RUN bun install
 RUN npm run build
-RUN cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
 
+FROM node:22-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=80 HOSTNAME=0.0.0.0
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
 EXPOSE 80
-
-CMD ["bun", ".next/standalone/server.js"]
+CMD ["node", "server.js"]
