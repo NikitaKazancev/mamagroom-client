@@ -5,9 +5,11 @@ import { Section } from '@/ui/section/section'
 import { Table } from '../table/table'
 import styles from './users-section.module.scss'
 import { getRoles } from '@/context/my-server-context'
+import { notFound } from 'next/navigation'
 
 export const UsersSection = async () => {
 	const roles = await getRoles()
+	if (!roles.userGet) notFound()
 
 	const users = await userApi.findMany({
 		isDeleted:

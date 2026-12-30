@@ -46,12 +46,13 @@ const fetchData = async ({
 			: { next: { revalidate: PUBLIC_TTL_SECONDS, tags: [revalidateTag] } }
 
 	if (auth) {
-		config.headers = {}
-		config.headers['Authorization'] = `Bearer ${await getToken()}`
+		const token = getToken()
+		if (!token) return undefined
+		config.headers = { Authorization: `Bearer ${token}` }
 	}
 
 	return await fetch(`${SERVER_URL}${url}`, config)
-		.then(res => res.json())
+		.then(res => res.ok ? res.json() : undefined)
 		.catch(error =>
 			console.error(
 				`Error fetching url "${url}": `,
@@ -71,13 +72,14 @@ const mutation = async ({
 	body?: any
 	recaptchaToken?: string
 }): Promise<unknown> => {
+	const token = getToken()
 	const config: AxiosRequestConfig = {
 		method,
 		timeout: 15000,
 		url: `${SERVER_URL}${url}`,
 		headers: {
 			Accept: 'application/json',
-			Authorization: `Bearer ${await getToken()}`,
+			...(token && { Authorization: `Bearer ${token}` }),
 		},
 	}
 
