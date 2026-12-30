@@ -3,15 +3,12 @@ import { User, UserDto } from './user.types'
 
 class UserApi {
 	url = 'users'
-	ttl = 60
 
 	async findMany(queryParams: { isDeleted?: boolean }) {
 		const url = `/${this.url}?${basicQueryParams(queryParams)}`
 		const data = (await request({
 			url,
-			revalidateTag: 'users',
 			auth: true,
-			ttl: this.ttl,
 		})) as User[]
 
 		if (data) {
@@ -26,8 +23,6 @@ class UserApi {
 		const data = (await request({
 			url,
 			auth: true,
-			ttl: this.ttl,
-			revalidateTag: 'users',
 		})) as User
 
 		if (data) {

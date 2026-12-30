@@ -32,7 +32,6 @@ export type PriceDto = {
 
 class PriceApi {
 	url = 'prices'
-	ttl = 60 * 60
 
 	async findMany(queryParams: {
 		breedId?: string
@@ -45,7 +44,6 @@ class PriceApi {
 		const data = (await request({
 			url,
 			revalidateTag: 'prices',
-			ttl: this.ttl,
 		})) as Price[]
 
 		if (data) {
@@ -59,7 +57,6 @@ class PriceApi {
 		const url = `/${this.url}/${id}`
 		const data = (await request({
 			url,
-			ttl: this.ttl,
 			revalidateTag: 'prices',
 		})) as Price
 

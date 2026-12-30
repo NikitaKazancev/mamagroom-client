@@ -64,8 +64,4 @@ const ROLES: Roles = {
 	reviewPut: false,
 	reviewDelete: false,
 	filePostPut: false,
-	responseFromAIGet: false,
-	responseFromAIPost: false,
-	responseFromAIPut: false,
-	responseFromAIDelete: false,
 }

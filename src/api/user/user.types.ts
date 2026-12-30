@@ -55,10 +55,6 @@ export enum RoleType {
 	reviewPut,
 	reviewDelete,
 	filePostPut,
-	responseFromAIGet,
-	responseFromAIPost,
-	responseFromAIPut,
-	responseFromAIDelete,
 }
 
 export enum RoleName {
@@ -99,10 +95,6 @@ export enum RoleName {
 	reviewPut = 'Изменить отзыв',
 	reviewDelete = 'Удалить отзыв',
 	filePostPut = 'Изменить картинку',
-	responseFromAIGet = 'Получить ответ от AI',
-	responseFromAIPost = 'Добавить ответ от AI',
-	responseFromAIPut = 'Изменить ответ от AI',
-	responseFromAIDelete = 'Удалить ответ от AI',
 }
 
 export const roleName = (role: Role): string => {

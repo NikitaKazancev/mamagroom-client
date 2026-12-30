@@ -18,7 +18,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { Raleway } from 'next/font/google'
 import './globals.scss'
-import { ProcedureSelection } from '@/modules/procedure-selection/procedure-selection'
 
 const inter = Raleway({
 	subsets: ['latin'],
@@ -313,7 +312,6 @@ export default async function RootLayout({
 							<Reviews />
 						</main>
 						<Footer />
-						<ProcedureSelection />
 					</MyProvider>
 				</NextIntlClientProvider>
 			</body>

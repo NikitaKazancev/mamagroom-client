@@ -24,63 +24,20 @@ class ProcedureApi {
 	async findMany({
 		language,
 		isDeleted,
-		data,
-		file,
 	}: {
 		language?: Language
 		isDeleted?: boolean
-		data?: { description: string }
-		file?: any
 	}) {
-		let res: unknown
-		if (data?.description || file) {
-			const url = this.url
-			res = (await request({ url, body: { ...data, file } })) as Procedure[]
-		} else {
-			const url = `/${this.url}?${basicQueryParams({ language, isDeleted })}`
-			res = (await request({
-				url,
-				revalidateTag: 'procedures',
-			})) as Procedure[]
-		}
-
-		if (res) {
-			return res as Procedure[]
-		}
-
-		return []
+		const url = `/${this.url}?${basicQueryParams({ language, isDeleted })}`
+		return ((await request({ url, revalidateTag: 'procedures' })) as Procedure[]) ?? []
 	}
 
 	async findById(id: string) {
 		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			revalidateTag: 'procedures',
-		})) as Procedure
+		const data = (await request({ url, revalidateTag: 'procedures' })) as Procedure
 
 		if (data) {
 			return data
-		}
-	}
-
-	async findByUserData(formData: FormData) {
-		const url = `/${this.url}/ai`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: formData,
-		})) as {
-			procedures: Procedure[]
-			breedId: string
-		}
-
-		if (data) {
-			return data
-		}
-
-		return {
-			procedures: [],
-			breedId: '',
 		}
 	}
 

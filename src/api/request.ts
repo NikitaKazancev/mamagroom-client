@@ -8,13 +8,13 @@ export const SERVER_URL =
 	process.env.NODE_ENV === 'development'
 		? 'http://localhost:8080/api'
 		: 'https://mamagroom.ru/api'
-const initialTtl = process.env.NODE_ENV === 'development' ? 1 : 60 * 60 * 24
+
+const PUBLIC_TTL_SECONDS = 30 * 60
 
 export const request = async ({
 	url,
 	revalidateTag,
 	method,
-	ttl,
 	auth,
 	body,
 	recaptchaToken,
@@ -22,7 +22,6 @@ export const request = async ({
 	url: string
 	revalidateTag?: RevalidateTag
 	method?: 'get' | 'post' | 'put' | 'delete'
-	ttl?: number
 	auth?: boolean
 	body?: any
 	recaptchaToken?: string
@@ -30,7 +29,7 @@ export const request = async ({
 	if (!method) method = 'get'
 
 	if (method === 'get') {
-		return await fetchData({ url, ttl, auth, revalidateTag })
+		return await fetchData({ url, auth, revalidateTag })
 	}
 
 	return await mutation({ url, method, body, recaptchaToken })
@@ -38,34 +37,21 @@ export const request = async ({
 
 const fetchData = async ({
 	url,
-	ttl,
-	auth,
-	body,
 	revalidateTag,
+	auth,
 }: {
 	url: string
-	ttl?: number
+	revalidateTag?: RevalidateTag
 	auth?: boolean
-	body?: any
-	revalidateTag?: string
 }): Promise<unknown> => {
-	if (!ttl) ttl = initialTtl
-
-	const config: RequestInit = {
-		next: {
-			revalidate: ttl,
-			tags: revalidateTag ? [revalidateTag] : undefined,
-		},
-	}
+	const config: RequestInit =
+		auth || !revalidateTag
+			? { cache: 'no-store' }
+			: { next: { revalidate: PUBLIC_TTL_SECONDS, tags: [revalidateTag] } }
 
 	if (auth) {
 		config.headers = {}
 		config.headers['Authorization'] = `Bearer ${await getToken()}`
-	}
-
-	if (body) {
-		processRequestByBody(body, config)
-		config.body = body
 	}
 
 	return await fetch(`${SERVER_URL}${url}`, config)
@@ -121,17 +107,15 @@ const mutation = async ({
 
 const processRequestByBody = (
 	body: any,
-	config: AxiosRequestConfig | RequestInit
+	config: AxiosRequestConfig
 ) => {
 	if (!config.headers) {
 		config.headers = {}
 	}
 
 	if (body.constructor === FormData) {
-		// @ts-ignore
 		config.headers['Content-Type'] = 'multipart/form-data'
 	} else {
-		// @ts-ignore
 		config.headers['Content-Type'] = 'application/json'
 	}
 }
@@ -164,7 +148,6 @@ export const REVALIDATE_TAGS = {
 	masters: 'masters',
 	prices: 'prices',
 	procedures: 'procedures',
-	users: 'users',
 	vacancies: 'vacancies',
 	values: 'values',
 	reviews: 'reviews',
