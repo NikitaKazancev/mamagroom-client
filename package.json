@@ -13,14 +13,13 @@
 		"typecheck": "next typegen && tsc --noEmit --incremental false",
 		"lint": "eslint .",
 		"test": "playwright test",
-		"test:transport": "node --test tests/transport.mjs",
+		"test:transport": "node --test tests/transport.mjs tests/format.mjs",
 		"test:routes": "node tests/routes.mjs",
 		"test:production": "playwright test --config playwright.production.config.ts"
 	},
 	"dependencies": {
 		"browser-image-compression": "^2.0.2",
 		"classnames": "^2.5.1",
-		"date-fns": "^4.1.0",
 		"js-cookie": "^3.0.5",
 		"next": "16.5.3",
 		"next-intl": "^4.17.5",
