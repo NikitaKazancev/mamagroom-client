@@ -3,7 +3,7 @@
 import { HeaderNavbarLink } from '@/api/header-navbar-link/header-navbar-link.api'
 import { Navbar } from '@/components/navbar/navbar'
 import { LINKS } from '@/constants/links.constants'
-import { Link, routing } from '@/i18n/routing'
+import { Link, routing, usePathname } from '@/i18n/routing'
 import { Button } from '@/ui/button/button'
 import { DropDown } from '@/ui/drop-down/drop-down'
 import { TelegramIcon } from '@/ui/icons/telegram/telegram'
@@ -25,6 +25,9 @@ type Props = {
 
 export const Header = ({ translations, navLinks }: Props) => {
 	const locale = useLocale()
+	const path = usePathname()
+	const translated = path.match(/^\/(dogs|cats)(?:\/|$)/)?.[1]
+	const destination = translated ? '/' + translated : path
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 
 	const trigger = useRef<HTMLButtonElement>(null)
@@ -44,7 +47,7 @@ export const Header = ({ translations, navLinks }: Props) => {
 					<DropDown
 						items={routing.locales.map(locale => ({
 							title: locale,
-							href: '/',
+							href: destination,
 							locale,
 						}))}
 						transparentValue={true}
@@ -108,7 +111,7 @@ export const Header = ({ translations, navLinks }: Props) => {
 						<div className={styles.links}>
 							<div className={styles.langs}>
 								{routing.locales.map(locale => (
-									<Link href={'/'} key={locale} locale={locale}>
+									<Link href={destination} key={locale} locale={locale}>
 										{locale}
 									</Link>
 								))}

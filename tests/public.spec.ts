@@ -60,7 +60,8 @@ test('switches language and opens the groomers page', async ({ page, isMobile })
 	} else {
 		await header.locator('button[aria-haspopup]:visible').last().press('Enter')
 	}
-	await header.locator('a[href="/en"]:visible').first().click()
+	await header.locator('a[hreflang="en"][href="/en/masters"]:visible, a[lang="en"][href="/en/masters"]:visible').first().click()
+	await expect(page).toHaveURL('/en/masters')
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 	if (isMobile && (await menu.getAttribute('aria-expanded')) !== 'true') await menu.click()
 	await header.locator('nav a[href="/en/masters"]:visible').first().click()
