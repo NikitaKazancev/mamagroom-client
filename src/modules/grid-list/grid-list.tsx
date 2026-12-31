@@ -42,19 +42,15 @@ const classForRotation = (direction: Direction) => {
 }
 
 export const GridList = ({ content, className }: Props) => {
-	const [elemsState, setElemsState] = useState(
-		content.map((_, i) => {
-			const isFirstElem = i === 0
-
-			return {
-				isComponent1Title: !isFirstElem,
-				isComponent2Title: isFirstElem,
-				isComponent3Title: isFirstElem,
-				isComponent4Title: isFirstElem,
-				isComponent5Title: isFirstElem,
-			}
-		})
-	)
+	const [selected, select] = useState(content[0]?.id)
+	const active = content.some(row => row.id === selected) ? selected : content[0]?.id
+	const elemsState = content.map(row => ({
+		isComponent1Title: row.id !== active,
+		isComponent2Title: row.id === active,
+		isComponent3Title: row.id === active,
+		isComponent4Title: row.id === active,
+		isComponent5Title: row.id === active,
+	}))
 	const [canBeChanged, setCanBeChanged] = useState(true)
 
 	const ul = useRef<HTMLUListElement>(null)
@@ -134,19 +130,7 @@ export const GridList = ({ content, className }: Props) => {
 				styles.rotateLeft
 			)
 
-			setElemsState(prev => {
-				return prev.map((item, i) => {
-					const isNewItem = i === index
-
-					return {
-						isComponent1Title: !isNewItem,
-						isComponent2Title: isNewItem,
-						isComponent3Title: isNewItem,
-						isComponent4Title: isNewItem,
-						isComponent5Title: isNewItem,
-					}
-				})
-			})
+			select(content[index]?.id)
 
 			setTimeout(() => {
 				prevItem.classList.add(styles.transition)
@@ -169,7 +153,7 @@ export const GridList = ({ content, className }: Props) => {
 							onMouseMove={e => handleHover(i, e)}
 							onMouseOver={e => handleHover(i, e)}
 							data-index={i}
-							key={data.title}
+							key={data.id}
 						>
 							<Item
 								{...data}
