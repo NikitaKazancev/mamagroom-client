@@ -4,7 +4,9 @@ import { Price } from '@/api/price/price.api'
 import { Procedure } from '@/api/procedure/procedure.api'
 import { roleName, User } from '@/api/user/user.types'
 import { SettingsPrice } from '@/components/settings/prices/prices-link'
-import { formatDate, minutesToHours } from '@/utils/functions'
+import { minutesToHours } from '@/utils/duration'
+import { useLocale } from 'next-intl'
+import { formatDate } from '@/utils/functions'
 import classNames from 'classnames'
 import { useState } from 'react'
 import styles from './table.module.scss'
@@ -54,6 +56,7 @@ export const Table = ({
 	translations,
 	...props
 }: Props) => {
+	const locale = useLocale()
 	const [expandedId, setExpandedId] = useState<string | null>(null)
 	const expandedItem = data.find((row): row is User => itIsUser(row) && row.id === expandedId)
 
@@ -114,7 +117,7 @@ export const Table = ({
 		} else if (column === 'weight' && itIsPrice(item)) {
 			value = item.weight ?? '—'
 		} else if (column === 'time' && itIsPrice(item)) {
-			value = minutesToHours(item.time)
+			value = minutesToHours(item.time, locale)
 		} else if (column === 'price' && itIsPrice(item)) {
 			value =
 				item.maxPrice == null

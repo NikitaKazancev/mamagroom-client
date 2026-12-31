@@ -34,21 +34,6 @@ export const formatDate = (date: string): string => {
 	return format(new Date(date), 'MMM dd, yyyy HH:mm')
 }
 
-export const minutesToHours = (minutes: number): string => {
-	const hours = Math.floor(minutes / 60)
-	const mins = minutes % 60
-
-	if (hours && mins) {
-		return `${hours}ч ${mins}мин`
-	}
-
-	if (hours) {
-		return `${hours}ч`
-	}
-
-	return `${mins}мин`
-}
-
 export const compactText = (text: string, length: number = 200): string => {
 	return text.length > length ? `${text.slice(0, length)}...` : text
 }
