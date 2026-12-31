@@ -58,9 +58,14 @@ test('switches language and opens the groomers page', async ({ page, isMobile })
 	if (isMobile) {
 		await menu.click()
 	} else {
-		await header.locator('button[aria-haspopup]:visible').last().press('Enter')
+		const trigger = header.getByRole('button', { name: 'Язык' })
+		await trigger.press('Enter')
+		await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+		await trigger.press('Escape')
+		await expect(trigger).toBeFocused()
+		await trigger.press('Enter')
 	}
-	await header.locator('a[hreflang="en"][href="/en/masters"]:visible, a[lang="en"][href="/en/masters"]:visible').first().click()
+	await header.getByRole('link', { name: 'en', exact: true }).click()
 	await expect(page).toHaveURL('/en/masters')
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 	if (isMobile && (await menu.getAttribute('aria-expanded')) !== 'true') await menu.click()
