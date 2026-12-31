@@ -6,13 +6,13 @@ import { TextArea } from '@/ui/textarea/textarea'
 
 export function SettingsMasterForm({ data }: Fields<'master'>) {
 	return (
-		<SettingsForm image={data.id ? 'optional' : 'required'}
+		<SettingsForm image='optional'
 			save={form => data.id ? putMaster(form, data) : postMaster(form)}
 		>
 			<Input name='name' title='Имя' defaultValue={data.name} required />
-			<Input name='position' title='Должность' defaultValue={data.position} required />
-			<TextArea name='description' title='Описание' defaultValue={data.description} required />
-			<Input name='file' title='Изображение' type='file' required={!data.id} />
+			<Input name='position' title='Должность' defaultValue={data.position} />
+			<TextArea name='description' title='Описание' defaultValue={data.description} />
+			<Input name='file' title='Изображение' type='file' />
 			<input type='hidden' name='language' value={data.language} />
 		</SettingsForm>
 	)

@@ -27,7 +27,7 @@ export default async function Home({
 	params: Promise<{ locale: string }>
 }) {
 	const params = await readRouteParams(routeParams)
-	const [{ constants, mainImageUrl }, values, slides] = await Promise.all([
+	const [{ constants, mainImageUrl }, values, slides, roles] = await Promise.all([
 		generalPageData({
 			params,
 			constantsPageType: 'homePage',
@@ -40,6 +40,7 @@ export default async function Home({
 		getRoles().then(roles => mainSliderApi.findMany({
 			isDeleted: roles.mainSliderPut || roles.mainSliderDelete ? undefined : false,
 		})),
+		getRoles(),
 	])
 
 	const homeUrl = publicUrl(params.locale, 'home')
@@ -115,7 +116,7 @@ export default async function Home({
 				externalPath='pages/home/main-bg'
 			/>
 			<MainPageAboutUs
-				slides={slides}
+				slides={slides.filter(slide => slide.imageName || roles.mainSliderPut || roles.mainSliderDelete)}
 				title={constants.homePage_aboutUsTitle}
 				description={constants.homePage_aboutUsDescription}
 			/>

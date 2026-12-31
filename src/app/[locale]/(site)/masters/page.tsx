@@ -68,9 +68,9 @@ const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: 
 			name: constants.mastersPage_valuesTitle,
 			itemListElement: masters.filter(master => !master.isDeleted).map(master => ({
 				'@type': 'ListItem',
-				name: `${master.name} (${master.position})`,
+				name: master.position ? master.name + ' (' + master.position + ')' : master.name,
 				description: master.description,
-				image: master.imageName,
+				image: master.imageName || undefined,
 			})),
 		},
 	]
