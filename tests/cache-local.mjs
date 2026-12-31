@@ -105,7 +105,7 @@ export async function verifyCache({ email, password, data, price, request, heade
 		const button = name => page.getByRole('button', { name, exact: true })
 		const primary = replicas[0].base
 		await page.goto(primary + path, { waitUntil: 'domcontentloaded' })
-		await page.locator('aside[role=alert] button').click()
+		await page.locator('aside[role=alert] [data-decline]').click()
 		await button('Авторизация').click()
 		await page.locator('input[name=email]').fill(email)
 		await page.locator('input[name=password]').fill(password)

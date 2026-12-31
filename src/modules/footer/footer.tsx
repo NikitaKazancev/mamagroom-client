@@ -1,3 +1,4 @@
+import { AcceptCookiePopUpServer } from '../accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { Logout } from '@/components/logout/logout'
 import { ReloadCache } from '@/components/reload-cache/reload-cache'
 import { YandexMap } from '@/components/yandex/map/yandex-map'
@@ -58,6 +59,7 @@ export const Footer = async () => {
 				</div>
 				<div className={styles.bottom}>
 					<p>{t('copyright')}</p>
+					<AcceptCookiePopUpServer />
 				</div>
 			</Layout>
 

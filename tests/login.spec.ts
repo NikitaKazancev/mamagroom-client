@@ -9,7 +9,7 @@ test('session survives reload and ends on logout', async ({ page, baseURL, isMob
 	test.skip(isMobile || !email || !password, 'Needs local test credentials')
 	expect(baseURL).toBe('http://localhost')
 	await page.goto('/ru', { waitUntil: 'domcontentloaded' })
-	await page.locator('aside[role=alert] button').click()
+	await page.locator('aside[role=alert] [data-decline]').click()
 	expect(new URL(page.url()).origin).toBe(baseURL)
 	const login = page.getByRole('button', { name: 'Авторизация' })
 	await login.locator('svg').click()

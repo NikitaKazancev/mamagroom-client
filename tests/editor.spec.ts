@@ -20,7 +20,7 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 
 	await page.goto('/ru', { waitUntil: 'domcontentloaded' })
 	expect(new URL(page.url()).origin).toBe(baseURL)
-	await page.locator('aside[role=alert] button').click()
+	await page.locator('aside[role=alert] [data-decline]').click()
 	await button('Авторизация').locator('svg').click()
 	await field('email').fill(email)
 	await field('password').fill(password)

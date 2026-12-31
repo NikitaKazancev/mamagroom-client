@@ -1,4 +1,8 @@
 {
+	"404": {
+		"message": "Page not found",
+		"linkText": "Return to the main page"
+	},
 	"Metadata": {
 		"baseTitle": "MamagrooM - grooming salon in Mytishchi | mamagroom.ru",
 		"siteName": "MamagrooM",
@@ -52,16 +56,14 @@
 		"cleanRating": "Cleanliness"
 	},
 	"Cookies": {
-		"message": "our site uses cookies",
-		"accept": "ok"
+		"message": "Allow Yandex Metrica to use cookies to analyse site visits? The site also works without analytics.",
+		"accept": "Allow",
+		"decline": "Decline",
+		"settings": "Cookie settings"
 	},
 	"Error": {
 		"title": "Unable to load the page",
 		"message": "Check your connection and try again.",
 		"retry": "Try again"
-	},
-	"404": {
-		"message": "Page not found",
-		"linkText": "Return to the main page"
 	}
 }

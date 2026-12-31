@@ -68,7 +68,7 @@ try {
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 	await page.route('https://mc.yandex.ru/**', route => route.abort())
 	await page.goto(base + '/ru', { waitUntil: 'domcontentloaded' })
-	await page.locator('aside[role=alert] button').click()
+	await page.locator('aside[role=alert] [data-decline]').click()
 	await page.waitForTimeout(1000)
 	const stats = await page.evaluate(() => {
 		const entries = performance.getEntriesByType('resource').filter(r => r.name.startsWith(location.origin))

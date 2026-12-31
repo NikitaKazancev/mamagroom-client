@@ -9,7 +9,8 @@ export const setCookie = async (
 	expires: number = 365
 ) => {
 	Cookies.set(cookieName, value, {
-		domain: process.env.NEXT_PUBLIC_DOMAIN,
+		path: '/',
+		secure: location.protocol === 'https:',
 		expires,
 		sameSite: 'lax',
 	})

@@ -3,11 +3,9 @@ import { readRouteParams } from '@/i18n/route-params'
 import { constantApi } from '@/api/constant/constant.api'
 import { headerNavbarLinkApi } from '@/api/header-navbar-link/header-navbar-link.api'
 import { reviewApi } from '@/api/review/review.api'
-import { YandexMetrika } from '@/components/yandex/metrics/yandex-metrics'
 import { LINKS } from '@/constants/links.constants'
 import { ViewerProvider } from '@/context/viewer'
 import { getRoles } from '@/context/viewer.server'
-import { AcceptCookiePopUpServer } from '@/modules/accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { Footer } from '@/modules/footer/footer'
 import { FullTransparentBlock } from '@/modules/full-transparent-block/full-transparent-block'
 import { Header } from '@/modules/header/header'
@@ -139,14 +137,10 @@ export default async function RootLayout({
 
 	return (
 		<html lang={params.locale} data-scroll-behavior='smooth'>
-			<head>
-				<YandexMetrika />
-			</head>
 			<body className={inter.className}>
 				<NextIntlClientProvider>
 					<ViewerProvider captchaKey={process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_KEY || process.env.CAPTCHA_SITE_KEY} roles={roles} language={params.locale}>
 						<MyToaster />
-						<AcceptCookiePopUpServer />
 						<FullTransparentBlock />
 
 						<SiteSchemas
