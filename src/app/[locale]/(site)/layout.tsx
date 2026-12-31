@@ -144,7 +144,7 @@ export default async function RootLayout({
 			</head>
 			<body className={inter.className}>
 				<NextIntlClientProvider>
-					<ViewerProvider roles={roles} language={params.locale}>
+					<ViewerProvider captchaKey={process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_KEY || process.env.CAPTCHA_SITE_KEY} roles={roles} language={params.locale}>
 						<MyToaster />
 						<AcceptCookiePopUpServer />
 						<FullTransparentBlock />

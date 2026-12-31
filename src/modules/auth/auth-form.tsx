@@ -1,3 +1,4 @@
+import { useViewer } from '@/context/viewer'
 import { useRef } from 'react'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { login } from '@/api/auth/auth.server'
@@ -7,6 +8,7 @@ import { AuthFormBtns } from './auth-form-btns'
 import styles from './auth-form.module.scss'
 
 export function AuthForm() {
+	const { captchaKey } = useViewer()
 	const captcha = useRef<ReCAPTCHA>(null)
 	return (
 		<SettingsForm
@@ -24,12 +26,12 @@ export function AuthForm() {
 		>
 			<Input name='email' title='Email' required type='email' autoComplete='username' />
 			<Input name='password' title='Пароль' required type='password' autoComplete='current-password' />
-			<ReCAPTCHA
+			{captchaKey && <ReCAPTCHA
 				ref={captcha}
-				sitekey='6LdeucAqAAAAAI-7CwmII_NzojrXyUWqRS7TEfJb'
+				sitekey={captchaKey}
 				theme='light'
 				className={styles.recaptcha}
-			/>
+			/>}
 		</SettingsForm>
 	)
 }

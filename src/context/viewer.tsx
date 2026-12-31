@@ -4,11 +4,11 @@ import { createContext, useContext, type ReactNode } from 'react'
 import type { Language } from '@/i18n/types'
 import type { Roles } from '@/utils/auth/auth'
 
-type Viewer = { language: Language; roles: Roles }
+type Viewer = { captchaKey?: string; language: Language; roles: Roles }
 const ViewerContext = createContext<Viewer | null>(null)
 
-export function ViewerProvider({ language, roles, children }: Viewer & { children: ReactNode }) {
-	return <ViewerContext value={{ language, roles }}>{children}</ViewerContext>
+export function ViewerProvider({ language, roles, captchaKey, children }: Viewer & { children: ReactNode }) {
+	return <ViewerContext value={{ language, roles, captchaKey }}>{children}</ViewerContext>
 }
 
 export function useViewer() {
