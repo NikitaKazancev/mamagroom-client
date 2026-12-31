@@ -17,24 +17,11 @@ const getBreedsByFirstLetter = (breeds: Breed[]) => {
 	const res: Map<string, Breed[]> = new Map()
 
 	for (const breed of breeds) {
-		const firstLetter = breed.name.slice(0, 1)
+		const firstLetter = breed.name.trim().slice(0, 1).toUpperCase()
 		if (!res.has(firstLetter)) {
 			res.set(firstLetter, [])
 		}
 		res.get(firstLetter)?.push(breed)
-	}
-
-	return res
-}
-
-const getFirstLetters = (breeds: Breed[]) => {
-	const res: string[] = []
-
-	for (const breed of breeds) {
-		const firstLetter = breed.name.slice(0, 1)
-		if (!res.includes(firstLetter)) {
-			res.push(firstLetter)
-		}
 	}
 
 	return res
@@ -66,30 +53,25 @@ export const BreedsClient = ({
 	const filteredBreeds = useMemo(() => {
 		return breeds.filter(
 			breed =>
-				breed.name.toLowerCase().includes(search.toLowerCase()) &&
+				breed.name.toLowerCase().includes(search.trim().toLowerCase()) &&
 				(filterType ? breed.type === filterType : true)
 		)
 	}, [search, filterType, breeds])
 
-	const firstLetters = useMemo(
-		() => getFirstLetters(filteredBreeds).sort(),
-		[filteredBreeds]
-	)
 	const breedsByFirstLetter = useMemo(
 		() => getBreedsByFirstLetter(filteredBreeds),
 		[filteredBreeds]
 	)
 
-	let filters = undefined
-	if (type === 'dogs' || roles.breedPost || roles.procedurePost) {
-		filters = (
+	const firstLetters = [...breedsByFirstLetter.keys()].sort(new Intl.Collator(language).compare)
+	const filters = (
 			<aside className={styles.filters}>
 				<div className={styles.breedTypes}>
 					{type === 'dogs' &&
 						(['smallDog', 'mediumDog', 'bigDog'] as const).map(
 							type => (
 								<button
-									key={type}
+									key={type} aria-pressed={filterType === type}
 									className={`${styles.filterButton} ${
 										filterType === type ? styles.active : ''
 									}`}
@@ -135,11 +117,14 @@ export const BreedsClient = ({
 				</div>
 			</aside>
 		)
-	}
 
 	return (
 		<>
 			{filters}
+			{!filteredBreeds.length && <p role='status'>{language === 'ru' ? 'Породы не найдены' : 'No breeds found'}</p>}
+			{(search || filterType) && <button type='button' onClick={() => { setSearch(''); setFilterType('') }}>
+				{language === 'ru' ? 'Сбросить фильтры' : 'Clear filters'}
+			</button>}
 			{procedures.length > 0 && (
 				<details className='my-4'>
 					<summary className='cursor-pointer'>
