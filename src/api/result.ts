@@ -15,6 +15,8 @@ export function failureMessage(error: Failure, fallback: string) {
 	if (error.kind === 'timeout') return 'Сервер не ответил вовремя. Проверьте, сохранились ли изменения.'
 	if (error.kind === 'network') return 'Нет соединения с сервером. Проверьте изменения перед повторной отправкой.'
 	if (error.kind === 'invalid-response') return 'Сервер вернул неожиданный ответ.'
+	if (error.code === 'HIDDEN_DUPLICATE') return 'Такая цена помечена на удаление. Восстановите её или обратитесь к администратору.'
+	if (error.code === 'DUPLICATE') return 'Для этого веса и времени уже есть цена.'
 	if (error.code === 'STALE_RECORD') return 'Запись изменилась. Сохраните черновик и перечитайте данные перед повтором.'
 	if (error.status >= 500 && error.requestId) return 'Сервис временно недоступен. Код запроса ' + error.requestId
 	switch (error.status) {
