@@ -3,7 +3,7 @@
 import { Link } from '@/i18n/routing'
 import useFullTransparentBlockStore from '@/modules/full-transparent-block/utils/store'
 import classNames from 'classnames'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import styles from './drop-down.module.scss'
 
 type Props = {
@@ -36,6 +36,7 @@ export const DropDown = ({
 	direction,
 }: Props) => {
 	const id = useId()
+	const trigger = useRef<HTMLButtonElement>(null)
 	const { activeId, hide, show } = useFullTransparentBlockStore()
 	const isShown = activeId === id
 	const onToggle = () => (isShown ? hide() : show(id))
@@ -56,6 +57,16 @@ export const DropDown = ({
 
 	return (
 		<div
+			onKeyDown={event => {
+				if (event.key === 'Escape' && isShown) {
+					event.stopPropagation()
+					hide()
+					trigger.current?.focus()
+				}
+			}}
+			onBlur={event => {
+				if (isShown && !event.currentTarget.contains(event.relatedTarget)) hide()
+			}}
 			className={classNames(
 				styles.main,
 				className,
@@ -66,15 +77,15 @@ export const DropDown = ({
 			)}
 		>
 			<button
-				onClick={onToggle}
+				ref={trigger} type='button' onClick={onToggle}
 				aria-haspopup='true'
 				aria-expanded={isShown}
-				aria-controls={itemsAreString ? id : undefined}
+				aria-controls={id}
 			>
 				{titleElement}
 			</button>
 			{itemsAreString ? (
-				<ul className={styles.list} id={id}>
+				<ul inert={!isShown} className={styles.list} id={id}>
 					{items.map((item, i) => {
 						const title = item as string
 
@@ -93,7 +104,7 @@ export const DropDown = ({
 					})}
 				</ul>
 			) : (
-				<div className={styles.list}>
+				<div id={id} inert={!isShown} className={styles.list}>
 					{items.map((item, i) => {
 						const itemData = item as {
 							title: string
