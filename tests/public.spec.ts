@@ -91,11 +91,12 @@ for (const [locale, section] of [['ru', 'dogs'], ['en', 'cats']] as const) {
 		const link = links.first()
 		await expect(link).toBeVisible()
 		const name = (await link.innerText()).trim()
-		if (section === 'dogs') {
+		{
 			const search = page.locator('input[name=search]')
 			await search.fill('no-such-breed-917263')
 			await expect(links).toHaveCount(0)
-			await search.fill(name)
+			await expect(page.getByRole('status').filter({ hasText: /Породы не найдены|No breeds found/ })).toBeVisible()
+			await search.fill('  ' + name.toLowerCase() + '  ')
 			await expect(link).toHaveText(name)
 		}
 		const path = (await link.getAttribute('href'))!.split('#')[0]
