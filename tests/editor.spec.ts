@@ -35,7 +35,9 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 		expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
 		await field('weight').fill('1.5')
 		await field('time').fill('30.5')
-		// Duration and price fields also accept decimal input on mobile.
+		await field('price').fill('1e3')
+		await button('Сохранить').click()
+		await expect(dialog.getByRole('alert')).toContainText('экспоненты')
 		await field('price').fill('100')
 		await field('maxPrice').fill('50')
 		await button('Сохранить').click()
