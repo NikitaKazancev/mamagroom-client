@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { failureMessage, type ActionResult, type Failure } from '@/api/result'
+import { useLocale } from 'next-intl'
 import { useRouter } from '@/i18n/routing'
 import { ExitIcon } from '@/ui/icons/exit/exit'
 import { Button } from '@/ui/button/button'
@@ -26,6 +27,7 @@ export function SettingsForm({
 	children, save, validate, onFailure, image, actions,
 	submitLabel = 'Сохранить', success = 'Данные успешно сохранены',
 }: Props) {
+	const en = useLocale() === 'en'
 	const dialog = useContext(DialogContext)
 	const router = useRouter()
 	const titleId = useId()
@@ -113,7 +115,7 @@ export function SettingsForm({
 			router.refresh()
 			void myToast().then(toast => toast.success(result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : success)).catch(() => undefined)
 		} catch {
-			setError('Нет ответа сервера. Проверьте изменения перед повторной отправкой.')
+			setError(en ? 'No response. Check the result before retrying.' : 'Нет ответа сервера. Проверьте изменения перед повторной отправкой.')
 		} finally {
 			busy.current = false
 			setPending(false)
@@ -146,7 +148,7 @@ export function SettingsForm({
 			<div className={styles.main} role='dialog' aria-modal='true' aria-labelledby={titleId} ref={panel} tabIndex={-1}>
 				<div className={styles.header}>
 					<h2 id={titleId}>{title}</h2>
-					<button type='button' aria-label='Закрыть' onClick={close} disabled={pending}>
+					<button type='button' aria-label={en ? 'Close' : 'Закрыть'} onClick={close} disabled={pending}>
 						<ExitIcon theme='dark' />
 					</button>
 				</div>
@@ -155,7 +157,7 @@ export function SettingsForm({
 					{error && <p ref={message} tabIndex={-1} className={styles.error} role='alert'>{error}</p>}
 					<div className={styles.buttons}>
 						{!pending && actions}
-						<Button disabled={pending} text={pending ? 'Отправка…' : submitLabel} theme='dark' />
+						<Button disabled={pending} text={pending ? (en ? 'Sending…' : 'Отправка…') : submitLabel} theme='dark' />
 					</div>
 				</form>
 			</div>

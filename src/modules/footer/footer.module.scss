@@ -48,7 +48,7 @@
 	}
 
 	.bottom {
-		@apply flex justify-center mt-5;
+		@apply flex flex-wrap gap-3 justify-center mt-5;
 	}
 
 	.actions {
