@@ -27,6 +27,10 @@ async function startReplicas(replicas) {
 				return
 			}
 			instance.reads++
+			if (req.url.startsWith('/api/reviews?') && instance.failReviews) {
+				res.writeHead(503).end()
+				return
+			}
 			if (req.url.startsWith('/api/breeds?') && req.url.includes('language=en') && !instance.invalidOnce && i === 0) {
 				instance.invalidOnce = true
 				res.writeHead(200, { 'content-type': 'application/json' }).end('{}')
@@ -91,6 +95,11 @@ export async function verifyCache({ email, password, data, price, request, heade
 		const hidden = await request('prices', 'POST', { ...data, time: 55, price: 98765432 }, 201)
 		assert((await fetch(api + '/prices/' + hidden.id, { method: 'DELETE', headers })).ok)
 		await startReplicas(replicas)
+		replicas[0].failReviews = true
+		const unavailable = await (await fetch(replicas[0].base + path)).text()
+		assert(unavailable.includes('Отзывы временно недоступны') && unavailable.includes('<table'))
+		replicas[0].failReviews = false
+		log('A 503 from reviews preserves the price table')
 		for (const r of replicas) {
 			const denied = await fetch(r.base + '/api/cache/expire', { method: 'POST' })
 			assert.equal(denied.status, 403)
