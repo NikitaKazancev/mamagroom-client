@@ -130,7 +130,7 @@ export const Reviews = async ({ constants, reviews }: {
 						</SettingsConstant>
 					</aside>
 				)}
-				{constants.reviews_rating && constants.reviews_amount && (
+				{constants.reviews_rating && Number(constants.reviews_amount) > 0 && (
 					<Link href={LINKS.yandex.map} target='_blank'>
 						<div className={styles.yandex}>
 							<div
@@ -149,7 +149,7 @@ export const Reviews = async ({ constants, reviews }: {
 								)} ${t('generalRating')}`}</span>
 							</div>
 							{constants.reviews_personalRating &&
-								constants.reviews_personalAmount && (
+								Number(constants.reviews_personalAmount) > 0 && (
 									<div
 										className={classNames(
 											styles.ratingBlock,
@@ -174,7 +174,7 @@ export const Reviews = async ({ constants, reviews }: {
 									</div>
 								)}
 							{constants.reviews_cleanRating &&
-								constants.reviews_cleanAmount && (
+								Number(constants.reviews_cleanAmount) > 0 && (
 									<div
 										className={classNames(
 											styles.ratingBlock,

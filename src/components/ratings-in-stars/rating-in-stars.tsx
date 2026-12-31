@@ -2,17 +2,17 @@ import { StarIcon } from '@/ui/icons/star/star'
 import styles from './rating-in-stars.module.scss'
 
 export const RatingInStars = ({ rating }: { rating: number | string }) => {
-	rating = Math.ceil(Number(rating))
+	const stars = Math.round(Number(rating))
 
 	let ratingElem = null
 	for (let i = 1; i <= 5; i++) {
 		ratingElem = (
 			<>
 				{ratingElem}
-				<StarIcon fill={rating >= i} />
+				<StarIcon fill={stars >= i} />
 			</>
 		)
 	}
 
-	return <div className={styles.rating}>{ratingElem}</div>
+	return <div role='img' aria-label={rating + ' / 5'} className={styles.rating}>{ratingElem}</div>
 }
