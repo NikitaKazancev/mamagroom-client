@@ -101,7 +101,7 @@ export const Table = ({
 			value = formatDate(item[column])
 		} else if (column === 'procedure' && itIsPrice(item)) {
 			value = item.procedure.name
-			const description = item.description
+			const description = item.description?.trim() || item.procedure.description
 			if (description) {
 				value = (
 					<details className={styles.description}>
