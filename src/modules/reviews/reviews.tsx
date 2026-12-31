@@ -26,7 +26,7 @@ export const Reviews = async ({ constants, reviews }: {
 	])
 
 	return (
-		<Section>
+		<Section id='reviews'>
 			<Layout className={styles.main}>
 				<SettingsConstant
 					data={{

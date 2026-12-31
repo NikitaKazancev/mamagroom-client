@@ -10,7 +10,7 @@ type Props = {
 
 export const ImageSectionWithoutChange = async ({ title, fileUrl }: Props) => {
 	return (
-		<Section className={styles.main} bg={false} pTop={false} pBottom={false}>
+		<Section id='main' className={styles.main} bg={false} pTop={false} pBottom={false}>
 			{fileUrl && (
 				<Image src={fileUrl} alt='МамагруМ' preload fill sizes='100vw' />
 			)}

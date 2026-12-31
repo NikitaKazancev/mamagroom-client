@@ -1,3 +1,4 @@
+import { minutesToHours } from '@/utils/duration'
 import { publicUrl } from '@/i18n/public-routes'
 import { jsonLd } from '@/utils/json-ld'
 import { requireBreed } from '@/api/breed/public-breeds'
@@ -48,10 +49,12 @@ export default async function ProceduresById({
 	prices.forEach(price => {
 		schemas.push({
 			'@context': 'https://schema.org',
-			'@type': 'Offer',
-			name: `${breed.name} (${price.procedure.name})`,
-			description: `${breed.name} (${price.procedure.name})`,
-			price: price.price,
+			...(price.maxPrice == null
+				? { '@type': 'Offer', price: price.price }
+				: { '@type': 'AggregateOffer', lowPrice: price.price, highPrice: price.maxPrice }),
+			name: [breed.name, price.procedure.name, minutesToHours(price.time, locale),
+				price.weight == null ? null : price.weight + (locale === 'ru' ? ' кг' : ' kg')].filter(Boolean).join(' • '),
+			description: price.description?.trim() || price.procedure.description || undefined,
 			priceCurrency: 'RUB',
 		})
 	})
