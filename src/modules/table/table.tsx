@@ -14,13 +14,13 @@ import styles from './table.module.scss'
 type Props =
 	| {
 			data: User[]
-			columns: (keyof User)[]
+			columns: (keyof typeof userColumnsNames)[]
 			className?: string
 			translations: undefined
 	  }
 	| {
 			data: Price[]
-			columns: (keyof Price)[]
+			columns: ('price' | 'weight' | 'time' | 'procedure')[]
 			className?: string
 			procedures: Procedure[]
 			translations: {
@@ -70,11 +70,7 @@ export const Table = ({
 		weight: translations?.weightCol,
 	} as const
 
-	const columnsNames = isPrice
-		? priceColumnsNames
-		: isUser
-			? userColumnsNames
-			: {}
+	const columnsNames = { ...priceColumnsNames, ...userColumnsNames }
 
 	const header = (
 		<thead className={styles.thead}>
@@ -82,7 +78,7 @@ export const Table = ({
 				{columns.map(column => (
 					<th key={column} scope='col'>
 						<span>
-							{columnsNames[column as keyof typeof columnsNames]}
+							{columnsNames[column]}
 						</span>
 					</th>
 				))}
@@ -96,11 +92,11 @@ export const Table = ({
 
 	const dataByColumn = (
 		item: User | Price,
-		column: keyof User | keyof Price,
+		column: Props['columns'][number],
 		index: number
 	) => {
 		let value
-		const itemData = item[column as keyof typeof item]
+		const itemData = itIsUser(item) && (column === 'email' || column === 'name') ? item[column] : column === 'id' || column === 'isDeleted' ? item[column] : undefined
 		if (column === 'createdAt' || column === 'updatedAt') {
 			value = formatDate(item[column])
 		} else if (column === 'procedure' && itIsPrice(item)) {
@@ -205,35 +201,15 @@ export const Table = ({
 
 	let expandedItemBody = null
 	if (expandedItem) {
-		const list = columns.map(column => {
-			const itemData = expandedItem[column as keyof typeof expandedItem]
-			if (Array.isArray(itemData)) {
-				if (itemData.length === 0) return null
-				return (
-					<aside key={column}>
-						<h4>
-							{columnsNames[column as keyof typeof columnsNames]}
-						</h4>
-						<div className={styles.expandedItemGrid}>
-							{itemData.map(role => (
-								<div
-									key={role}
-									className={styles.expandedItemGridValue}
-								>
-									{roleName(role)}
-								</div>
-							))}
-						</div>
-					</aside>
-				)
-			}
-		})
-
-		if (list.filter(Boolean).length > 0) {
-			expandedItemBody = list
-		} else {
-			expandedItemBody = <div>Нет дополнительной информации</div>
-		}
+		expandedItemBody = <aside>
+			<h4>{columnsNames.roles} • {expandedItem.email}</h4>
+			<div className={styles.expandedItemGrid}>
+				{expandedItem.roles.map(role => (
+					<div key={role} className={styles.expandedItemGridValue}>{roleName(role)}</div>
+				))}
+				{!expandedItem.roles.length && 'Нет прав'}
+			</div>
+		</aside>
 	}
 
 	return (

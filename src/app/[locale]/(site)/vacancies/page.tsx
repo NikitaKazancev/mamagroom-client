@@ -46,7 +46,7 @@ export default async function Vacancies({
 	])
 
 	const pageUrl = publicUrl(params.locale, 'vacancies')
-	const schemas = [
+	const schemas: object[] = [
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
@@ -68,7 +68,7 @@ export default async function Vacancies({
 			description: metadata('vacanciesDescription'),
 			url: `${pageUrl}#vacancies`,
 		},
-	] as any[]
+	]
 	vacancies.filter(job => !job.isDeleted).forEach(job => {
 		schemas.push({
 			'@context': 'https://schema.org',

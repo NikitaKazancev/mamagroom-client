@@ -1,4 +1,3 @@
-import { Language } from '@/i18n/types'
 import imageCompression from '@/utils/dynamics/browser-image-compression'
 import { format } from 'date-fns'
 import { CamelToKebab, KebabToCamel } from './types'
@@ -32,14 +31,6 @@ export const formatPhoneNumber = (phone: string) => {
 
 export const formatDate = (date: string): string => {
 	return format(new Date(date), 'MMM dd, yyyy HH:mm')
-}
-
-export const compactText = (text: string, length: number = 200): string => {
-	return text.length > length ? `${text.slice(0, length)}...` : text
-}
-
-export function hasLanguageField(data: any): data is { language: Language } {
-	return typeof data === 'object' && data !== null && 'language' in data
 }
 
 export const wordByAmount = (amount: number, words: string) => {
