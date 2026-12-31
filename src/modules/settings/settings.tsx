@@ -80,7 +80,7 @@ type Props = Editor & { iconClassname?: string; theme?: 'light' | 'dark'; isDele
 export function Settings(props: Props) {
 	const { iconClassname, theme, isDeleted } = props
 	const formTitle = props.type === 'master' || props.type === 'vacancy'
-		? props.formTitle + ' • ' + ('name' in props.data ? props.data.name : 'title' in props.data ? props.data.title : '') + ' #' + props.data.id
+		? props.formTitle + ' • ' + props.data.name + ' #' + props.data.id
 		: props.formTitle
 	const { roles } = useViewer()
 	const open = useOpenEditor()
