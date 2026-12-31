@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, type ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import type { Editor } from './editor'
 
@@ -14,6 +15,11 @@ export function useOpenEditor() {
 }
 
 export function EditorProvider({ children }: { children: ReactNode }) {
+	const path = usePathname()
+	return <RouteEditor key={path}>{children}</RouteEditor>
+}
+
+function RouteEditor({ children }: { children: ReactNode }) {
 	const [editor, open] = useState<Editor | null>(null)
 	return (
 		<OpenEditor value={open}>

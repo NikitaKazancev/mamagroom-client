@@ -11,7 +11,7 @@ import { WhatsAppIcon } from '@/ui/icons/whatsapp/whatsapp'
 import { WorldIcon } from '@/ui/icons/world/world'
 import { Logo } from '@/ui/logo/logo'
 import classNames from 'classnames'
-import { useState, type MouseEvent } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { useLocale } from 'next-intl'
 import { isSettingElem } from '../settings/settings'
 import styles from './header.module.scss'
@@ -27,6 +27,7 @@ export const Header = ({ translations, navLinks }: Props) => {
 	const locale = useLocale()
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 
+	const trigger = useRef<HTMLButtonElement>(null)
 	const toggleMenu = (e: MouseEvent<HTMLElement>) => {
 		if (isSettingElem(e.target as HTMLElement)) return
 		setIsMenuOpen(prev => !prev)
@@ -62,13 +63,28 @@ export const Header = ({ translations, navLinks }: Props) => {
 				</div>
 			</div>
 			<div
+				onKeyDown={event => {
+					if (!isMenuOpen) return
+					const links = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:enabled, a[href], summary'))
+						.filter(node => node.getClientRects().length && !node.closest('[inert]'))
+					if (event.key === 'Escape') {
+						setIsMenuOpen(false)
+						trigger.current?.focus()
+					} else if (event.key === 'Tab') {
+						const edge = event.shiftKey ? links[0] : links.at(-1)
+						if (event.target === edge) {
+							event.preventDefault()
+							;(event.shiftKey ? links.at(-1) : links[0])?.focus()
+						}
+					}
+				}}
 				className={classNames(styles.burger, isMenuOpen && styles.active)}
 			>
 				<Logo theme={theme} className={styles.logo} />
 				<button
 					type='button'
 					className={styles.burgerCheckbox}
-					onClick={toggleMenu}
+					ref={trigger} onClick={toggleMenu}
 					aria-label={locale === 'ru' ? 'Меню' : 'Menu'}
 					aria-expanded={isMenuOpen}
 				>
@@ -79,7 +95,9 @@ export const Header = ({ translations, navLinks }: Props) => {
 				<div
 					className={styles.burgerBg}
 					inert={!isMenuOpen}
-					onClick={toggleMenu}
+					onClick={event => {
+						if (event.target === event.currentTarget || (event.target as Element).closest('a')) setIsMenuOpen(false)
+					}}
 				>
 					<div className={styles.burgerPanel}>
 						<Navbar
