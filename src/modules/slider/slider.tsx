@@ -1,5 +1,6 @@
 'use client'
 
+import { useViewer } from '@/context/viewer'
 import classNames from 'classnames'
 import styles from './slider.module.scss'
 
@@ -14,29 +15,20 @@ type Props = {
 }
 
 export const Slider = ({ data }: Props) => {
-	const [activeSlideIndex, setActiveSlideIndex] = useState(0)
-
-	const prevSlide = () => {
-		setActiveSlideIndex(
-			activeSlideIndex === 0 ? data.length - 1 : activeSlideIndex - 1
-		)
-	}
-	const nextSlide = () => {
-		setActiveSlideIndex(
-			activeSlideIndex === data.length - 1 ? 0 : activeSlideIndex + 1
-		)
-	}
-
+	const { roles, language } = useViewer()
+	const [selected, select] = useState<string>()
+	const activeSlideIndex = Math.max(0, data.findIndex(row => row.id === selected))
+	const move = (step: number) => select(data[(activeSlideIndex + data.length + step) % data.length].id)
+	if (!data.length && !roles.mainSliderPost) return null
+	const ru = language === 'ru'
 	return (
 		<div className={styles.slider}>
-			<button className={styles.leftToggle} onClick={prevSlide}>
-				❮
-			</button>
+			{data.length > 1 && <button type='button' aria-label={ru ? 'Предыдущее фото' : 'Previous photo'} className={styles.leftToggle} onClick={() => move(-1)}>❮</button>}
 			<ul className={styles.content}>
 				{data.map((slider, index) => {
 					return (
 						<li
-							key={index}
+							key={slider.id} hidden={index !== activeSlideIndex}
 							className={classNames(
 								styles.slide,
 								index === activeSlideIndex ? styles.active : ''
@@ -46,7 +38,7 @@ export const Slider = ({ data }: Props) => {
 								<Image
 									fill
 									src={slider.imageName}
-									alt={`Slide ${index + 1}`}
+									alt={(ru ? 'Фото салона ' : 'Salon photo ') + (index + 1)}
 									sizes='550px'
 								/>
 							)}
@@ -60,9 +52,7 @@ export const Slider = ({ data }: Props) => {
 					)
 				})}
 			</ul>
-			<button className={styles.rightToggle} onClick={nextSlide}>
-				❯
-			</button>
+			{data.length > 1 && <button type='button' aria-label={ru ? 'Следующее фото' : 'Next photo'} className={styles.rightToggle} onClick={() => move(1)}>❯</button>}
 			<AddItem
 				data={{
 					id: '',
