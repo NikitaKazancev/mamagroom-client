@@ -98,7 +98,7 @@ export const Table = ({
 		let value
 		const itemData = itIsUser(item) && (column === 'email' || column === 'name') ? item[column] : column === 'id' || column === 'isDeleted' ? item[column] : undefined
 		if (column === 'createdAt' || column === 'updatedAt') {
-			value = formatDate(item[column])
+			value = formatDate(item[column], locale)
 		} else if (column === 'procedure' && itIsPrice(item)) {
 			value = item.procedure.name
 			const description = item.description?.trim() || item.procedure.description

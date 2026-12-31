@@ -1,5 +1,4 @@
 import imageCompression from '@/utils/dynamics/browser-image-compression'
-import { format } from 'date-fns'
 import { CamelToKebab, KebabToCamel } from './types'
 
 export const kebabToCamel = <T extends string>(str: T): KebabToCamel<T> => {
@@ -29,8 +28,8 @@ export const formatPhoneNumber = (phone: string) => {
 	return `${countryCode} (${areaCode}) ${firstPart}-${secondPart}-${thirdPart}`
 }
 
-export const formatDate = (date: string): string => {
-	return format(new Date(date), 'MMM dd, yyyy HH:mm')
+export const formatDate = (date: string, locale: string): string => {
+	return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow' }).format(new Date(date))
 }
 
 export const wordByAmount = (amount: number, words: string) => {

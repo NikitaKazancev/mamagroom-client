@@ -210,7 +210,7 @@ export const Reviews = async ({ constants, reviews }: {
 								const formattedDate = new Date(review.date).toLocaleDateString(
 									language,
 									{
-										day: 'numeric',
+										day: 'numeric', timeZone: 'UTC',
 										month: 'long',
 									}
 								)
