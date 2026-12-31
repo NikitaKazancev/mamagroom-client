@@ -14,17 +14,18 @@ export default async function Procedures({
 	locale: Language
 	type: 'dogs' | 'cats'
 }) {
-	const { constants, mainImageUrl } = await generalPageData({
-		params: { locale },
-		constantsPageType: `${type}Page`,
-		mainImagePageType: `pages/${type}`,
-	})
-	const roles = await getRoles()
-	const breeds = await breedApi.findMany({
-		language: locale,
-		type,
-		isDeleted: roles.breedPut || roles.breedDelete ? undefined : false,
-	})
+	const [{ constants, mainImageUrl }, breeds] = await Promise.all([
+		generalPageData({
+			params: { locale },
+			constantsPageType: `${type}Page`,
+			mainImagePageType: `pages/${type}`,
+		}),
+		getRoles().then(roles => breedApi.findMany({
+			language: locale,
+			type,
+			isDeleted: roles.breedPut || roles.breedDelete ? undefined : false,
+		})),
+	])
 
 	const pageUrl = publicUrl(locale, type)
 	const schemas = [

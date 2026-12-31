@@ -32,18 +32,18 @@ export default async function Vacancies({
 	params: Promise<{ locale: string }>
 }) {
 	const params = await readRouteParams(routeParams)
-	const roles = await getRoles()
-	const { constants, mainImageUrl } = await generalPageData({
-		params,
-		constantsPageType: 'vacanciesPage',
-		mainImagePageType: 'pages/vacancies',
-	})
-	const metadata = await getTranslations('Metadata')
-
-	const vacancies = await vacancyApi.findMany({
-		language: params.locale,
-		isDeleted: roles.vacancyPut || roles.vacancyDelete ? undefined : false,
-	})
+	const [{ constants, mainImageUrl }, vacancies, metadata] = await Promise.all([
+		generalPageData({
+			params,
+			constantsPageType: 'vacanciesPage',
+			mainImagePageType: 'pages/vacancies',
+		}),
+		getRoles().then(roles => vacancyApi.findMany({
+			language: params.locale,
+			isDeleted: roles.vacancyPut || roles.vacancyDelete ? undefined : false,
+		})),
+		getTranslations('Metadata'),
+	])
 
 	const pageUrl = publicUrl(params.locale, 'vacancies')
 	const schemas = [

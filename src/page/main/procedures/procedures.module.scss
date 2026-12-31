@@ -1,33 +1,13 @@
 .main {
-	.twoCols {
-		@apply flex flex-col gap-4;
+	.serviceGrid {
+		@apply grid grid-cols-2 gap-x-14 gap-y-4;
 	}
 
-	.oneCol {
-		@apply hidden flex-col gap-6;
-
-		.elem {
-			@apply flex flex-col gap-2;
-
-			.description {
-				@apply text-justify;
-			}
-
-			.video {
-				@apply self-center;
-				width: 500px;
-			}
-		}
-	}
-
-	.titles,
-	.descriptions,
-	.videos {
-		@apply flex w-full gap-14;
-
-		> * {
-			@apply w-1/2;
-		}
+	.elem {
+		display: grid;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		min-width: 0;
 	}
 
 	.titleWrapper {
@@ -63,44 +43,19 @@
 	}
 }
 
-@media screen and (max-width: 1000px) {
+@media (max-width: 1000px) {
+	.main .serviceGrid { @apply gap-x-5; }
+}
+
+@media (max-width: 800px) {
 	.main {
-		.titles,
-		.descriptions,
-		.videos {
-			@apply gap-5;
-		}
+		.serviceGrid { @apply grid-cols-1 gap-y-6; }
+		.elem { @apply flex flex-col gap-2; }
+		.description { @apply text-justify; }
+		.video { @apply self-center w-full; max-width: 500px; }
 	}
 }
 
-@media screen and (max-width: 800px) {
-	.main {
-		.twoCols {
-			@apply hidden;
-		}
-		.oneCol {
-			@apply flex;
-		}
-	}
-}
-
-@media screen and (max-width: 530px) {
-	.main {
-		.oneCol {
-			@apply gap-10;
-
-			.elem {
-				.video {
-					width: 400px;
-				}
-			}
-		}
-		.titleWrapper {
-			.title {
-				h3 {
-					@apply text-2xl;
-				}
-			}
-		}
-	}
+@media (max-width: 530px) {
+	.main .titleWrapper .title h3 { @apply text-2xl; }
 }

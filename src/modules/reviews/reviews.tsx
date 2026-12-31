@@ -21,10 +21,9 @@ export const Reviews = async ({ constants, reviews }: {
 	constants: FullConstantName
 	reviews: Review[]
 }) => {
-	const language = await getLanguage()
-	const t = await getTranslations('Yandex')
-	const tGeneral = await getTranslations('General')
-	const roles = await getRoles()
+	const [language, t, tGeneral, roles] = await Promise.all([
+		getLanguage(), getTranslations('Yandex'), getTranslations('General'), getRoles(),
+	])
 
 	return (
 		<Section>
@@ -224,15 +223,17 @@ export const Reviews = async ({ constants, reviews }: {
 										<p className={styles.description}>
 											{compactText(review.description, 255)}
 										</p>
-										<SettingsReview
-											data={{
-												...review,
-												date: new Date(review.date),
-											}}
-											iconClassname={styles.settings}
-											theme='dark'
-											formTitle={'Изменение отзыва'}
-										/>
+										{(roles.reviewPut || roles.reviewDelete) && (
+											<SettingsReview
+												data={{
+													...review,
+													date: new Date(review.date),
+												}}
+												iconClassname={styles.settings}
+												theme='dark'
+												formTitle={'Изменение отзыва'}
+											/>
+										)}
 									</li>
 								)
 							})}
@@ -248,18 +249,20 @@ export const Reviews = async ({ constants, reviews }: {
 						</ul>
 					</div>
 				</div>
-				<AddItem
-					data={{
-						id: '',
-						name: '',
-						description: '',
-						rating: 5,
-						date: new Date(),
-					}}
-					type='review'
-					className={styles.addItem}
-					formTitle='Добавление отзыва'
-				/>
+				{roles.reviewPost && (
+					<AddItem
+						data={{
+							id: '',
+							name: '',
+							description: '',
+							rating: 5,
+							date: new Date(),
+						}}
+						type='review'
+						className={styles.addItem}
+						formTitle='Добавление отзыва'
+					/>
+				)}
 			</Layout>
 		</Section>
 	)

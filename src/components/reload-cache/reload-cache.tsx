@@ -44,7 +44,7 @@ export const ReloadCache = ({ className, theme }: Props) => {
 			className={classNames(styles.main, className)}
 		>
 			<ReloadIcon theme={theme} />
-			{failed && <span role='alert'>{en ? 'Refresh failed' : 'Ошибка'}</span>}
+			{failed && <span role='alert'>{en ? 'Cache refresh incomplete. Retry.' : 'Ошибка обновления кэша. Повторите попытку.'}</span>}
 		</button>
 	)
 }

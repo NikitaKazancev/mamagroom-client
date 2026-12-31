@@ -1,3 +1,4 @@
+import { getRoles } from '@/context/viewer.server'
 import type { Value } from '@/api/values/values.api'
 import { InsideCards } from '@/components/inside-cards/inside-cards'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
@@ -13,7 +14,8 @@ type Props = {
 	values: Value[]
 }
 
-export const MainPageValues = ({ title, values }: Props) => {
+export const MainPageValues = async ({ title, values }: Props) => {
+	const roles = await getRoles()
 	return (
 		<Section className={styles.main} id='values'>
 			<Layout>
@@ -33,16 +35,18 @@ export const MainPageValues = ({ title, values }: Props) => {
 				</SettingsConstant>
 				<GridList className={styles.gridList} content={values} />
 				<InsideCards data={values} className={styles.insideCards} />
-				<AddItem
-					data={{
-						id: '',
-						title: '',
-						description: '',
-					}}
-					type='value'
-					className={styles.addItem}
-					formTitle='Добавление ценности'
-				/>
+				{roles.valuePost && (
+					<AddItem
+						data={{
+							id: '',
+							title: '',
+							description: '',
+						}}
+						type='value'
+						className={styles.addItem}
+						formTitle='Добавление ценности'
+					/>
+				)}
 			</Layout>
 		</Section>
 	)

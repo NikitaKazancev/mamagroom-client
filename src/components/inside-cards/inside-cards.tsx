@@ -1,3 +1,4 @@
+import { getRoles } from '@/context/viewer.server'
 import { Value } from '@/api/values/values.api'
 import classNames from 'classnames'
 import Image from 'next/image'
@@ -9,7 +10,8 @@ type Props = {
 	className?: string
 }
 
-export const InsideCards = ({ data, className }: Props) => {
+export const InsideCards = async ({ data, className }: Props) => {
+	const roles = await getRoles()
 	return (
 		<div className={styles.listWrapper}>
 			<ul className={classNames(styles.main, className)}>
@@ -29,12 +31,14 @@ export const InsideCards = ({ data, className }: Props) => {
 								sizes='400px'
 							/>
 						)}
-						<SettingsValue
-							data={{ ...item }}
-							iconClassname={styles.settings}
-							theme='light'
-							formTitle='Изменение ценности'
-						/>
+						{(roles.valuePut || roles.valueDelete) && (
+							<SettingsValue
+								data={{ ...item }}
+								iconClassname={styles.settings}
+								theme='light'
+								formTitle='Изменение ценности'
+							/>
+						)}
 					</li>
 				))}
 			</ul>

@@ -49,37 +49,42 @@ try {
 	assert.equal(price.weight, 1.5)
 	const updated = await request('prices/' + price.id, 'PUT', { ...data, maxPrice: null })
 	assert.equal(updated.maxPrice, null)
-	await db.price.delete({ where: { id: price.id, breedId } })
-	const logout = await fetch(api + 'auth/logout', { method: 'POST', headers, redirect: 'error' })
-	assert(logout.ok)
-	process.stdout.write('Local HTTP login, menu, decimal price, invalid maximum and clearing maximum passed\n')
+	if (process.argv.includes('--cache')) {
+		const { verifyCache } = await import('./cache-local.mjs')
+		await verifyCache({ email, password, data, price, request, headers })
+	} else {
+		await db.price.delete({ where: { id: price.id, breedId } })
+		const logout = await fetch(api + 'auth/logout', { method: 'POST', headers, redirect: 'error' })
+		assert(logout.ok)
+		process.stdout.write('Local HTTP login, menu, decimal price, invalid maximum and clearing maximum passed\n')
 
-	const png = await requireServer('sharp')({
-		create: { width: 40, height: 40, channels: 3, background: '#79c5ae' },
-	}).png().toBuffer()
-	const fixture = { email, password, breedId, name, groupId, image: png.toString('base64') }
-	const result = spawnSync(process.execPath, [
-		'node_modules/@playwright/test/cli.js', 'test', 'tests/editor.spec.ts', process.argv.includes('--mobile') ? '--project=mobile' : '--project=desktop',
-		...(process.argv.includes('--headed') ? ['--headed'] : []),
-	], { stdio: 'inherit', env: { ...process.env, E2E_EDITOR_FIXTURE: JSON.stringify(fixture) } })
-	assert.equal(result.status, 0)
-	const prices = await db.price.findMany({ where: { breedId } })
-	assert.equal(prices.length, 1)
-	assert.equal(prices[0].weight, 1.5)
-	assert.equal(prices[0].time, 30.5)
-	assert.equal(prices[0].price, 0)
-	assert.equal(prices[0].maxPrice, null)
-	assert.equal(prices[0].isDeleted, false)
-	const moved = await db.headerNavbarLink.findUniqueOrThrow({ where: { id: childId } })
-	assert.equal(moved.parentLinkId, null)
-	assert.equal(moved.order, 10000000)
-	const master = await db.master.findFirstOrThrow({ where: { name } })
-	assert.match(master.imageName, /^[a-f0-9-]{36}\.webp$/)
-	const file = await fetch(api + 'static/masters/' + master.imageName, { redirect: 'error' })
-	assert.equal(file.status, 200)
-	assert.equal(file.headers.get('content-type'), 'image/webp')
-	assert.equal(await db.authSession.count({ where: { userId: user.id } }), 0)
-	process.stdout.write('Database, file download and session revocation passed\n')
+		const png = await requireServer('sharp')({
+			create: { width: 40, height: 40, channels: 3, background: '#79c5ae' },
+		}).png().toBuffer()
+		const fixture = { email, password, breedId, name, groupId, image: png.toString('base64') }
+		const result = spawnSync(process.execPath, [
+			'node_modules/@playwright/test/cli.js', 'test', 'tests/editor.spec.ts', process.argv.includes('--mobile') ? '--project=mobile' : '--project=desktop',
+			...(process.argv.includes('--headed') ? ['--headed'] : []),
+		], { stdio: 'inherit', env: { ...process.env, E2E_EDITOR_FIXTURE: JSON.stringify(fixture) } })
+		assert.equal(result.status, 0)
+		const prices = await db.price.findMany({ where: { breedId } })
+		assert.equal(prices.length, 1)
+		assert.equal(prices[0].weight, 1.5)
+		assert.equal(prices[0].time, 30.5)
+		assert.equal(prices[0].price, 0)
+		assert.equal(prices[0].maxPrice, null)
+		assert.equal(prices[0].isDeleted, false)
+		const moved = await db.headerNavbarLink.findUniqueOrThrow({ where: { id: childId } })
+		assert.equal(moved.parentLinkId, null)
+		assert.equal(moved.order, 10000000)
+		const master = await db.master.findFirstOrThrow({ where: { name } })
+		assert.match(master.imageName, /^[a-f0-9-]{36}\.webp$/)
+		const file = await fetch(api + 'static/masters/' + master.imageName, { redirect: 'error' })
+		assert.equal(file.status, 200)
+		assert.equal(file.headers.get('content-type'), 'image/webp')
+		assert.equal(await db.authSession.count({ where: { userId: user.id } }), 0)
+		process.stdout.write('Database, file download and session revocation passed\n')
+	}
 } finally {
 	const masters = await db.master.findMany({ where: { name } })
 	await db.$transaction([

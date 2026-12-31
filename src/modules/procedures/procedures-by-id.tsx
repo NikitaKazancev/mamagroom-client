@@ -4,7 +4,7 @@ import { requireBreed } from '@/api/breed/public-breeds'
 import { priceApi } from '@/api/price/price.api'
 import { Language } from '@/i18n/types'
 import { Prices } from '@/modules/prices/prices'
-import { generalPageData } from '@/utils/page-data'
+import { fileApi } from '@/api/file/file.api'
 import { ImageSectionWithoutChange } from '../main-image-section/image-section-without-change/image-section-without-change'
 
 export default async function ProceduresById({
@@ -16,19 +16,15 @@ export default async function ProceduresById({
 	id: string
 	type: 'dogs' | 'cats'
 }) {
-	const breed = await requireBreed(locale, id, type)
-	const { mainImageUrl } = await generalPageData({
-		params: { locale },
-		constantsPageType: `${type}Page`,
-		mainImagePageType: `pages/${type}`,
-	})
-	const prices = await priceApi.findMany({
-		breedId: id,
-		isDeleted: false,
-	})
+	const [breed, mainImageUrl] = await Promise.all([
+		requireBreed(locale, id, type),
+		fileApi.findDestination(`pages/${type}`, 'main-bg'),
+	])
+	// Validate the route before caching prices for this ID.
+	const prices = await priceApi.findMany({ breedId: id, isDeleted: false })
 
 	const pageUrl = publicUrl(locale, breed)
-	const schemas = [
+	const schemas: object[] = [
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
@@ -47,7 +43,7 @@ export default async function ProceduresById({
 			name: breed.name,
 			url: `${pageUrl}#prices`,
 		},
-	] as any[]
+	]
 
 	prices.forEach(price => {
 		schemas.push({

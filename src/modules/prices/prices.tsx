@@ -19,16 +19,12 @@ export const Prices = async ({
 	published: Price[]
 	type: 'dogs' | 'cats'
 }) => {
-	const roles = await getRoles()
-	const language = await getLanguage()
-	const prices = roles.pricePut || roles.priceDelete
-		? await priceApi.findMany({ breedId: id })
-		: published
-	const procedures =
-		roles.pricePost || roles.pricePut
-			? await procedureApi.findMany({ language, isDeleted: false })
-			: []
-	const t = await getTranslations('Table')
+	const [roles, language] = await Promise.all([getRoles(), getLanguage()])
+	const [prices, procedures, t] = await Promise.all([
+		roles.pricePut || roles.priceDelete ? priceApi.findMany({ breedId: id }) : published,
+		roles.pricePost || roles.pricePut ? procedureApi.findMany({ language, isDeleted: false }) : [],
+		getTranslations('Table'),
+	])
 	const showWeight =
 		roles.pricePut ||
 		roles.priceDelete ||
@@ -74,19 +70,21 @@ export const Prices = async ({
 						) : (
 							<div>{t('noData')}</div>
 						)}
-						<AddItem
-							data={{
-								id: '',
-								breedId: id,
-								procedureId: '',
-								price: 1000,
-								time: 60,
-							}}
-							type='price'
-							className={styles.addItem}
-							procedures={procedures}
-							formTitle='Добавление цены'
-						/>
+						{roles.pricePost && (
+							<AddItem
+								data={{
+									id: '',
+									breedId: id,
+									procedureId: '',
+									price: 1000,
+									time: 60,
+								}}
+								type='price'
+								className={styles.addItem}
+								procedures={procedures}
+								formTitle='Добавление цены'
+							/>
+						)}
 					</div>
 				</Layout>
 			</Section>

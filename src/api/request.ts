@@ -15,6 +15,7 @@ type Query = Record<string, string | number | boolean | undefined>
 type Scope = 'public' | 'catalog' | 'private' | 'anonymous'
 
 const base = (process.env.INTERNAL_API_URL || SERVER_URL).replace(/\/+$/, '')
+const guestBase = (process.env.PUBLIC_READ_API_URL || base).replace(/\/+$/, '')
 
 export function apiUrl(path: string, query?: Query) {
 	const params = new URLSearchParams()
@@ -34,7 +35,9 @@ const readOnce = cache(async function readOnce<T>(
 	const cookie = scope === 'anonymous' ? undefined : await getToken()
 	if (scope === 'private' && !cookie) return httpError(401)
 	const token = scope === 'private' || scope === 'catalog' ? cookie : undefined
-	const result = await send(url, {
+	// Only anonymous, tagged reads may use the internal service. Never forward a user token there.
+	const target = !cookie && tag ? guestBase + url.slice(base.length) : url
+	const result = await send(target, {
 		token,
 		tag: cookie || scope === 'private' ? undefined : tag,
 		timeout: scope === 'private' ? 5000 : 15000,

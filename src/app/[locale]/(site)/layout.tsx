@@ -33,14 +33,10 @@ export async function generateMetadata({
 	params: Promise<{ locale: string }>
 }): Promise<Metadata> {
 	const params = await readRouteParams(routeParams)
-	const t = await getTranslations({
-		namespace: 'Metadata',
-		locale: params.locale,
-	})
-	const constants = await constantApi.findMany({
-		language: params.locale,
-		type: 'homePage',
-	})
+	const [t, constants] = await Promise.all([
+		getTranslations({ namespace: 'Metadata', locale: params.locale }),
+		constantApi.findMany({ language: params.locale, type: 'homePage' }),
+	])
 
 	const me = t('me')
 	const siteName = t('siteName')
@@ -127,7 +123,7 @@ export default async function RootLayout({
 }>) {
 	const params = await readRouteParams(routeParams)
 	const language = params.locale
-	const [t, roles, constants, reviewsConstants, reviews, navLinks] = await Promise.all([
+	const [t, roles, constants, reviewsConstants, allReviews, navLinks] = await Promise.all([
 		getTranslations('General'),
 		getRoles(),
 		constantApi.findMany({ language, type: 'homePage' }),
@@ -138,6 +134,8 @@ export default async function RootLayout({
 			isDeleted: roles.headerNavbarLinkPut || roles.headerNavbarLinkDelete ? undefined : false,
 		})),
 	])
+	// Nest sorts by date descending. Editors need access to older entries.
+	const reviews = roles.reviewPut || roles.reviewDelete ? allReviews : allReviews.slice(0, 6)
 
 	return (
 		<html lang={params.locale} data-scroll-behavior='smooth'>

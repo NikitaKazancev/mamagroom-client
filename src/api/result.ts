@@ -5,7 +5,7 @@ export type Failure = {
 }
 
 export type ApiResult<T> = { ok: true; status: number; data: T } | Failure
-export type ActionResult = ApiResult<null>
+export type ActionResult = ApiResult<null> & { cacheIncomplete?: boolean }
 
 export const httpError = (status: number): Failure => ({ ok: false, kind: 'http', status })
 

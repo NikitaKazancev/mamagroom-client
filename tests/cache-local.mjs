@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict'
+import { fork } from 'node:child_process'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { randomBytes } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { chromium } from '@playwright/test'
+
+const log = message => process.stdout.write(message + '\n')
+const api = 'http://127.0.0.1:8080/api'
+async function listen(server) {
+	server.listen(0, '127.0.0.1')
+	await once(server, 'listening')
+	return server.address().port
+}
+
+async function startReplicas(replicas) {
+	for (let i = 0; i < 3; i++) {
+		const free = createServer()
+		const port = await listen(free)
+		await new Promise(resolve => free.close(resolve))
+		// Different upstream URLs isolate the three fetch caches even on the same local disk.
+		const proxy = createServer(async (req, res) => {
+			if (req.headers.authorization || req.headers.cookie || req.method !== 'GET' || !req.url.startsWith('/api/')) {
+				instance.leaked = true
+				res.writeHead(403).end()
+				return
+			}
+			instance.reads++
+			try {
+				const response = await fetch('http://127.0.0.1:8080' + req.url, { redirect: 'error' })
+				res.writeHead(response.status, { 'content-type': 'application/json' }).end(await response.text())
+			} catch { res.writeHead(502).end() }
+		})
+		const instance = { proxy, port, base: 'http://localhost:' + port, reads: 0, leaked: false }
+		replicas.push(instance)
+		instance.publicUrl = 'http://127.0.0.1:' + await listen(proxy) + '/api'
+	}
+	const peers = replicas.map(r => '127.0.0.1:' + r.port).join(',')
+	const secret = randomBytes(32).toString('hex')
+	for (const r of replicas) {
+		r.child = fork('.next/standalone/server.js', [], {
+			execArgv: ['--require', './tests/cache-clock.cjs'],
+			env: {
+				...process.env, HOSTNAME: '127.0.0.1', PORT: String(r.port),
+				INTERNAL_API_URL: api, PUBLIC_READ_API_URL: r.publicUrl,
+				CACHE_PEERS: peers, CACHE_REPLICAS: '3', CACHE_SIGNING_KEY: secret,
+			},
+			stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true,
+		})
+	}
+	await Promise.all(replicas.map(async r => {
+		for (let i = 0; i < 80; i++) {
+			try { if ((await fetch(r.base + '/robots.txt')).ok) return } catch { /* Starting */ }
+			await sleep(250)
+		}
+		throw new Error('Replica did not start')
+	}))
+}
+
+async function advance(replicas, seconds) {
+	await Promise.all(replicas.map(async r => {
+		const ready = once(r.child, 'message')
+		r.child.send({ seconds })
+		await ready
+	}))
+}
+
+export async function verifyCache({ email, password, data, price, request, headers }) {
+	const replicas = []
+	let browser
+	const path = '/ru/dogs/' + data.breedId
+	const direct = amount => request('prices/' + price.id, 'PUT', { ...data, price: amount })
+	async function check(amount) {
+		for (const r of replicas) {
+			const response = await fetch(r.base + path)
+			assert.equal(response.status, 200)
+			const html = await response.text()
+			assert(html.includes('"price":' + amount + ','), 'Guest price expected ' + amount + ' on ' + r.port)
+			assert(!html.includes('98765432'))
+			assert(!html.includes('Добавление цены'))
+			assert(!r.leaked, 'Unexpected credentials in the public API')
+		}
+	}
+	try {
+		const hidden = await request('prices', 'POST', { ...data, time: 55, price: 98765432 }, 201)
+		assert((await fetch(api + '/prices/' + hidden.id, { method: 'DELETE', headers })).ok)
+		await startReplicas(replicas)
+		for (const r of replicas) {
+			const denied = await fetch(r.base + '/api/cache/expire', { method: 'POST' })
+			assert.equal(denied.status, 403)
+		}
+		await check(10)
+		const reads = replicas.map(r => r.reads)
+		assert(reads.every(n => n > 0))
+		await direct(2101)
+		await check(10)
+		assert.deepEqual(replicas.map(r => r.reads), reads)
+		log('Three warm guest caches, zero repeat GETs, unsigned invalidation rejected')
+
+		browser = await chromium.launch({ channel: 'chrome', headless: !process.argv.includes('--headed') })
+		const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+		page.setDefaultTimeout(15000)
+		await page.route('https://mc.yandex.ru/**', route => route.abort())
+		const button = name => page.getByRole('button', { name, exact: true })
+		const primary = replicas[0].base
+		await page.goto(primary + path, { waitUntil: 'domcontentloaded' })
+		await page.locator('aside[role=alert] button').click()
+		await button('Авторизация').click()
+		await page.locator('input[name=email]').fill(email)
+		await page.locator('input[name=password]').fill(password)
+		await button('Войти').click()
+		await page.locator('tbody').getByText('98765432', { exact: true }).waitFor()
+		await page.locator('tbody').getByText('2101', { exact: true }).waitFor()
+		await check(10)
+		const refresh = page.waitForResponse(r => r.request().method() === 'POST' && r.url() === primary + path)
+		await button('Обновить кэш').click()
+		assert((await refresh).ok())
+		await check(2101)
+		log('Editor bypasses cache, hidden row stays private, manual refresh reached 3/3')
+
+		await button(/^Изменение цены/).click()
+		await page.locator('input[name=price]').fill('2102')
+		await button('Сохранить').click()
+		await page.getByRole('dialog').waitFor({ state: 'detached' })
+		await check(2102)
+		log('One editor save refreshed 3/3')
+		await direct(2103)
+		await advance(replicas, 1700)
+		await check(2102)
+		await advance(replicas, 1810)
+		// Next may return stale data once and refresh the entry in the background.
+		for (const r of replicas) await (await fetch(r.base + path)).text()
+		for (let i = 0; ; i++) {
+			try { await check(2103); break } catch (error) {
+				if (i >= 12) throw error
+				await sleep(250)
+			}
+		}
+		log('Simulated cache age 1700s and 1810s: all 3 replicas refreshed after TTL')
+
+		// A partial manual refresh must be visible to the editor.
+		const last = replicas[2].child
+		const exit = once(last, 'exit')
+		last.kill()
+		await exit
+		await button('Обновить кэш').click()
+		await page.getByRole('alert').filter({ hasText: 'Ошибка обновления кэша' }).waitFor()
+		log('Offline peer reported to editor')
+	} finally {
+		await browser?.close()
+		for (const r of replicas) {
+			r.child?.kill()
+			r.proxy.closeAllConnections()
+			r.proxy.close()
+		}
+	}
+}

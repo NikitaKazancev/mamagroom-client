@@ -114,3 +114,25 @@ for (const [locale, section] of [['ru', 'dogs'], ['en', 'cats']] as const) {
 		expect(errors).toEqual([])
 	})
 }
+
+test('home loads two videos on demand and plays after a click', async ({ page }) => {
+	const media: string[] = []
+	page.on('request', request => {
+		if (request.url().includes('/video/') && request.resourceType() === 'media') media.push(request.url())
+	})
+	await page.goto('/ru', { waitUntil: 'domcontentloaded' })
+	await page.locator('aside[role=alert] button').click()
+	const videos = page.locator('#procedures video')
+	await expect(videos).toHaveCount(2)
+	await expect(videos.first()).toHaveAttribute('preload', 'none')
+	expect(media).toHaveLength(0)
+	await videos.first().scrollIntoViewIfNeeded()
+	const player = page.locator('#procedures .plyr').first()
+	await expect(player).toBeVisible()
+	const video = player.locator('video')
+	await video.evaluate((element: HTMLVideoElement) => { element.muted = true })
+	await player.locator('button.plyr__control--overlaid').click()
+	await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0)
+	await video.evaluate((element: HTMLVideoElement) => element.pause())
+	expect(media.length).toBeGreaterThan(0)
+})

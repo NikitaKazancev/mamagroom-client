@@ -1,6 +1,5 @@
-import { mainSliderApi } from '@/api/main-slider/main-slider.api'
+import type { MainSlider } from '@/api/main-slider/main-slider.api'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
-import { getRoles } from '@/context/viewer.server'
 import { Slider } from '@/modules/slider/slider'
 import { Layout } from '@/ui/layout/layout'
 import { SectionTitle } from '@/ui/section-title/section-title'
@@ -8,16 +7,12 @@ import { Section } from '@/ui/section/section'
 import styles from './about-us-section.module.scss'
 
 type Props = {
+	slides: MainSlider[]
 	title?: string
 	description?: string
 }
 
-export const MainPageAboutUs = async ({ title, description }: Props) => {
-	const roles = await getRoles()
-	const mainSliders = await mainSliderApi.findMany({
-		isDeleted: roles.mainSliderPut || roles.mainSliderDelete ? undefined : false,
-	})
-
+export const MainPageAboutUs = ({ title, description, slides }: Props) => {
 	return (
 		<Section className={styles.main} pTop={false} id='about'>
 			<Layout>
@@ -54,7 +49,7 @@ export const MainPageAboutUs = async ({ title, description }: Props) => {
 					</section>
 
 					<section className={styles.right}>
-						<Slider data={mainSliders} />
+						<Slider data={slides} />
 					</section>
 				</div>
 			</Layout>

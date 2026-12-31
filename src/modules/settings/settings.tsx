@@ -119,7 +119,7 @@ export function Settings(props: Props) {
 					: 'Не удалось получить ответ сервера.', { id: toastId })
 				return
 			}
-			toast.success(isDeleted ? 'Восстановлено' : permanent ? 'Удалено' : 'Помечено на удаление', { id: toastId })
+			toast.success(result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : isDeleted ? 'Восстановлено' : permanent ? 'Удалено' : 'Помечено на удаление', { id: toastId })
 			router.refresh()
 		} finally {
 			busy.current = false

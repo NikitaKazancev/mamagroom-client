@@ -1,5 +1,5 @@
 import 'server-only'
-import { updateTag } from 'next/cache'
+import { expireTags } from './cache-sync'
 import { generateRoles } from '@/utils/auth/auth'
 import { getToken } from '@/utils/cookies/cookies-server.api'
 import { authApi } from './auth/auth.api'
@@ -26,7 +26,7 @@ export async function mutate(
 	const result = await send(apiUrl(path), {
 		method, token, body, timeout: body instanceof FormData ? 20000 : 15000,
 	})
-	if (result.ok) tags.forEach(tag => updateTag(tag))
+	if (result.ok && !await expireTags(tags)) return { ...result, cacheIncomplete: true }
 	return result
 }
 

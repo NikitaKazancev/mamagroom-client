@@ -27,16 +27,17 @@ export async function generateMetadata(
 
 const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: string }> }) => {
 	const params = await readRouteParams(routeParams)
-	const roles = await getRoles()
-	const { constants, mainImageUrl } = await generalPageData({
-		params,
-		constantsPageType: 'mastersPage',
-		mainImagePageType: 'pages/masters',
-	})
-	const masters = await masterApi.findMany({
-		language: params.locale,
-		isDeleted: roles.masterPut || roles.masterDelete ? undefined : false,
-	})
+	const [{ constants, mainImageUrl }, masters] = await Promise.all([
+		generalPageData({
+			params,
+			constantsPageType: 'mastersPage',
+			mainImagePageType: 'pages/masters',
+		}),
+		getRoles().then(roles => masterApi.findMany({
+			language: params.locale,
+			isDeleted: roles.masterPut || roles.masterDelete ? undefined : false,
+		})),
+	])
 
 	const pageUrl = publicUrl(params.locale, 'masters')
 	const schemas = [

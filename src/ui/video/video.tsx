@@ -1,7 +1,6 @@
 'use client'
 
 import type Plyr from 'plyr'
-import 'plyr/dist/plyr.css'
 import classNames from 'classnames'
 import { useEffect, useRef } from 'react'
 import styles from './video.module.scss'
@@ -21,10 +20,16 @@ export const Video = ({ className, src, label, thumbnail }: Props) => {
 		if (!video) return
 		let active = true
 		let player: Plyr | undefined
-		void import('plyr').then(({ default: Plyr }) => {
-			if (active) player = new Plyr(video)
-		})
+		const observer = new IntersectionObserver(entries => {
+			if (!entries.some(entry => entry.isIntersecting)) return
+			observer.disconnect()
+			void import('./player').then(({ default: Player }) => {
+				if (active && video.paused) player = new Player(video)
+			}).catch(() => { /* Native controls remain usable if this chunk is offline. */ })
+		}, { rootMargin: '150px' })
+		observer.observe(video)
 		return () => {
+			observer.disconnect()
 			active = false
 			player?.destroy()
 		}
@@ -32,6 +37,7 @@ export const Video = ({ className, src, label, thumbnail }: Props) => {
 
 	return (
 		<video
+			preload='none'
 			ref={videoRef}
 			className={classNames(styles.video, className)}
 			controls

@@ -2,6 +2,7 @@ import { publicUrl } from '@/i18n/public-routes'
 import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { getRoles } from '@/context/viewer.server'
+import { mainSliderApi } from '@/api/main-slider/main-slider.api'
 import { valueApi } from '@/api/values/values.api'
 import { LINKS } from '@/constants/links.constants'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
@@ -26,16 +27,20 @@ export default async function Home({
 	params: Promise<{ locale: string }>
 }) {
 	const params = await readRouteParams(routeParams)
-	const { constants, mainImageUrl } = await generalPageData({
-		params,
-		constantsPageType: 'homePage',
-		mainImagePageType: 'pages/home',
-	})
-	const roles = await getRoles()
-	const values = await valueApi.findMany({
-		isDeleted: roles.valuePut || roles.valueDelete ? undefined : false,
-		language: params.locale,
-	})
+	const [{ constants, mainImageUrl }, values, slides] = await Promise.all([
+		generalPageData({
+			params,
+			constantsPageType: 'homePage',
+			mainImagePageType: 'pages/home',
+		}),
+		getRoles().then(roles => valueApi.findMany({
+			language: params.locale,
+			isDeleted: roles.valuePut || roles.valueDelete ? undefined : false,
+		})),
+		getRoles().then(roles => mainSliderApi.findMany({
+			isDeleted: roles.mainSliderPut || roles.mainSliderDelete ? undefined : false,
+		})),
+	])
 
 	const homeUrl = publicUrl(params.locale, 'home')
 	const schemas = [
@@ -110,6 +115,7 @@ export default async function Home({
 				externalPath='pages/home/main-bg'
 			/>
 			<MainPageAboutUs
+				slides={slides}
 				title={constants.homePage_aboutUsTitle}
 				description={constants.homePage_aboutUsDescription}
 			/>

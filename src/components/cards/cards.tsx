@@ -1,3 +1,4 @@
+import { getRoles } from '@/context/viewer.server'
 import { MasterDto } from '@/api/master/master.api'
 import { AddItem } from '@/modules/settings/add/add-item'
 import { Layout } from '@/ui/layout/layout'
@@ -13,7 +14,8 @@ type Props = {
 	data: MasterDto[]
 }
 
-export const Cards = ({ data, title }: Props) => {
+export const Cards = async ({ data, title }: Props) => {
+	const roles = await getRoles()
 	return (
 		<Section id='masters'>
 			<Layout>
@@ -34,12 +36,14 @@ export const Cards = ({ data, title }: Props) => {
 				<ul className={styles.cards}>
 					{data.map(item => (
 						<li key={item.id} className={styles.card}>
-							<SettingsMaster
-								data={{ ...item }}
-								iconClassname={styles.settings}
-								theme='dark'
-								formTitle='Изменение мастера'
-							/>
+							{(roles.masterPut || roles.masterDelete) && (
+								<SettingsMaster
+									data={{ ...item }}
+									iconClassname={styles.settings}
+									theme='dark'
+									formTitle='Изменение мастера'
+								/>
+							)}
 							{item.imageName && (
 								<div className={styles.imgWrapper}>
 									<Image
@@ -58,17 +62,19 @@ export const Cards = ({ data, title }: Props) => {
 						</li>
 					))}
 				</ul>
-				<AddItem
-					data={{
-						id: '',
-						name: '',
-						position: '',
-						description: '',
-					}}
-					type='master'
-					className={styles.addItem}
-					formTitle='Добавление мастера'
-				/>
+				{roles.masterPost && (
+					<AddItem
+						data={{
+							id: '',
+							name: '',
+							position: '',
+							description: '',
+						}}
+						type='master'
+						className={styles.addItem}
+						formTitle='Добавление мастера'
+					/>
+				)}
 			</Layout>
 		</Section>
 	)

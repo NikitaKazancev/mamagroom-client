@@ -19,12 +19,10 @@ export const constantApi = {
 		language: Language
 		type: ConstantType
 	}) {
-		const data = requireData(await readApi('constants', list, 'public', {
-			language,
-			type: CONSTANT_TYPES[type],
-		}))
+		const data = requireData(await readApi('constants', list, 'public', { language }))
 		const result: FullConstantName = {}
 		for (const item of data) {
+			if (item.type !== CONSTANT_TYPES[type]) continue
 			const key =
 				`${kebabToCamel(item.type)}_${kebabToCamel(item.name)}` as keyof FullConstantName
 			result[key] = item.value

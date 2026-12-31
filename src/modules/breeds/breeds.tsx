@@ -13,10 +13,9 @@ type Props = {
 }
 
 export const Breeds = async ({ type, breeds }: Props) => {
-	const t = await getTranslations('Procedures')
-	const tGeneral = await getTranslations('General')
-	const language = await getLanguage()
-	const roles = await getRoles()
+	const [t, tGeneral, language, roles] = await Promise.all([
+		getTranslations('Procedures'), getTranslations('General'), getLanguage(), getRoles(),
+	])
 
 	const procedures =
 		roles.procedurePut || roles.procedureDelete
