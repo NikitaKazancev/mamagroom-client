@@ -163,7 +163,9 @@ export const Table = ({
 				{value}
 				{index === columns.length - 1 &&
 					itIsPrice(item) &&
-					'procedures' in props && (
+					'procedures' in props && (item.procedure.isDeleted ? (
+						<span>Сначала восстановите процедуру</span>
+					) : (
 						<SettingsPrice
 							data={item}
 							key={item.id}
@@ -174,7 +176,7 @@ export const Table = ({
 								'Изменение цены • ' + item.procedure.name
 							}
 						/>
-					)}
+					))}
 			</td>
 		)
 	}

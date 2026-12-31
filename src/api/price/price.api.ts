@@ -11,7 +11,7 @@ const priceSchema = entity.extend({
 	weight: z.number().nullable(),
 	time: z.number(),
 	description: z.string().nullable(),
-	procedure: z.object({ id: z.string(), name: z.string() }),
+	procedure: z.object({ id: z.string(), name: z.string(), isDeleted: z.boolean().optional() }),
 })
 const list = z.array(priceSchema)
 

@@ -62,7 +62,7 @@ export default async function ProceduresById({
 				title={breed.name}
 				fileUrl={mainImageUrl}
 			/>
-			<Prices published={prices} id={id} type={type} />
+			{breed.isDeleted ? <p>{locale === 'ru' ? 'Сначала восстановите породу' : 'Restore this breed first'}</p> : <Prices published={prices} id={id} type={type} />}
 
 			{!breed.isDeleted && schemas.map((schema, index) => (
 				<script
