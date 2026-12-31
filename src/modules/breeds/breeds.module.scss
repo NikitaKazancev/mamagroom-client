@@ -111,6 +111,13 @@
 
 		.right {
 			@apply flex-row-reverse;
+			max-width: 100%;
+
+			> div {
+				min-width: 0;
+				max-width: 100%;
+				input { min-width: 0; width: 100%; }
+			}
 		}
 	}
 	.breeds {
