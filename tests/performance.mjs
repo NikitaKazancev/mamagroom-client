@@ -10,7 +10,7 @@ const latency = 40
 const listen = server => new Promise((resolve, reject) => {
 	server.once('error', reject).listen(0, '127.0.0.1', () => resolve(server.address().port))
 })
-const paths = ['/ru', '/ru/dogs', '/ru/dogs/demo-ru-mediumDog', '/ru/masters', '/ru/vacancies']
+const paths = ['/ru','/ru?pet=dogs','/ru?breed=demo-ru-mediumDog','/en?pet=cats']
 const requests = []
 const proxy = http.createServer(async (req, res) => {
 	if (req.method !== 'GET' || !req.url.startsWith('/api/') || req.headers.authorization) {
@@ -68,7 +68,7 @@ try {
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 	await page.route('https://mc.yandex.ru/**', route => route.abort())
 	await page.goto(base + '/ru', { waitUntil: 'domcontentloaded' })
-	await page.locator('aside[role=alert] [data-decline]').click()
+	await page.locator('[data-decline]').click()
 	await page.waitForTimeout(1000)
 	const stats = await page.evaluate(() => {
 		const entries = performance.getEntriesByType('resource').filter(r => r.name.startsWith(location.origin))
@@ -79,8 +79,8 @@ try {
 	log('Home Chrome: ' + JSON.stringify(stats))
 	requests.length = 0
 	const start = performance.now()
-	await page.locator('header nav a[href="/ru/dogs"]:visible').first().click()
-	await page.locator('main a[href^="/ru/dogs/"]').first().waitFor()
+	await page.locator('header nav a[href="#price"]:visible').first().click()
+	await page.locator('#picked').first().waitFor()
 	log('Chrome catalog navigation ' + Math.round(performance.now() - start) + ' ms, GETs: ' + requests.length)
 } finally {
 	await browser?.close()

@@ -127,13 +127,11 @@ test('staff dashboard, price lifecycle, breed gallery and legacy content', async
 	await test.step('upload both images and see them in a guest API read', async () => {
 		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
 		for (const field of ['before', 'after'])
-			await page
-				.locator('input[name=' + field + ']')
-				.setInputFiles({
-					name: field + '.png',
-					mimeType: 'image/png',
-					buffer: Buffer.from(image, 'base64'),
-				})
+			await page.locator('input[name=' + field + ']').setInputFiles({
+				name: field + '.png',
+				mimeType: 'image/png',
+				buffer: Buffer.from(image, 'base64'),
+			})
 		await page.locator('[name=workTitle]').fill('Стрижка')
 		await page.locator('[name=workText]').fill(name)
 		await button('Сохранить').click()
@@ -146,6 +144,19 @@ test('staff dashboard, price lifecycle, breed gallery and legacy content', async
 		expect(data.beforeImage).not.toEqual(data.afterImage)
 		for (const path of [data.beforeImage, data.afterImage])
 			expect((await page.request.get('http://localhost:8080/api' + path)).status()).toBe(200)
+		await page.goto('/ru?breed=' + breedId)
+		await expect(page.locator('#technique')).toHaveText(name)
+		await expect(page.locator('.credit')).toHaveCount(0)
+		await expect(page.locator('#before')).toHaveAttribute(
+			'src',
+			'http://localhost:8080/api' + data.beforeImage
+		)
+		await expect(page.locator('#after')).toHaveAttribute(
+			'src',
+			'http://localhost:8080/api' + data.afterImage
+		)
+		await expect(page.locator('#result')).toContainText('1,5')
+		await expect(page.locator('#result')).toContainText('30,5')
 		await page.goto('/ru/admin?tab=texts')
 		await button('Вступление').click()
 		await expect(field('value')).toBeVisible()

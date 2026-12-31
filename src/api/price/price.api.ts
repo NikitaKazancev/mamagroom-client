@@ -11,7 +11,12 @@ const priceSchema = entity.extend({
 	weight: z.number().nullable(),
 	time: z.number(),
 	description: z.string().nullable(),
-	procedure: z.object({ id: z.string(), name: z.string(), isDeleted: z.boolean().optional(), description: z.string().nullish() }),
+	procedure: z.object({
+		id: z.string(),
+		name: z.string(),
+		isDeleted: z.boolean().optional(),
+		description: z.string().nullish(),
+	}),
 })
 const list = z.array(priceSchema)
 
@@ -30,7 +35,10 @@ export type PriceDto = {
 }
 
 export const priceApi = {
-	async findMany(query: { breedId?: string; isDeleted?: boolean }) {
-		return requireData(await readApi('prices', list, 'catalog', query))
+	async findMany(
+		query: { breedId?: string; isDeleted?: boolean },
+		scope: 'catalog' | 'anonymous' = 'catalog'
+	) {
+		return requireData(await readApi('prices', list, scope, query))
 	},
 }

@@ -1,14 +1,14 @@
 'use client'
-
 import { useTranslations } from 'next-intl'
-
-export default function PageError({ retry }: { retry: () => void }) {
+export default function PageError() {
 	const t = useTranslations('Error')
 	return (
-		<section role='alert' className='mx-auto max-w-xl px-6 py-40 text-center'>
-			<h1 className='text-2xl font-bold'>{t('title')}</h1>
-			<p className='my-4'>{t('message')}</p>
-			<button className='underline' onClick={retry}>{t('retry')}</button>
+		<section role='alert' className='wrap unavailable'>
+			<h1>{t('title')}</h1>
+			<p>{t('message')}</p>
+			<button className='btn' onClick={() => location.reload()}>
+				{t('retry')}
+			</button>
 		</section>
 	)
 }

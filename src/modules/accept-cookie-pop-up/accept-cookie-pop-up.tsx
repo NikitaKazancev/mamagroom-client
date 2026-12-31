@@ -38,15 +38,35 @@ export function AcceptCookiePopUp({ message, accept, decline, settings }: Props)
 		if (choice === 'yes' && value === 'no') location.reload()
 	}
 
-	return <>
-		{choice === 'yes' && <YandexMetrika />}
-		<button type='button' data-cookie-settings onClick={() => setOpen(true)}>{settings}</button>
-		{(open || !choice) && <aside role='alert' className='fixed bottom-4 inset-x-4 mx-auto z-[9999] max-w-lg rounded-xl bg-white text-black text-base p-4 shadow-xl'>
-			<p>{message}</p>
-			<div className='flex justify-evenly flex-wrap gap-2 mt-3'>
-				<button type='button' className='border rounded-lg p-2' data-decline onClick={() => choose('no')}>{decline}</button>
-				<button type='button' className='border rounded-lg p-2' data-accept onClick={() => choose('yes')}>{accept}</button>
-			</div>
-		</aside>}
-	</>
+	return (
+		<>
+			{choice === 'yes' && <YandexMetrika />}
+			<button type='button' data-cookie-settings onClick={() => setOpen(true)}>
+				{settings}
+			</button>
+			{(open || !choice) && (
+				<div role='alert' className='cookie-notice'>
+					<p>{message}</p>
+					<div className='flex justify-evenly flex-wrap gap-2 mt-3'>
+						<button
+							type='button'
+							className='border rounded-lg p-2'
+							data-decline
+							onClick={() => choose('no')}
+						>
+							{decline}
+						</button>
+						<button
+							type='button'
+							className='border rounded-lg p-2'
+							data-accept
+							onClick={() => choose('yes')}
+						>
+							{accept}
+						</button>
+					</div>
+				</div>
+			)}
+		</>
+	)
 }

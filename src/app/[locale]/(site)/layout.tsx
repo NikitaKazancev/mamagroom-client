@@ -1,33 +1,12 @@
-import { getToken } from '@/utils/cookies/cookies-server.api'
-import { sessionRead } from '@/api/request'
-import { ClearSession } from '@/components/clear-session'
+import '@/modules/studio/studio.css'
+import { studioCopy } from '@/modules/studio/content'
 import { optionalBlock } from '@/api/optional'
-import { SiteSchemas } from '@/modules/site-schemas'
 import { readRouteParams } from '@/i18n/route-params'
 import { constantApi } from '@/api/constant/constant.api'
-import { headerNavbarLinkApi } from '@/api/header-navbar-link/header-navbar-link.api'
-import { reviewApi } from '@/api/review/review.api'
 import { LINKS } from '@/constants/links.constants'
-import { ViewerProvider } from '@/context/viewer'
-import { getRoles } from '@/context/viewer.server'
-import { Footer } from '@/modules/footer/footer'
-import { FullTransparentBlock } from '@/modules/full-transparent-block/full-transparent-block'
-import { Header } from '@/modules/header/header'
-import { Reviews } from '@/modules/reviews/reviews'
-import { EditorProvider } from '@/modules/settings/editor-provider'
-import { MyToaster } from '@/ui/toaster/my-toaster'
 import { Metadata, Viewport } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
-import { Raleway } from 'next/font/google'
-import './globals.scss'
-
-const inter = Raleway({
-	subsets: ['latin'],
-	weight: ['500', '700'],
-	display: 'swap',
-	style: ['normal'],
-})
 
 export async function generateMetadata({
 	params: routeParams,
@@ -37,13 +16,13 @@ export async function generateMetadata({
 	const params = await readRouteParams(routeParams)
 	const [t, constants] = await Promise.all([
 		getTranslations({ namespace: 'Metadata', locale: params.locale }),
-		optionalBlock('metadata', constantApi.findMany({ language: params.locale, type: 'homePage' })),
+		optionalBlock('metadata', constantApi.findMany({ language: params.locale, type: 'studio' })),
 	])
 
 	const me = t('me')
 	const siteName = t('siteName')
 	const title = t('baseTitle')
-	const description = constants?.homePage_mainDescription
+	const description = studioCopy(params.locale, constants ?? {}).intro
 	const locale = params.locale
 
 	return {
@@ -113,7 +92,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-	themeColor: '#0987A0',
+	themeColor: '#f6f2ec',
 }
 
 export default async function RootLayout({
@@ -124,48 +103,16 @@ export default async function RootLayout({
 	params: Promise<{ locale: string }>
 }>) {
 	const params = await readRouteParams(routeParams)
-	const language = params.locale
-	const [t, roles, constants, reviewsConstants, reviews, navLinks] = await Promise.all([
-		getTranslations('General'),
-		getRoles(),
-		optionalBlock('homePage', constantApi.findMany({ language, type: 'homePage' })),
-		optionalBlock('reviews', constantApi.findMany({ language, type: 'reviews' })),
-		optionalBlock('review-list', reviewApi.findMany()),
-		optionalBlock('menu', getRoles().then(roles => headerNavbarLinkApi.findMany({
-			language,
-			isDeleted: roles.headerNavbarLinkPut || roles.headerNavbarLinkDelete ? undefined : false,
-		}))),
-	])
 
-	const session = await sessionRead()
-	const revoked = !session.ok && session.status === 401 && !!await getToken()
+	const t = await getTranslations({ locale: params.locale, namespace: 'Error' })
 	return (
 		<html lang={params.locale} data-scroll-behavior='smooth'>
-			<body className={inter.className}>
-				<NextIntlClientProvider>
-					<ViewerProvider captchaKey={process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_KEY || process.env.CAPTCHA_SITE_KEY} roles={roles} language={params.locale}>
-						<MyToaster />
-						{revoked && <ClearSession />}
-						<FullTransparentBlock />
-
-						<SiteSchemas
-							locale={language}
-							constants={constants ?? {}}
-							reviewsConstants={reviewsConstants ?? {}}
-							reviews={reviews ?? []}
-						/>
-
-						<EditorProvider>
-							<Header translations={{ book: t('book') }} navLinks={navLinks} />
-							<main>
-								{children}
-								{reviews && reviewsConstants
-									? <Reviews constants={reviewsConstants} reviews={reviews} />
-									: <p role='status' id='reviews'>{language === 'ru' ? 'Отзывы временно недоступны' : 'Reviews temporarily unavailable'}</p>}
-							</main>
-							<Footer />
-						</EditorProvider>
-					</ViewerProvider>
+			<body id='home'>
+				<NextIntlClientProvider
+					locale={params.locale}
+					messages={{ Error: { title: t('title'), message: t('message'), retry: t('retry') } }}
+				>
+					{children}
 				</NextIntlClientProvider>
 			</body>
 		</html>

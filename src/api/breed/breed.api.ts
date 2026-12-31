@@ -6,10 +6,10 @@ import { imageUrl, named, type LocalizedFilter } from '../schema'
 
 export const breedSchema = named.extend({
 	beforeImage: imageUrl.optional(),
- afterImage: imageUrl.optional(),
- workTitle: z.string().nullish(),
- workText: z.string().nullish(),
- type: z.enum(['cat', 'smallDog', 'mediumDog', 'bigDog']),
+	afterImage: imageUrl.optional(),
+	workTitle: z.string().nullish(),
+	workText: z.string().nullish(),
+	type: z.enum(['cat', 'smallDog', 'mediumDog', 'bigDog']),
 })
 const list = z.array(breedSchema)
 
@@ -25,7 +25,10 @@ export type BreedDto = {
 }
 
 export const breedApi = {
-	async findMany(query: LocalizedFilter & { type?: 'dogs' | 'cats' }) {
-		return requireData(await readApi('breeds', list, 'catalog', query))
+	async findMany(
+		query: LocalizedFilter & { type?: 'dogs' | 'cats' },
+		scope: 'catalog' | 'anonymous' = 'catalog'
+	) {
+		return requireData(await readApi('breeds', list, scope, query))
 	},
 }

@@ -15,8 +15,11 @@ async function read(url, status = 200) {
 }
 
 function alternatives(markup) {
-	return [...markup.matchAll(/<(?:xhtml:)?link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/gi)]
-		.map(([, lang, href]) => lang + '=' + href).sort()
+	return [
+		...markup.matchAll(/<(?:xhtml:)?link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/gi),
+	]
+		.map(([, lang, href]) => lang + '=' + href)
+		.sort()
 }
 
 test('robots covers localized private routes and points to the public sitemap', async () => {
@@ -28,63 +31,74 @@ test('robots covers localized private routes and points to the public sitemap', 
 	}
 })
 
-test('every public API breed and fixed page has a working, self-canonical URL', async () => {
+test('each studio translation has a working, self-canonical URL', async () => {
 	const { text } = await read(base + '/sitemap.xml')
 	const entries = [...text.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)]
-	const expected = []
-	for (const locale of locales) {
-		for (const page of ['', '/dogs', '/cats', '/masters', '/vacancies']) {
-			expected.push(origin + '/' + locale + page)
-		}
-	}
-	const breeds = JSON.parse((await read(api + '/breeds?isDeleted=false')).text)
-	for (const breed of breeds) {
-		const catalog = breed.type === 'cat' ? '/cats/' : '/dogs/'
-		expected.push(origin + '/' + breed.language + catalog + encodeURIComponent(breed.id))
-	}
+	const expected = locales.map(lang => origin + '/' + lang)
 	assert.deepEqual(entries.map(([, url]) => url).sort(), expected.sort())
 	for (const [, url, xml] of entries) {
 		const path = new URL(url).pathname
 		const [, locale, section, id] = path.split('/')
 		const suffix = section ? '/' + section : ''
-		const links = id ? [] : [
-			'en=' + origin + '/en' + suffix,
-			'ru=' + origin + '/ru' + suffix,
-			'x-default=' + origin + '/ru' + suffix,
-		]
+		const links = id
+			? []
+			: [
+					'en=' + origin + '/en' + suffix,
+					'ru=' + origin + '/ru' + suffix,
+					'x-default=' + origin + '/ru' + suffix,
+				]
 		assert.deepEqual(alternatives(xml), links, url)
 		const { text: html } = await read(base + path)
 		assert.ok(html.includes('<html lang="' + locale + '"'), url)
 		assert.ok(html.includes('<h1'), url)
 		assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/)
 		assert.deepEqual(alternatives(html), links, url)
-		assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1]), [url])
-		assert.deepEqual([...html.matchAll(/<meta property="og:url" content="([^"]+)"/g)].map(m => m[1]), [url])
-		const schemas = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
-			.map(m => JSON.parse(m[1]))
+		assert.deepEqual(
+			[...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1]),
+			[url]
+		)
+		assert.deepEqual(
+			[...html.matchAll(/<meta property="og:url" content="([^"]+)"/g)].map(m => m[1]),
+			[url]
+		)
+		const schemas = [
+			...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
+		].flatMap(m => JSON.parse(m[1])['@graph'])
 		assert.equal(schemas.find(schema => schema['@type'] === 'WebPage')?.url, url)
 		assert.equal(schemas.find(schema => schema['@type'] === 'WebSite')?.url, origin + '/' + locale)
-		if (id) {
-			const old = await read(base + '/' + locale + '/breeds/' + id, 308)
-			assert.equal(new URL(old.location, base).pathname, path)
-		}
+		assert.ok(
+			html.includes('id="price"') &&
+				html.includes('id="works"') &&
+				!html.includes('data-catalog-error')
+		)
+		assert(!html.includes('panel-body'))
 	}
 })
-
-test('unpublished routes, mismatched breeds and guest user lists are real 404s', async () => {
+test('legacy section and breed paths lead to the selected studio content', async () => {
 	const breeds = JSON.parse((await read(api + '/breeds?isDeleted=false')).text)
-	const paths = locales.flatMap(locale => ['/users', '/route-test-missing', '/dogs/missing', '/breeds/missing']
-		.map(path => '/' + locale + path))
-	const breed = breeds[0]
-	if (breed) {
-		const other = breed.language === 'ru' ? 'en' : 'ru'
-		const id = encodeURIComponent(breed.id)
-		paths.push('/' + breed.language + (breed.type === 'cat' ? '/dogs/' : '/cats/') + id)
-		paths.push('/' + other + (breed.type === 'cat' ? '/cats/' : '/dogs/') + id)
-		paths.push('/' + other + '/breeds/' + id)
-	}
-	for (const path of paths) {
-		const { text } = await read(base + path, 404)
+	for (const lang of locales) {
+		const path = '/' + lang
+		const moves = [
+			['dogs', '?pet=dogs#price'],
+			['cats', '?pet=cats#price'],
+			['masters', '#care'],
+			['vacancies', '#contacts'],
+			['reviews', '#contacts'],
+			['users', '/admin?tab=users'],
+		]
+		for (const breed of breeds.filter(b => b.language === lang)) {
+			const id = encodeURIComponent(breed.id)
+			for (const section of ['breeds', breed.type === 'cat' ? 'cats' : 'dogs'])
+				moves.push([section + '/' + id, '?breed=' + id + '#price'])
+		}
+		for (const [old, target] of moves) {
+			const res = await read(base + path + '/' + old, 308)
+			assert.equal(new URL(res.location, base).href, base + path + target)
+		}
+		const guest = await read(base + path + '/admin')
+		assert.match(guest.text, /noindex/)
+		assert(!guest.text.includes('<table'))
+		const { text } = await read(base + path + '/route-test-missing', 404)
 		assert.match(text, /<meta name="robots" content="noindex/)
 		assert.doesNotMatch(text, /<link rel="canonical"|<meta name="robots" content="index/)
 		assert.deepEqual(alternatives(text), [])

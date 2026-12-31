@@ -27,7 +27,7 @@ async function startReplicas(replicas) {
 				return
 			}
 			instance.reads++
-			if (req.url.startsWith('/api/reviews?') && instance.failReviews) {
+			if (req.url.startsWith('/api/constants?') && instance.failConstants) {
 				res.writeHead(503).end()
 				return
 			}
@@ -78,14 +78,15 @@ async function advance(replicas, seconds) {
 export async function verifyCache({ email, password, data, price, request, headers }) {
 	const replicas = []
 	let browser
-	const path = '/ru/dogs/' + data.breedId
+	const path = '/ru?breed=' + data.breedId
+ const panel='/ru/admin?breed='+data.breedId
 	const direct = amount => request('prices/' + price.id, 'PUT', { ...data, price: amount })
 	async function check(amount) {
 		for (const r of replicas) {
 			const response = await fetch(r.base + path)
 			assert.equal(response.status, 200)
 			const html = await response.text()
-			assert(html.includes('"price":' + amount + ','), 'Guest price expected ' + amount + ' on ' + r.port)
+			assert(html.replaceAll('\\','').includes('"price":' + amount + ','), 'Guest price expected ' + amount + ' on ' + r.port)
 			assert(!html.includes('98765432'))
 			assert(!html.includes('Добавление цены'))
 			assert(!r.leaked, 'Unexpected credentials in the public API')
@@ -95,11 +96,11 @@ export async function verifyCache({ email, password, data, price, request, heade
 		const hidden = await request('prices', 'POST', { ...data, time: 55, price: 98765432 }, 201)
 		assert((await fetch(api + '/prices/' + hidden.id, { method: 'DELETE', headers })).ok)
 		await startReplicas(replicas)
-		replicas[0].failReviews = true
+		replicas[0].failConstants = true
 		const unavailable = await (await fetch(replicas[0].base + path)).text()
-		assert(unavailable.includes('Отзывы временно недоступны') && unavailable.includes('<table'))
-		replicas[0].failReviews = false
-		log('A 503 from reviews preserves the price table')
+		assert(unavailable.includes('Груминг') && unavailable.includes('class="tariff"'))
+		replicas[0].failConstants = false
+		log('A 503 from constants preserves prices and fallback content')
 		for (const r of replicas) {
 			const denied = await fetch(r.base + '/api/cache/expire', { method: 'POST' })
 			assert.equal(denied.status, 403)
@@ -119,26 +120,27 @@ export async function verifyCache({ email, password, data, price, request, heade
 		const button = name => page.getByRole('button', { name, exact: true })
 		const primary = replicas[0].base
 		await page.context().addCookies([{ name: 'token', value: 'expired-local-fixture', url: primary, httpOnly: true }])
-		await page.goto(primary + path, { waitUntil: 'domcontentloaded' })
-		await page.locator('aside[role=alert] [data-decline]').click()
+		await page.goto(primary + panel, { waitUntil: 'domcontentloaded' })
+		await page.locator('.panel-card button.primary').waitFor()
 		for (let i = 0; i < 50 && (await page.context().cookies()).some(c => c.name === 'token'); i++) await sleep(100)
 		assert(!(await page.context().cookies()).some(c => c.name === 'token'))
 		log('A rejected session cookie was removed before the next login')
-		await button('Авторизация').click()
+		await page.locator('.panel-card button.primary').click()
 		await page.locator('input[name=email]').fill(email)
 		await page.locator('input[name=password]').fill(password)
-		await button('Войти').click()
-		await page.locator('tbody td').filter({ hasText: '98765432' }).waitFor()
-		await page.locator('tbody').getByText('Скрыто', { exact: true }).waitFor()
-		await page.locator('tbody').getByText('2101', { exact: true }).waitFor()
-		await check(10)
-		const refresh = page.waitForResponse(r => r.request().method() === 'POST' && r.url() === primary + path)
+		await page.getByRole('dialog').getByRole('button',{name:'Войти',exact:true}).click()
+ await button('Выйти').waitFor()
+ await page.goto(primary+panel)
+		await page.locator('.data-row').filter({hasText:'98765432'}).waitFor()
+ await page.locator('.data-row').filter({hasText:'2101'}).waitFor()
+ await check(10)
+		const refresh = page.waitForResponse(r => r.request().method() === 'POST' && r.url() === primary + panel)
 		await button('Обновить кэш').click()
 		assert((await refresh).ok())
 		await check(2101)
 		log('Editor bypasses cache, hidden row stays private, manual refresh reached 3/3')
 
-		await button(/^Изменение цены/).click()
+		await page.locator('.data-row').filter({hasText:'2101'}).getByRole('button',{name:/^Изменение цены/}).click()
 		await page.locator('input[name=price]').fill('2102')
 		await button('Сохранить').click()
 		await page.getByRole('dialog').waitFor({ state: 'detached' })
@@ -159,8 +161,8 @@ export async function verifyCache({ email, password, data, price, request, heade
 		log('Simulated cache age 1700s and 1810s: all 3 replicas refreshed after TTL')
 
 		for (const replica of [replicas[0], replicas[0], replicas[1]]) {
-			const html = await (await fetch(replica.base + '/en/cats')).text()
-			assert(html.includes('href="/en/cats/'), 'catalog must recover from invalid upstream')
+			const html = await (await fetch(replica.base + '/en?pet=cats')).text()
+			assert(html.includes('data-breed=') && !html.includes('data-catalog-error'), 'catalog must recover from invalid upstream')
 		}
 		assert(replicas[0].invalidOnce, 'invalid 200 fixture did not run')
 		log('Malformed guest 200 recovered on the same URL and adjacent replica')
