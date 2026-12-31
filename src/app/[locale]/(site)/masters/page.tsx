@@ -1,9 +1,9 @@
+import { publicUrl } from '@/i18n/public-routes'
 import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { masterApi } from '@/api/master/master.api'
 import { Cards } from '@/components/cards/cards'
 import { UseTranslation } from '@/components/use-translation/use-translation'
-import { LINKS } from '@/constants/links.constants'
 import { getRoles } from '@/context/my-server-context'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
 import { buildMetadata, generalPageData } from '@/utils/page-data'
@@ -19,7 +19,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const params = await readRouteParams(routeParams)
 	return await buildMetadata({
-		pageName: 'masters',
+		page: 'masters',
 		parentMetadata: parent,
 		params,
 		constantsType: 'mastersPage',
@@ -42,27 +42,28 @@ const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: 
 				: false,
 	})
 
+	const pageUrl = publicUrl(params.locale, 'masters')
 	const schemas = [
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
 			name: constants.mastersPage_mainTitle,
 			description: constants.mastersPage_mainDescription,
-			url: `${LINKS.site.url}/${params.locale}/masters`,
+			url: pageUrl,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants.mastersPage_mainTitle,
 			description: constants.mastersPage_mainDescription,
-			url: `${LINKS.site.url}/${params.locale}/masters#main`,
+			url: `${pageUrl}#main`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants.mastersPage_aboutUsTitle,
 			description: constants.mastersPage_aboutUsDescription,
-			url: `${LINKS.site.url}/${params.locale}/masters#masters`,
+			url: `${pageUrl}#masters`,
 		},
 		{
 			'@context': 'https://schema.org',

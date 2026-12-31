@@ -1,7 +1,0 @@
-User-Agent: *
-Disallow: /auth
-Disallow: /api
-Disallow: /*utm
-Allow: /
-
-Sitemap: https://mamagroom.ru/sitemap.xml

@@ -7,6 +7,7 @@ import { Breed } from '@/api/breed/breed.api'
 import { SettingsBreedForm } from '@/components/settings/breeds/breeds-form'
 import { SettingsBreed } from '@/components/settings/breeds/breeds-link'
 import { SettingsProcedureForm } from '@/components/settings/procedure/procedure-form'
+import { breedPath } from '@/i18n/public-routes'
 import { Link } from '@/i18n/routing'
 import { Input } from '@/ui/input/input'
 import classNames from 'classnames'
@@ -191,7 +192,7 @@ export const BreedsClient = ({
 						<ul className={styles.breeds}>
 							{breedsByFirstLetter.get(letter)?.map(breed => (
 								<li key={breed.id} className={styles.breed}>
-									<Link href={`/${type}/${breed.id}#prices`}>
+									<Link href={`${breedPath(breed)}#prices`}>
 										<span>{breed.name}</span>
 									</Link>
 									<SettingsBreed

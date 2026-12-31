@@ -5,6 +5,19 @@ test.beforeEach(async ({ context }) => {
 	await context.route('https://mc.yandex.ru/**', route => route.abort())
 })
 
+test('localized 404 page links back to the same locale', async ({ page }) => {
+	for (const locale of ['ru', 'en']) {
+		const response = await page.goto('/' + locale + '/route-test-missing')
+		expect(response?.status()).toBe(404)
+		const message = page.locator('main h1').first()
+		await expect(message).toHaveText(locale === 'ru' ? /^Страница не/ : 'Page not found')
+		await expect(page.locator('link[rel=canonical]')).toHaveCount(0)
+		await page.locator('main a[href="/' + locale + '"]').first().click()
+		await expect(page).toHaveURL('/' + locale)
+		await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://mamagroom.ru/' + locale)
+	}
+})
+
 test('guests cannot open the users table', async ({ page }) => {
 	for (const locale of ['ru', 'en']) {
 		const response = await page.goto('/' + locale + '/users', { waitUntil: 'domcontentloaded' })
@@ -60,7 +73,11 @@ for (const [locale, section] of [['ru', 'dogs'], ['en', 'cats']] as const) {
 			await search.fill(name)
 			await expect(link).toHaveText(name)
 		}
+		const path = (await link.getAttribute('href'))!.split('#')[0]
 		await link.click()
+		await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://mamagroom.ru' + path)
+		await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://mamagroom.ru' + path)
+		await expect(page.locator('link[hreflang]')).toHaveCount(0)
 		await expect(page.locator('h1')).toHaveText(name)
 		await expect(page.locator('table tbody tr').first()).toBeVisible()
 		await expect(page.locator('table tbody')).toContainText(/[0-9]/)

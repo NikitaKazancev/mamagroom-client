@@ -1,3 +1,4 @@
+import { publicUrl } from '@/i18n/public-routes'
 import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { constantApi } from '@/api/constant/constant.api'
@@ -90,18 +91,9 @@ export async function generateMetadata({
 			apple: '/logos/logo-180.png',
 		},
 		metadataBase: new URL(LINKS.site.url),
-		alternates: {
-			canonical: '/ru',
-			languages: {
-				ru: '/ru',
-				en: '/en',
-				'x-default': '/ru',
-			},
-		},
 		openGraph: {
 			title,
 			description,
-			url: `${LINKS.site.url}/${locale}`,
 			type: 'website',
 			locale,
 			siteName,
@@ -113,26 +105,12 @@ export async function generateMetadata({
 			},
 			emails: LINKS.foreign.email,
 			phoneNumbers: LINKS.foreign.phone,
-			alternateLocale: locale === 'ru' ? 'en' : 'ru',
 		},
 		verification: {
 			google: 'H36KGQNSmi2SdKelkImPwdO69JOYLUcSvNfabDWJ9wU',
 			yandex: 'adefe41fd50ead4c',
 		},
 		manifest: '/manifest.json',
-		robots: {
-			index: true,
-			follow: true,
-			nocache: false,
-			googleBot: {
-				index: true,
-				follow: true,
-				noimageindex: false,
-				'max-video-preview': -1,
-				'max-image-preview': 'large',
-				'max-snippet': -1,
-			},
-		},
 		category: t('category'),
 	}
 }
@@ -178,6 +156,7 @@ export default async function RootLayout({
 	const hasRating =
 		Number(reviewsConstants.reviews_amount) > 0 &&
 		!!reviewsConstants.reviews_rating
+	const homeUrl = publicUrl(params.locale, 'home')
 	const schemas = [
 		{
 			'@context': 'https://schema.org',
@@ -185,7 +164,7 @@ export default async function RootLayout({
 			name: tMetadata('siteName'),
 			image: `${LINKS.site.url}/logos/logo-full-256.png`,
 			description: constants.homePage_mainDescription,
-			url: `${LINKS.site.url}/${params.locale}`,
+			url: homeUrl,
 			telephone: LINKS.foreign.phone,
 			address: {
 				'@type': 'PostalAddress',
@@ -229,28 +208,28 @@ export default async function RootLayout({
 			'@context': 'https://schema.org',
 			'@type': 'WebSite',
 			name: tMetadata('siteName'),
-			url: LINKS.site.url + params.locale,
+			url: homeUrl,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WPHeader',
 			name: tMetadata('headerName'),
 			description: tMetadata('headerDescription'),
-			url: `${LINKS.site.url}/${params.locale}#header`,
+			url: `${homeUrl}#header`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: reviewsConstants.reviews_title,
 			description: tMetadata('reviewsDescription'),
-			url: `${LINKS.site.url}/${params.locale}#reviews`,
+			url: `${homeUrl}#reviews`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WPFooter',
 			name: tMetadata('footerName'),
 			description: tMetadata('footerDescription'),
-			url: `${LINKS.site.url}/${params.locale}#footer`,
+			url: `${homeUrl}#footer`,
 		},
 	] as any[]
 	reviews.forEach(review => {

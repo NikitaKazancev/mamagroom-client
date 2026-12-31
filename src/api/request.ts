@@ -31,17 +31,20 @@ export const request = async ({
 	return await mutation({ url, method, body, recaptchaToken })
 }
 
-const fetchData = async ({
-	url,
-	revalidateTag,
-	auth,
-}: {
+type ReadOptions = {
 	url: string
 	revalidateTag?: RevalidateTag
 	auth?: boolean
-}): Promise<unknown> => {
-	const token = await getToken()
-	if (auth && !token) return undefined
+}
+
+// Route handlers need the HTTP status to distinguish missing content from an API failure.
+export async function fetchResponse({
+	url,
+	revalidateTag,
+	auth,
+	token,
+	signal,
+}: ReadOptions & { token?: string; signal?: AbortSignal }) {
 	const catalog =
 		revalidateTag &&
 		!['constants', 'files', 'reviews'].includes(revalidateTag)
@@ -56,15 +59,22 @@ const fetchData = async ({
 				}
 	if (token && (auth || catalog))
 		config.headers = { Authorization: 'Bearer ' + token }
+	const target = SERVER_URL + url
+	const result = await fetch(target, { ...config, signal })
+	if (result.status === 401 && !auth && token && catalog) {
+		return fetch(target, { cache: 'no-store', signal })
+	}
+	return result
+}
+
+const fetchData = async (options: ReadOptions): Promise<unknown> => {
+	const token = await getToken()
+	if (options.auth && !token) return undefined
 	try {
-		const target = SERVER_URL + url
-		let result = await fetch(target, config)
-		if (result.status === 401 && !auth && token && catalog) {
-			result = await fetch(target, { cache: 'no-store' })
-		}
+		const result = await fetchResponse({ ...options, token })
 		return result.ok ? await result.json() : undefined
 	} catch {
-		console.error('Failed to load ' + url)
+		console.error('Failed to load ' + options.url)
 		return undefined
 	}
 }

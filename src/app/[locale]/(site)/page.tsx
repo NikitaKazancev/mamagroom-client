@@ -1,3 +1,4 @@
+import { publicUrl } from '@/i18n/public-routes'
 import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { valueApi } from '@/api/values/values.api'
@@ -7,7 +8,17 @@ import { MainImageSection } from '@/modules/main-image-section/main-image-sectio
 import { MainPageAboutUs } from '@/page/main/about-us-section/about-us-section'
 import { MainPageProcedures } from '@/page/main/procedures/procedures'
 import { MainPageValues } from '@/page/main/values/values'
-import { generalPageData } from '@/utils/page-data'
+import type { ResolvingMetadata } from 'next'
+import { generalPageData, routeMetadata } from '@/utils/page-data'
+
+export async function generateMetadata(
+	{ params }: { params: Promise<{ locale: string }> },
+	parent: ResolvingMetadata
+) {
+	const { locale } = await readRouteParams(params)
+	const metadata = routeMetadata(locale, 'home')
+	return { ...metadata, openGraph: { ...(await parent).openGraph, ...metadata.openGraph } }
+}
 
 export default async function Home({
 	params: routeParams,
@@ -25,27 +36,28 @@ export default async function Home({
 		language: params.locale,
 	})
 
+	const homeUrl = publicUrl(params.locale, 'home')
 	const schemas = [
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
 			name: constants.homePage_mainTitle,
 			description: constants.homePage_mainDescription,
-			url: `${LINKS.site.url}/${params.locale}`,
+			url: homeUrl,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants.homePage_mainTitle,
 			description: constants.homePage_mainDescription,
-			url: `${LINKS.site.url}/${params.locale}#main`,
+			url: `${homeUrl}#main`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants.homePage_aboutUsTitle,
 			description: constants.homePage_aboutUsDescription,
-			url: `${LINKS.site.url}/${params.locale}#about`,
+			url: `${homeUrl}#about`,
 		},
 		{
 			'@context': 'https://schema.org',
@@ -54,7 +66,7 @@ export default async function Home({
 			description: constants.homePage_proceduresForDogsDescription,
 			uploadDate: '2025-04-13',
 			contentUrl: `${LINKS.site.url}/video/dogs/video.mp4`,
-			embedUrl: `${LINKS.site.url}/${params.locale}#procedures`,
+			embedUrl: `${homeUrl}#procedures`,
 			thumbnailUrl: `${LINKS.site.url}/video/dogs/thumbnail.webp`,
 		},
 		{
@@ -64,7 +76,7 @@ export default async function Home({
 			description: constants.homePage_proceduresForCatsDescription,
 			uploadDate: '2025-04-13',
 			contentUrl: `${LINKS.site.url}/video/cats/video.mp4`,
-			embedUrl: `${LINKS.site.url}/${params.locale}#procedures`,
+			embedUrl: `${homeUrl}#procedures`,
 			thumbnailUrl: `${LINKS.site.url}/video/cats/thumbnail.webp`,
 		},
 		{

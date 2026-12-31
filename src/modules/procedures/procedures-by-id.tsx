@@ -1,9 +1,8 @@
-import { notFound } from 'next/navigation'
+import { publicUrl } from '@/i18n/public-routes'
 import { jsonLd } from '@/utils/json-ld'
-import { breedApi } from '@/api/breed/breed.api'
+import { requireBreed } from '@/api/breed/public-breeds'
 import { priceApi } from '@/api/price/price.api'
 import { UseTranslation } from '@/components/use-translation/use-translation'
-import { LINKS } from '@/constants/links.constants'
 import { Language } from '@/i18n/types'
 import { Prices } from '@/modules/prices/prices'
 import { generalPageData } from '@/utils/page-data'
@@ -18,36 +17,36 @@ export default async function ProceduresById({
 	id: string
 	type: 'dogs' | 'cats'
 }) {
+	const breed = await requireBreed(locale, id, type)
 	const { mainImageUrl } = await generalPageData({
 		params: { locale },
 		constantsPageType: `${type}Page`,
 		mainImagePageType: `pages/${type}`,
 	})
-	const breed = await breedApi.findById(id)
-	if (!breed || (breed.type === 'cat') !== (type === 'cats')) notFound()
 	const prices = await priceApi.findMany({
 		breedId: id,
 		isDeleted: false,
 	})
 
+	const pageUrl = publicUrl(locale, breed)
 	const schemas = [
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
-			name: breed?.name,
-			url: `${LINKS.site.url}/${locale}/${type}/${id}`,
+			name: breed.name,
+			url: pageUrl,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
-			name: breed?.name,
-			url: `${LINKS.site.url}/${locale}/${type}/${id}#main`,
+			name: breed.name,
+			url: `${pageUrl}#main`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
-			name: breed?.name,
-			url: `${LINKS.site.url}/${locale}/${type}/${id}#prices`,
+			name: breed.name,
+			url: `${pageUrl}#prices`,
 		},
 	] as any[]
 
@@ -55,8 +54,8 @@ export default async function ProceduresById({
 		schemas.push({
 			'@context': 'https://schema.org',
 			'@type': 'Offer',
-			name: `${breed?.name} (${price.procedure.name})`,
-			description: `${breed?.name} (${price.procedure.name})`,
+			name: `${breed.name} (${price.procedure.name})`,
+			description: `${breed.name} (${price.procedure.name})`,
 			price: price.price,
 			priceCurrency: 'RUB',
 		})
@@ -66,12 +65,12 @@ export default async function ProceduresById({
 		<>
 			<UseTranslation />
 			<ImageSectionWithoutChange
-				title={breed?.name}
+				title={breed.name}
 				fileUrl={mainImageUrl}
 			/>
 			<Prices id={id} type={type} />
 
-			{schemas.map((schema, index) => (
+			{!breed.isDeleted && schemas.map((schema, index) => (
 				<script
 					key={index}
 					type='application/ld+json'

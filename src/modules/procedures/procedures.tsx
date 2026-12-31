@@ -1,7 +1,7 @@
+import { publicUrl } from '@/i18n/public-routes'
 import { jsonLd } from '@/utils/json-ld'
 import { breedApi } from '@/api/breed/breed.api'
 import { UseTranslation } from '@/components/use-translation/use-translation'
-import { LINKS } from '@/constants/links.constants'
 import { Language } from '@/i18n/types'
 import { Breeds } from '@/modules/breeds/breeds'
 import { generalPageData } from '@/utils/page-data'
@@ -25,27 +25,28 @@ export default async function Procedures({
 		isDeleted: false,
 	})
 
+	const pageUrl = publicUrl(locale, type)
 	const schemas = [
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
 			name: constants[`${type}Page_mainTitle`],
 			description: constants[`${type}Page_mainDescription`],
-			url: `${LINKS.site.url}/${locale}/${type}`,
+			url: pageUrl,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants[`${type}Page_mainTitle`],
 			description: constants[`${type}Page_mainDescription`],
-			url: `${LINKS.site.url}/${locale}/${type}#main`,
+			url: `${pageUrl}#main`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants[`${type}Page_aboutUsTitle`],
 			description: constants[`${type}Page_aboutUsDescription`],
-			url: `${LINKS.site.url}/${locale}/${type}#breeds`,
+			url: `${pageUrl}#breeds`,
 		},
 		{
 			'@context': 'https://schema.org',

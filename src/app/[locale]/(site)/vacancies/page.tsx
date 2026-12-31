@@ -1,9 +1,9 @@
+import { publicUrl } from '@/i18n/public-routes'
 import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { vacancyApi } from '@/api/vacancy/vacancy.api'
 import { Feed } from '@/components/feed/feed'
 import { UseTranslation } from '@/components/use-translation/use-translation'
-import { LINKS } from '@/constants/links.constants'
 import { getRoles } from '@/context/my-server-context'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
 import { buildMetadata, generalPageData } from '@/utils/page-data'
@@ -20,7 +20,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const params = await readRouteParams(routeParams)
 	return await buildMetadata({
-		pageName: 'vacancies',
+		page: 'vacancies',
 		parentMetadata: parent,
 		params,
 		constantsType: 'vacanciesPage',
@@ -49,27 +49,28 @@ export default async function Vacancies({
 				: false,
 	})
 
+	const pageUrl = publicUrl(params.locale, 'vacancies')
 	const schemas = [
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPage',
 			name: constants.vacanciesPage_mainTitle,
 			description: constants.vacanciesPage_mainDescription,
-			url: `${LINKS.site.url}/${params.locale}/vacancies`,
+			url: pageUrl,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants.vacanciesPage_mainTitle,
 			description: constants.vacanciesPage_mainDescription,
-			url: `${LINKS.site.url}/${params.locale}/vacancies#main`,
+			url: `${pageUrl}#main`,
 		},
 		{
 			'@context': 'https://schema.org',
 			'@type': 'WebPageElement',
 			name: constants.vacanciesPage_mainTitle,
 			description: metadata('vacanciesDescription'),
-			url: `${LINKS.site.url}/${params.locale}/vacancies#vacancies`,
+			url: `${pageUrl}#vacancies`,
 		},
 	] as any[]
 	vacancies.forEach(review => {

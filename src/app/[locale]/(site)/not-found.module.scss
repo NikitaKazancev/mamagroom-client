@@ -154,5 +154,17 @@
 }
 
 .bottom {
-	@apply flex gap-2 items-center;
+	@apply flex flex-wrap justify-center gap-2 items-center;
+}
+
+@media (max-width: 500px) {
+	._404 {
+		width: 100%;
+		justify-content: center;
+		transform: scale(0.6);
+	}
+
+	._404 > span {
+		flex-shrink: 0;
+	}
 }

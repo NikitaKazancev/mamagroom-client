@@ -39,15 +39,6 @@ class BreedApi {
 		return []
 	}
 
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, revalidateTag: 'breeds' })) as Breed
-
-		if (data) {
-			return data
-		}
-	}
-
 	async post(breed: BreedDto) {
 		const url = `/${this.url}`
 		const data = (await request({

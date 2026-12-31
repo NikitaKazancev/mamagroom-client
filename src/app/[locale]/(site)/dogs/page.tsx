@@ -13,7 +13,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const params = await readRouteParams(routeParams)
 	return await buildMetadata({
-		pageName: 'dogs',
+		page: 'dogs',
 		parentMetadata: parent,
 		params,
 		constantsType: 'dogsPage',
