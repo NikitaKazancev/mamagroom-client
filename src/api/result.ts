@@ -1,6 +1,8 @@
 export type Failure = {
 	ok: false
 	kind: 'http' | 'timeout' | 'network' | 'invalid-response'
+	code?: string
+	requestId?: string
 	status: number
 }
 
@@ -13,6 +15,8 @@ export function failureMessage(error: Failure, fallback: string) {
 	if (error.kind === 'timeout') return 'Сервер не ответил вовремя. Проверьте, сохранились ли изменения.'
 	if (error.kind === 'network') return 'Нет соединения с сервером. Проверьте изменения перед повторной отправкой.'
 	if (error.kind === 'invalid-response') return 'Сервер вернул неожиданный ответ.'
+	if (error.code === 'STALE_RECORD') return 'Запись изменилась. Сохраните черновик и перечитайте данные перед повтором.'
+	if (error.status >= 500 && error.requestId) return 'Сервис временно недоступен. Код запроса ' + error.requestId
 	switch (error.status) {
 		case 401: return 'Сессия истекла. Войдите заново.'
 		case 403: return 'Недостаточно прав для этого действия.'

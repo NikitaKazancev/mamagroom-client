@@ -39,8 +39,13 @@ export async function send<T>(
 		})
 		status = response.status
 		if (!response.ok) {
-			await response.body?.cancel().catch(() => undefined)
-			return { ok: false, kind: 'http', status }
+			const requestId = response.headers.get('x-request-id')
+			const error = response.headers.get('content-type')?.includes('application/json')
+				? await response.json().catch(() => null) : null
+			const code = typeof error?.code === 'string' && ['STALE_RECORD','HIDDEN_DUPLICATE','DUPLICATE'].includes(error.code)
+				? error.code : undefined
+			return { ok: false, kind: 'http', status, ...(code && { code }),
+				...(requestId && /^[a-f0-9-]{36}$/.test(requestId) && { requestId }) }
 		}
 		if (!schema) {
 			// A write can succeed with 204. Do not send the returned database row to the browser.

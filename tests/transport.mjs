@@ -65,3 +65,10 @@ test('transport failures and timeouts are distinct', async t => {
 	})
 	assert.equal((await send(url, { timeout: 1 }, rows)).kind, 'timeout')
 })
+
+test('only approved error fields cross the action boundary', async t => {
+	const requestId = '12345678-1234-1234-1234-123456789012'
+	t.mock.method(globalThis, 'fetch', async () => Response.json({ code:'STALE_RECORD', message:'private' },
+		{ status:409, headers:{'x-request-id': requestId} }))
+	assert.deepEqual(await send(url, {method:'PUT'}), {ok:false, kind:'http', status:409, code:'STALE_RECORD', requestId})
+})
