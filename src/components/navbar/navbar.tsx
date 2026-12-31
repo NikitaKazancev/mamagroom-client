@@ -10,12 +10,18 @@ import styles from './navbar.module.scss'
 
 type Props = {
 	theme: 'light' | 'dark'
-	navLinks: HeaderNavbarLink[]
+	navLinks: HeaderNavbarLink[] | null
 	className?: string
 }
 
 export function Navbar({ theme, navLinks, className }: Props) {
-	const { roles } = useViewer()
+	const { roles, language } = useViewer()
+	if (!navLinks) return <nav className={classNames(styles.navbar, styles[theme], className)}>
+		<ul className={styles.list}>
+			{[['dogs', 'Собаки', 'Dogs'], ['cats', 'Кошки', 'Cats'], ['masters', 'Мастера', 'Groomers'], ['vacancies', 'Вакансии', 'Vacancies']].map(([path, ru, en]) =>
+				<li key={path} className={styles.item}><Link href={'/' + path}>{language === 'ru' ? ru : en}</Link></li>)}
+		</ul>
+	</nav>
 	const canManage = roles.headerNavbarLinkPut || roles.headerNavbarLinkDelete
 	return (
 		<nav className={classNames(styles.navbar, styles[theme], className)}>

@@ -1,3 +1,4 @@
+import { optionalBlock } from '@/api/optional'
 import { SiteSchemas } from '@/modules/site-schemas'
 import { readRouteParams } from '@/i18n/route-params'
 import { constantApi } from '@/api/constant/constant.api'
@@ -33,7 +34,7 @@ export async function generateMetadata({
 	const params = await readRouteParams(routeParams)
 	const [t, constants] = await Promise.all([
 		getTranslations({ namespace: 'Metadata', locale: params.locale }),
-		constantApi.findMany({ language: params.locale, type: 'homePage' }),
+		optionalBlock('metadata', constantApi.findMany({ language: params.locale, type: 'homePage' })),
 	])
 
 	const me = t('me')
@@ -124,16 +125,16 @@ export default async function RootLayout({
 	const [t, roles, constants, reviewsConstants, allReviews, navLinks] = await Promise.all([
 		getTranslations('General'),
 		getRoles(),
-		constantApi.findMany({ language, type: 'homePage' }),
-		constantApi.findMany({ language, type: 'reviews' }),
-		reviewApi.findMany(),
-		getRoles().then(roles => headerNavbarLinkApi.findMany({
+		optionalBlock('homePage', constantApi.findMany({ language, type: 'homePage' })),
+		optionalBlock('reviews', constantApi.findMany({ language, type: 'reviews' })),
+		optionalBlock('review-list', reviewApi.findMany()),
+		optionalBlock('menu', getRoles().then(roles => headerNavbarLinkApi.findMany({
 			language,
 			isDeleted: roles.headerNavbarLinkPut || roles.headerNavbarLinkDelete ? undefined : false,
-		})),
+		}))),
 	])
 	// Nest sorts by date descending. Editors need access to older entries.
-	const reviews = roles.reviewPut || roles.reviewDelete ? allReviews : allReviews.slice(0, 6)
+	const reviews = roles.reviewPut || roles.reviewDelete ? allReviews : allReviews?.slice(0, 6)
 
 	return (
 		<html lang={params.locale} data-scroll-behavior='smooth'>
@@ -145,16 +146,18 @@ export default async function RootLayout({
 
 						<SiteSchemas
 							locale={language}
-							constants={constants}
-							reviewsConstants={reviewsConstants}
-							reviews={reviews}
+							constants={constants ?? {}}
+							reviewsConstants={reviewsConstants ?? {}}
+							reviews={reviews ?? []}
 						/>
 
 						<EditorProvider>
 							<Header translations={{ book: t('book') }} navLinks={navLinks} />
 							<main>
 								{children}
-								<Reviews constants={reviewsConstants} reviews={reviews} />
+								{reviews && reviewsConstants
+									? <Reviews constants={reviewsConstants} reviews={reviews} />
+									: <p role='status' id='reviews'>{language === 'ru' ? 'Отзывы временно недоступны' : 'Reviews temporarily unavailable'}</p>}
 							</main>
 							<Footer />
 						</EditorProvider>

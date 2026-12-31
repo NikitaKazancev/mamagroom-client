@@ -20,7 +20,7 @@ type Props = {
 	translations: {
 		book: string
 	}
-	navLinks: HeaderNavbarLink[]
+	navLinks: HeaderNavbarLink[] | null
 }
 
 export const Header = ({ translations, navLinks }: Props) => {
