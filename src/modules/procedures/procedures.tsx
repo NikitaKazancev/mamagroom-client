@@ -1,3 +1,4 @@
+import { MetadataEditor } from '@/modules/metadata-editor'
 import { publicUrl } from '@/i18n/public-routes'
 import { jsonLd } from '@/utils/json-ld'
 import { getRoles } from '@/context/viewer.server'
@@ -79,6 +80,7 @@ export default async function Procedures({
 				fileUrl={mainImageUrl}
 				externalPath={`pages/${type}/main-bg`}
 			/>
+			<MetadataEditor constants={constants} page={type} />
 			<Breeds type={type} breeds={breeds} />
 
 			{schemas.map((schema, index) => (

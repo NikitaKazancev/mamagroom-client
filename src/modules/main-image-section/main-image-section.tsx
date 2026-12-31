@@ -22,6 +22,11 @@ export const MainImageSection = async ({
 	externalPath,
 }: Props) => {
 	const roles = await getRoles()
+	const fallback: Partial<Record<ConstantDto['type'], [string,string]>> = {
+		'cats-page': ['Кошки', 'Cats'], 'dogs-page': ['Собаки', 'Dogs'],
+		'masters-page': ['Мастера', 'Groomers'], 'vacancies-page': ['Вакансии', 'Vacancies'],
+	}
+	const heading = titleData.value || fallback[titleData.type]?.[titleData.language === 'en' ? 1 : 0] || 'MamagrooM'
 
 	return (
 		<Section
@@ -61,7 +66,7 @@ export const MainImageSection = async ({
 						type='constant_short'
 						formTitle='Главный заголовок'
 					>
-						<h1 className={styles.title}>{titleData.value}</h1>
+						<h1 className={styles.title}>{heading}</h1>
 					</SettingsConstant>
 					<SettingsConstant
 						data={{

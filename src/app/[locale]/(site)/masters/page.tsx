@@ -1,3 +1,4 @@
+import { MetadataEditor } from '@/modules/metadata-editor'
 import { publicUrl } from '@/i18n/public-routes'
 import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
@@ -93,6 +94,7 @@ const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: 
 				fileUrl={mainImageUrl}
 				externalPath='pages/masters/main-bg'
 			/>
+			<MetadataEditor constants={constants} page='masters' />
 			<Cards title={constants.mastersPage_aboutUsTitle} data={masters} />
 
 			{schemas.map((schema, index) => (
