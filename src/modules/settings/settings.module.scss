@@ -1,3 +1,12 @@
 .wrapper {
 	@apply flex content-center gap-1 items-center cursor-pointer absolute -left-6 top-1/2 -translate-y-1/2;
 }
+
+.hiddenStatus {
+	background: #fff3cd;
+	color: #593e00;
+	font-size: 12px;
+	line-height: 1.4;
+	padding: 1px 4px;
+	border-radius: 4px;
+}

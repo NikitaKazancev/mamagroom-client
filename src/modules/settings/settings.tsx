@@ -78,7 +78,10 @@ function actions(item: Item, roles: Roles) {
 type Props = Editor & { iconClassname?: string; theme?: 'light' | 'dark'; isDeleted?: boolean }
 
 export function Settings(props: Props) {
-	const { iconClassname, theme, formTitle, isDeleted } = props
+	const { iconClassname, theme, isDeleted } = props
+	const formTitle = props.type === 'master' || props.type === 'vacancy'
+		? props.formTitle + ' • ' + ('name' in props.data ? props.data.name : 'title' in props.data ? props.data.title : '') + ' #' + props.data.id
+		: props.formTitle
 	const { roles } = useViewer()
 	const open = useOpenEditor()
 	const router = useRouter()
@@ -129,6 +132,7 @@ export function Settings(props: Props) {
 
 	return (
 		<div data-editor className={classNames(styles.wrapper, iconClassname)}>
+			{isDeleted && <span className={styles.hiddenStatus}>Скрыто</span>}
 			{change && (
 				<button type='button' disabled={pending} onClick={update}
 					aria-label={(isDeleted ? 'Восстановить • ' : 'Удалить • ') + formTitle.replace(/^Изменение /i, '')}>

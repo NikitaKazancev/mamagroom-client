@@ -191,7 +191,7 @@ export const BreedsClient = ({
 										data={breed}
 										theme='dark'
 										iconClassname={styles.settings}
-										formTitle='Изменение породы'
+										formTitle={'Изменение породы • ' + breed.name}
 									/>
 								</li>
 							))}
