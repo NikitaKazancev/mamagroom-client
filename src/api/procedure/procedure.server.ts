@@ -1,14 +1,14 @@
 'use server'
 
-import { changeItem } from '../mutate'
+import { changeItem, versioned } from '../mutate'
 import type { ProcedureDto } from './procedure.api'
 
 export async function postProcedure(form: FormData, data: ProcedureDto) {
-	return changeItem('procedure', 'POST', undefined, { ...data, ...Object.fromEntries(form) })
+	return changeItem('procedure', 'POST', undefined, { language: data.language, name: form.get('name'), description: form.get('description') })
 }
 
 export async function putProcedure(form: FormData, data: ProcedureDto) {
-	return changeItem('procedure', 'PUT', data?.id, { ...data, ...Object.fromEntries(form) })
+	return changeItem('procedure', 'PUT', data?.id, versioned({ language: data.language, name: form.get('name'), description: form.get('description') }, data.updatedAt))
 }
 
 export async function deleteProcedure(id: string) {
@@ -16,5 +16,5 @@ export async function deleteProcedure(id: string) {
 }
 
 export async function recoverProcedure(data: ProcedureDto) {
-	return changeItem('procedure', 'PUT', data?.id, { ...data, isDeleted: false })
+	return changeItem('procedure', 'PUT', data?.id, { expectedUpdatedAt: data.updatedAt }, true)
 }

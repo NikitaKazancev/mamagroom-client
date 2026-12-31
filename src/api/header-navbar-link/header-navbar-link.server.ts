@@ -1,6 +1,6 @@
 'use server'
 
-import { changeItem } from '../mutate'
+import { changeItem, versioned } from '../mutate'
 import type { HeaderNavbarLinkDto } from './header-navbar-link.api'
 
 function menuFields(form: FormData, data: HeaderNavbarLinkDto) {
@@ -18,7 +18,7 @@ export async function postHeaderNavbarLink(form: FormData, data: HeaderNavbarLin
 }
 
 export async function putHeaderNavbarLink(form: FormData, data: HeaderNavbarLinkDto) {
-	return changeItem('headerNavbarLink', 'PUT', data?.id, menuFields(form, data))
+	return changeItem('headerNavbarLink', 'PUT', data?.id, versioned(menuFields(form, data), data.updatedAt))
 }
 
 export async function deleteHeaderNavbarLink(id: string) {
@@ -26,5 +26,5 @@ export async function deleteHeaderNavbarLink(id: string) {
 }
 
 export async function recoverHeaderNavbarLink(data: HeaderNavbarLinkDto) {
-	return changeItem('headerNavbarLink', 'PUT', data?.id, { ...data, isDeleted: false })
+	return changeItem('headerNavbarLink', 'PUT', data?.id, { expectedUpdatedAt: data.updatedAt }, true)
 }

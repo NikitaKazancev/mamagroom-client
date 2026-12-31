@@ -15,6 +15,7 @@ const list = z.array(valueSchema)
 
 export type Value = z.infer<typeof valueSchema>
 export type ValueDto = {
+	updatedAt?: string
 	id: string
 	language: Language
 	title: string

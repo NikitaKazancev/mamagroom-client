@@ -44,18 +44,28 @@ const catalog = {
 
 const suffix = { POST: 'Post', PUT: 'Put', DELETE: 'Delete' } as const
 
+export function versioned(body: object, expectedUpdatedAt?: string) {
+	if (!expectedUpdatedAt) throw new Error('Missing record version')
+	if (body instanceof FormData) {
+		body.set('expectedUpdatedAt', expectedUpdatedAt)
+		return body
+	}
+	return { ...body, expectedUpdatedAt }
+}
+
 export function changeItem(
 	entity: keyof typeof catalog,
 	method: Method,
 	id?: string,
-	body?: object
+	body?: object,
+	restore = false
 ): Promise<ActionResult> {
 	const resource = catalog[entity]
 	let path: string = resource
 	if (method !== 'POST') {
 		if (typeof id !== 'string' || !id.trim() || id === '.' || id === '..')
 			return Promise.resolve(httpError(400))
-		path += '/' + encodeURIComponent(id)
+		path += '/' + encodeURIComponent(id) + (restore ? '/restore' : '')
 	}
 	const tags: Resource[] = [resource]
 	if (entity === 'breed' || entity === 'procedure') tags.push('prices')

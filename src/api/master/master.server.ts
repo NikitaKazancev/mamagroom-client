@@ -1,6 +1,6 @@
 'use server'
 
-import { changeItem } from '../mutate'
+import { changeItem, versioned } from '../mutate'
 import type { MasterDto } from './master.api'
 
 export async function postMaster(form: FormData) {
@@ -8,7 +8,7 @@ export async function postMaster(form: FormData) {
 }
 
 export async function putMaster(form: FormData, data: MasterDto) {
-	return changeItem('master', 'PUT', data?.id, form)
+	return changeItem('master', 'PUT', data?.id, versioned(form, data.updatedAt))
 }
 
 export async function deleteMaster(id: string) {
@@ -16,5 +16,5 @@ export async function deleteMaster(id: string) {
 }
 
 export async function recoverMaster(data: MasterDto) {
-	return changeItem('master', 'PUT', data?.id, { ...data, isDeleted: false })
+	return changeItem('master', 'PUT', data?.id, { expectedUpdatedAt: data.updatedAt }, true)
 }

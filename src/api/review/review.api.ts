@@ -13,6 +13,7 @@ const list = z.array(reviewSchema)
 
 export type Review = z.infer<typeof reviewSchema>
 export type ReviewDto = {
+	updatedAt?: string
 	id: string
 	name: string
 	rating: number

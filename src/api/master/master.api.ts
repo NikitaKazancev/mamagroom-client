@@ -13,6 +13,7 @@ const list = z.array(masterSchema)
 
 export type Master = z.infer<typeof masterSchema>
 export type MasterDto = {
+	updatedAt?: string
 	id: string
 	language: Language
 	name: string

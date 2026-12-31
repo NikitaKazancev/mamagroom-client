@@ -1,6 +1,6 @@
 'use server'
 
-import { changeItem } from '../mutate'
+import { changeItem, versioned } from '../mutate'
 import type { ValueDto } from './values.api'
 
 export async function postValue(form: FormData) {
@@ -9,7 +9,7 @@ export async function postValue(form: FormData) {
 }
 
 export async function putValue(form: FormData, data: ValueDto) {
-	return changeItem('value', 'PUT', data?.id, form)
+	return changeItem('value', 'PUT', data?.id, versioned(form, data.updatedAt))
 }
 
 export async function deleteValue(id: string) {
@@ -17,5 +17,5 @@ export async function deleteValue(id: string) {
 }
 
 export async function recoverValue(data: ValueDto) {
-	return changeItem('value', 'PUT', data?.id, { ...data, isDeleted: false })
+	return changeItem('value', 'PUT', data?.id, { expectedUpdatedAt: data.updatedAt }, true)
 }

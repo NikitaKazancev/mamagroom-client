@@ -17,6 +17,7 @@ const list = z.array(headerNavbarLinkSchema)
 
 export type HeaderNavbarLink = z.infer<typeof headerNavbarLinkSchema>
 export type HeaderNavbarLinkDto = {
+	updatedAt?: string
 	id: string
 	language: Language
 	name: string

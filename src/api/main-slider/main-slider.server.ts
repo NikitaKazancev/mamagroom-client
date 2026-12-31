@@ -1,6 +1,6 @@
 'use server'
 
-import { changeItem } from '../mutate'
+import { changeItem, versioned } from '../mutate'
 import type { MainSliderDto } from './main-slider.api'
 
 export async function postMainSlider(form: FormData) {
@@ -9,7 +9,7 @@ export async function postMainSlider(form: FormData) {
 }
 
 export async function putMainSlider(form: FormData, data: MainSliderDto) {
-	return changeItem('mainSlider', 'PUT', data?.id, form)
+	return changeItem('mainSlider', 'PUT', data?.id, versioned(form, data.updatedAt))
 }
 
 export async function deleteMainSlider(id: string) {
@@ -17,5 +17,5 @@ export async function deleteMainSlider(id: string) {
 }
 
 export async function recoverMainSlider(data: MainSliderDto) {
-	return changeItem('mainSlider', 'PUT', data?.id, { ...data, isDeleted: false })
+	return changeItem('mainSlider', 'PUT', data?.id, { expectedUpdatedAt: data.updatedAt }, true)
 }

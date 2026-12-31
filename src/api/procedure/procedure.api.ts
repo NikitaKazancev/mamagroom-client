@@ -9,6 +9,7 @@ const list = z.array(procedureSchema)
 
 export type Procedure = z.infer<typeof procedureSchema>
 export type ProcedureDto = {
+	updatedAt?: string
 	id?: string
 	language: Language
 	name: string

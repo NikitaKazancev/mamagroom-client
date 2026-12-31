@@ -17,6 +17,7 @@ const list = z.array(priceSchema)
 
 export type Price = z.infer<typeof priceSchema>
 export type PriceDto = {
+	updatedAt?: string
 	id: string
 	breedId: string
 	procedureId: string

@@ -9,6 +9,7 @@ const list = z.array(vacancySchema)
 
 export type Vacancy = z.infer<typeof vacancySchema>
 export type VacancyDto = {
+	updatedAt?: string
 	id: string
 	language: Language
 	name: string

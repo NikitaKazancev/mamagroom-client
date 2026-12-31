@@ -12,6 +12,7 @@ const list = z.array(breedSchema)
 export type Breed = z.infer<typeof breedSchema>
 export type BreedType = Breed['type']
 export type BreedDto = {
+	updatedAt?: string
 	id: string
 	language: Language
 	name: string

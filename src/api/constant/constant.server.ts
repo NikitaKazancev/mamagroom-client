@@ -9,6 +9,6 @@ export async function saveConstant(formData: FormData, initial: ConstantDto) {
 	if (typeof value !== 'string' || !value.trim() || !initial?.language)
 		return httpError(400)
 	const { language, type, name, create } = initial
-	return mutate('constants', create ? 'POST' : 'PUT', { language, type, name, value },
+	return mutate('constants', create ? 'POST' : 'PUT', { language, type, name, value, expectedValue: create ? undefined : initial.value },
 		create ? 'constantPost' : 'constantPut', ['constants'])
 }

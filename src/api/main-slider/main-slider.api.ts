@@ -8,6 +8,7 @@ const list = z.array(mainSliderSchema)
 
 export type MainSlider = z.infer<typeof mainSliderSchema>
 export type MainSliderDto = {
+	updatedAt?: string
 	id: string
 	imageName?: string
 	order?: number

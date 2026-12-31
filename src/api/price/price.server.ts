@@ -1,6 +1,6 @@
 'use server'
 
-import { changeItem } from '../mutate'
+import { changeItem, versioned } from '../mutate'
 import type { PriceDto } from './price.api'
 
 function priceFields(form: FormData, data: PriceDto) {
@@ -20,7 +20,7 @@ export async function postPrice(form: FormData, data: PriceDto) {
 }
 
 export async function putPrice(form: FormData, data: PriceDto) {
-	return changeItem('price', 'PUT', data?.id, priceFields(form, data))
+	return changeItem('price', 'PUT', data?.id, versioned(priceFields(form, data), data.updatedAt))
 }
 
 export async function deletePrice(id: string) {
@@ -28,5 +28,5 @@ export async function deletePrice(id: string) {
 }
 
 export async function recoverPrice(data: PriceDto) {
-	return changeItem('price', 'PUT', data?.id, { ...data, isDeleted: false })
+	return changeItem('price', 'PUT', data?.id, { expectedUpdatedAt: data.updatedAt }, true)
 }
