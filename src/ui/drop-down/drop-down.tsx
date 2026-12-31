@@ -3,7 +3,7 @@
 import { Link } from '@/i18n/routing'
 import useFullTransparentBlockStore from '@/modules/full-transparent-block/utils/store'
 import classNames from 'classnames'
-import { useEffect, useId, useState } from 'react'
+import { useId } from 'react'
 import styles from './drop-down.module.scss'
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
 	className?: string
 	transparentValue?: boolean
 	theme?: 'light' | 'dark'
-	titleElement: JSX.Element | string
+	titleElement: React.JSX.Element | string
 	direction?:
 		| 'leftTop'
 		| 'rightTop'
@@ -35,28 +35,10 @@ export const DropDown = ({
 	titleElement,
 	direction,
 }: Props) => {
-	const {
-		isShown: isShownTransparentBlock,
-		hide,
-		show,
-	} = useFullTransparentBlockStore()
-	const [isShown, setIsShown] = useState(false)
-
-	useEffect(() => {
-		if (!isShownTransparentBlock) {
-			setIsShown(false)
-		}
-	}, [isShownTransparentBlock])
-
-	const onToggle = () => {
-		if (isShown) {
-			hide()
-		} else {
-			show()
-		}
-
-		setIsShown(!isShown)
-	}
+	const id = useId()
+	const { activeId, hide, show } = useFullTransparentBlockStore()
+	const isShown = activeId === id
+	const onToggle = () => (isShown ? hide() : show(id))
 
 	const onChoose = (
 		event:
@@ -64,14 +46,12 @@ export const DropDown = ({
 			| React.MouseEvent<HTMLAnchorElement, MouseEvent>
 	) => {
 		hide()
-		setIsShown(false)
 
 		if (onClick) {
 			onClick(event)
 		}
 	}
 
-	const id = useId()
 	const itemsAreString = items.length && typeof items[0] === 'string'
 
 	return (

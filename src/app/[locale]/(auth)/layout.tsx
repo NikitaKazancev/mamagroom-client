@@ -1,10 +1,6 @@
 import { Metadata } from 'next'
 
-export async function generateMetadata({
-	params,
-}: {
-	params: { locale: string }
-}): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
 	return {
 		robots: {
 			index: false,

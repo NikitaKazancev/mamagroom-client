@@ -4,4 +4,7 @@
 node_modules
 .next
 .env*
-bun.lockb
+secrets
+*.pem
+test-results
+playwright-report

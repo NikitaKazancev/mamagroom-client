@@ -36,7 +36,7 @@ export const MainImageSection = async ({
 				<Image
 					src={fileUrl}
 					alt={titleData.value ?? ''}
-					priority
+					preload
 					fill
 					sizes='100vw'
 				/>

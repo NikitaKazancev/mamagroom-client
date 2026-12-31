@@ -1,12 +1,7 @@
-import { Language } from '@/i18n/types'
 import { UsersSection } from '@/modules/users-section/users-section'
 import { Metadata } from 'next'
 
-export async function generateMetadata({
-	params,
-}: {
-	params: { locale: string }
-}): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
 	return {
 		robots: {
 			index: false,
@@ -21,10 +16,6 @@ export async function generateMetadata({
 	}
 }
 
-export default async function Users({
-	params,
-}: {
-	params: { locale: Language }
-}) {
+export default async function Users() {
 	return <UsersSection />
 }

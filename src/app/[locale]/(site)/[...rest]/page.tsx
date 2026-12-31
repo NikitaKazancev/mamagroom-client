@@ -3,11 +3,7 @@ import { Metadata } from 'next'
 import { useTranslations } from 'next-intl'
 import styles from './page.module.scss'
 
-export async function generateMetadata({
-	params,
-}: {
-	params: { locale: string }
-}): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
 	return {
 		robots: {
 			index: false,

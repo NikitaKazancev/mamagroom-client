@@ -1,22 +1,23 @@
+import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { masterApi } from '@/api/master/master.api'
 import { Cards } from '@/components/cards/cards'
 import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
 import { getRoles } from '@/context/my-server-context'
-import { Language } from '@/i18n/types'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
 import { buildMetadata, generalPageData } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
 
 export async function generateMetadata(
 	{
-		params,
+		params: routeParams,
 	}: {
-		params: { locale: Language }
+		params: Promise<{ locale: string }>
 	},
 	parent: ResolvingMetadata
 ): Promise<Metadata> {
+	const params = await readRouteParams(routeParams)
 	return await buildMetadata({
 		pageName: 'masters',
 		parentMetadata: parent,
@@ -25,7 +26,8 @@ export async function generateMetadata(
 	})
 }
 
-const MastersPage = async ({ params }: { params: { locale: Language } }) => {
+const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: string }> }) => {
+	const params = await readRouteParams(routeParams)
 	const roles = await getRoles()
 	const { constants, mainImageUrl } = await generalPageData({
 		params,

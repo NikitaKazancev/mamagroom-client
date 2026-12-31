@@ -1,16 +1,17 @@
-import { Language } from '@/i18n/types'
+import { readRouteParams } from '@/i18n/route-params'
 import Procedures from '@/modules/procedures/procedures'
 import { buildMetadata } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
 
 export async function generateMetadata(
 	{
-		params,
+		params: routeParams,
 	}: {
-		params: { locale: Language }
+		params: Promise<{ locale: string }>
 	},
 	parent: ResolvingMetadata
 ): Promise<Metadata> {
+	const params = await readRouteParams(routeParams)
 	return await buildMetadata({
 		pageName: 'dogs',
 		parentMetadata: parent,
@@ -19,6 +20,7 @@ export async function generateMetadata(
 	})
 }
 
-export default function Dogs({ params }: { params: { locale: Language } }) {
+export default async function Dogs({ params: routeParams }: { params: Promise<{ locale: string }> }) {
+	const params = await readRouteParams(routeParams)
 	return <Procedures locale={params.locale} type='dogs' />
 }

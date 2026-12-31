@@ -1,7 +1,7 @@
 'use server'
 
 import { objectFromFormData } from '@/utils/functions'
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { REVALIDATE_TAGS } from '../request'
 import {
 	headerNavbarLinkApi,
@@ -15,7 +15,7 @@ export const postHeaderNavbarLink = async (
 	const data = objectFromFormData(formData)
 
 	const res = await headerNavbarLinkApi.post({ ...permanentData, ...data })
-	if (res) revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	if (res) updateTag(REVALIDATE_TAGS.headerNavbarLink)
 
 	return res
 }
@@ -27,7 +27,7 @@ export const putHeaderNavbarLink = async (
 	const data = objectFromFormData(formData)
 
 	const res = await headerNavbarLinkApi.put({ ...initialData, ...data })
-	if (res) revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	if (res) updateTag(REVALIDATE_TAGS.headerNavbarLink)
 
 	return res
 }
@@ -35,13 +35,13 @@ export const putHeaderNavbarLink = async (
 export const deleteHeaderNavbarLink = async (id: string) => {
 	const result = await headerNavbarLinkApi.delete(id)
 	if (!result) return false
-	revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	updateTag(REVALIDATE_TAGS.headerNavbarLink)
 	return true
 }
 
 export const recoverHeaderNavbarLink = async (data: HeaderNavbarLinkDto) => {
 	const result = await headerNavbarLinkApi.put({ ...data, isDeleted: false })
 	if (!result) return false
-	revalidateTag(REVALIDATE_TAGS.headerNavbarLink)
+	updateTag(REVALIDATE_TAGS.headerNavbarLink)
 	return true
 }

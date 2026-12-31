@@ -12,7 +12,7 @@ export const login = async (formData: FormData) => {
 		recaptchaToken: formData.get('g-recaptcha-response')?.toString(),
 	})
 	if (!data?.token) return false
-	setToken(data.token)
+	await setToken(data.token)
 	return true
 }
 
@@ -20,6 +20,6 @@ export const logout = async () => {
 	try {
 		await authApi.logout()
 	} finally {
-		removeToken()
+		await removeToken()
 	}
 }

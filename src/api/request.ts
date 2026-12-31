@@ -40,7 +40,7 @@ const fetchData = async ({
 	revalidateTag?: RevalidateTag
 	auth?: boolean
 }): Promise<unknown> => {
-	const token = getToken()
+	const token = await getToken()
 	if (auth && !token) return undefined
 	const catalog =
 		revalidateTag &&
@@ -80,7 +80,7 @@ const mutation = async ({
 	body?: any
 	recaptchaToken?: string
 }): Promise<unknown> => {
-	const token = getToken()
+	const token = await getToken()
 	const config: AxiosRequestConfig = {
 		method,
 		timeout: 15000,

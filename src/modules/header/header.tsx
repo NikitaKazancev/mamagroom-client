@@ -11,7 +11,8 @@ import { WhatsAppIcon } from '@/ui/icons/whatsapp/whatsapp'
 import { WorldIcon } from '@/ui/icons/world/world'
 import { Logo } from '@/ui/logo/logo'
 import classNames from 'classnames'
-import { useRef, useState } from 'react'
+import { useState, type MouseEvent } from 'react'
+import { useLocale } from 'next-intl'
 import { isSettingElem } from '../settings/settings'
 import styles from './header.module.scss'
 
@@ -23,20 +24,11 @@ type Props = {
 }
 
 export const Header = ({ translations, navLinks }: Props) => {
+	const locale = useLocale()
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
-	const burgerBg = useRef<HTMLDivElement>(null)
 
-	const toggleMenu = (e: any) => {
+	const toggleMenu = (e: MouseEvent<HTMLElement>) => {
 		if (isSettingElem(e.target as HTMLElement, styles.navbar)) return
-
-		if (isMenuOpen) {
-			setTimeout(() => {
-				burgerBg.current?.classList.add(styles.right)
-			}, 300)
-		} else {
-			burgerBg.current?.classList.remove(styles.right)
-		}
-
 		setIsMenuOpen(prev => !prev)
 	}
 
@@ -73,14 +65,20 @@ export const Header = ({ translations, navLinks }: Props) => {
 				className={classNames(styles.burger, isMenuOpen && styles.active)}
 			>
 				<Logo theme={theme} className={styles.logo} />
-				<div className={styles.burgerCheckbox} onClick={toggleMenu}>
+				<button
+					type='button'
+					className={styles.burgerCheckbox}
+					onClick={toggleMenu}
+					aria-label={locale === 'ru' ? 'Меню' : 'Menu'}
+					aria-expanded={isMenuOpen}
+				>
 					<span></span>
 					<span></span>
 					<span></span>
-				</div>
+				</button>
 				<div
-					className={classNames(styles.burgerBg, styles.right)}
-					ref={burgerBg}
+					className={styles.burgerBg}
+					inert={!isMenuOpen}
 					onClick={toggleMenu}
 				>
 					<div className={styles.burgerPanel}>

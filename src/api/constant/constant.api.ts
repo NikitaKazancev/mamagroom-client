@@ -21,7 +21,7 @@ export const constantApi = {
 		const query = new URLSearchParams({ language, type: CONSTANT_TYPES[type] })
 		const data = await request({
 			url: '/constants?' + query,
-			revalidateTag: getToken() ? undefined : 'constants',
+			revalidateTag: (await getToken()) ? undefined : 'constants',
 		})
 		if (!Array.isArray(data)) throw new Error('Unable to load constants')
 		const result: FullConstantName = {}

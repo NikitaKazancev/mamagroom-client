@@ -1,8 +1,8 @@
+import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { valueApi } from '@/api/values/values.api'
 import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
-import { Language } from '@/i18n/types'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
 import { MainPageAboutUs } from '@/page/main/about-us-section/about-us-section'
 import { MainPageProcedures } from '@/page/main/procedures/procedures'
@@ -10,10 +10,11 @@ import { MainPageValues } from '@/page/main/values/values'
 import { generalPageData } from '@/utils/page-data'
 
 export default async function Home({
-	params,
+	params: routeParams,
 }: {
-	params: { locale: Language }
+	params: Promise<{ locale: string }>
 }) {
+	const params = await readRouteParams(routeParams)
 	const { constants, mainImageUrl } = await generalPageData({
 		params,
 		constantsPageType: 'homePage',

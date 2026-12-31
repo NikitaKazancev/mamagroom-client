@@ -1,3 +1,4 @@
+import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { constantApi } from '@/api/constant/constant.api'
 import { headerNavbarLinkApi } from '@/api/header-navbar-link/header-navbar-link.api'
@@ -6,7 +7,6 @@ import { YandexMetrika } from '@/components/yandex/metrics/yandex-metrics'
 import { LINKS } from '@/constants/links.constants'
 import { MyProvider } from '@/context/my-context-provider'
 import { getRoles } from '@/context/my-server-context'
-import { Language } from '@/i18n/types'
 import { AcceptCookiePopUpServer } from '@/modules/accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { Footer } from '@/modules/footer/footer'
 import { FullTransparentBlock } from '@/modules/full-transparent-block/full-transparent-block'
@@ -28,16 +28,17 @@ const inter = Raleway({
 })
 
 export async function generateMetadata({
-	params,
+	params: routeParams,
 }: {
-	params: { locale: string }
+	params: Promise<{ locale: string }>
 }): Promise<Metadata> {
+	const params = await readRouteParams(routeParams)
 	const t = await getTranslations({
 		namespace: 'Metadata',
 		locale: params.locale,
 	})
 	const constants = await constantApi.findMany({
-		language: params.locale as Language,
+		language: params.locale,
 		type: 'homePage',
 	})
 
@@ -142,11 +143,12 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({
 	children,
-	params,
+	params: routeParams,
 }: Readonly<{
 	children: React.ReactNode
-	params: { locale: Language }
+	params: Promise<{ locale: string }>
 }>) {
+	const params = await readRouteParams(routeParams)
 	const t = await getTranslations('General')
 	const roles = await getRoles()
 
@@ -164,11 +166,11 @@ export default async function RootLayout({
 		locale: params.locale,
 	})
 	const constants = await constantApi.findMany({
-		language: params.locale as Language,
+		language: params.locale,
 		type: 'homePage',
 	})
 	const reviewsConstants = await constantApi.findMany({
-		language: params.locale as Language,
+		language: params.locale,
 		type: 'reviews',
 	})
 	const reviews = await reviewApi.findMany()
@@ -272,9 +274,8 @@ export default async function RootLayout({
 	})
 
 	return (
-		<html lang={params.locale}>
+		<html lang={params.locale} data-scroll-behavior='smooth'>
 			<head>
-				<link rel='stylesheet' href={LINKS.scripts.plyrCss} />
 				<YandexMetrika />
 			</head>
 			<body className={inter.className}>

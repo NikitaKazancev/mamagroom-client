@@ -1,12 +1,12 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { REVALIDATE_TAGS } from '../request'
 import { mainSliderApi, MainSliderDto } from './main-slider.api'
 
 export const postMainSlider = async (formData: FormData) => {
 	const res = await mainSliderApi.post(formData)
-	if (res) revalidateTag(REVALIDATE_TAGS.mainSlider)
+	if (res) updateTag(REVALIDATE_TAGS.mainSlider)
 
 	return res
 }
@@ -16,7 +16,7 @@ export const putMainSlider = async (
 	initialData: MainSliderDto
 ) => {
 	const res = await mainSliderApi.put(initialData.id, formData)
-	if (res) revalidateTag(REVALIDATE_TAGS.mainSlider)
+	if (res) updateTag(REVALIDATE_TAGS.mainSlider)
 
 	return res
 }
@@ -24,7 +24,7 @@ export const putMainSlider = async (
 export const deleteMainSlider = async (id: string) => {
 	const result = await mainSliderApi.delete(id)
 	if (!result) return false
-	revalidateTag(REVALIDATE_TAGS.mainSlider)
+	updateTag(REVALIDATE_TAGS.mainSlider)
 	return true
 }
 
@@ -34,6 +34,6 @@ export const recoverMainSlider = async (data: MainSliderDto) => {
 		isDeleted: false,
 	})
 	if (!result) return false
-	revalidateTag(REVALIDATE_TAGS.mainSlider)
+	updateTag(REVALIDATE_TAGS.mainSlider)
 	return true
 }

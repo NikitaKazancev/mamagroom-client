@@ -28,7 +28,4 @@ export const LINKS = {
 	dikidi: {
 		book: 'https://dikidi.ru/mamagroom?p=1.pi-po',
 	},
-	scripts: {
-		plyrCss: 'https://cdn.plyr.io/3.7.8/plyr.css',
-	},
 }

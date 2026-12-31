@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+
+// Run only guest navigation on production. Never use a personal Chrome profile.
+test.beforeEach(async ({ context }) => {
+	await context.route('https://mc.yandex.ru/**', route => route.abort())
+})
+
+test('guests cannot open the users table', async ({ page }) => {
+	for (const locale of ['ru', 'en']) {
+		const response = await page.goto('/' + locale + '/users', { waitUntil: 'domcontentloaded' })
+		expect(response?.status()).toBe(404)
+		await expect(page.locator('table')).toHaveCount(0)
+	}
+})
+
+test('switches language and opens the groomers page', async ({ page, isMobile }) => {
+	await page.goto('/ru/masters', { waitUntil: 'domcontentloaded' })
+	await page.locator('aside[role=alert] button').click()
+	const header = page.locator('header')
+	const menu = header.getByRole('button', { name: /^(Menu|Меню)$/ })
+	if (isMobile) {
+		await menu.click()
+	} else {
+		await header.locator('button[aria-haspopup]:visible').last().press('Enter')
+	}
+	await header.locator('a[href="/en"]:visible').first().click()
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+	if (isMobile && (await menu.getAttribute('aria-expanded')) !== 'true') await menu.click()
+	await header.locator('nav a[href="/en/masters"]:visible').first().click()
+	await expect(page).toHaveURL('/en/masters')
+	await expect(page.locator('h1')).toBeVisible()
+	await expect(page.locator('main article, main li').first()).toBeVisible()
+})
+
+for (const [locale, section] of [['ru', 'dogs'], ['en', 'cats']] as const) {
+	test(locale + ' guest opens the catalog and prices', async ({ page, isMobile }) => {
+		const errors: string[] = []
+		page.on('pageerror', error => errors.push(error.message))
+		const home = '/' + locale
+		const catalog = home + '/' + section
+		const response = await page.goto(home, { waitUntil: 'domcontentloaded' })
+		expect(response?.status()).toBe(200)
+		await expect(page.locator('html')).toHaveAttribute('lang', locale)
+		await expect(page.locator('h1')).toBeVisible()
+		const hero = page.locator('#main img').first()
+		await expect(hero).toBeVisible()
+		await page.locator('aside[role=alert] button').click()
+		await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+		if (isMobile) await page.getByRole('button', { name: /^(Menu|Меню)$/ }).click()
+		await page.locator('header nav a[href="' + catalog + '"]:visible').first().click()
+		await expect(page).toHaveURL(catalog)
+		const links = page.locator('main a[href^="' + catalog + '/"]')
+		const link = links.first()
+		await expect(link).toBeVisible()
+		const name = (await link.innerText()).trim()
+		if (section === 'dogs') {
+			const search = page.locator('input[name=search]')
+			await search.fill('no-such-breed-917263')
+			await expect(links).toHaveCount(0)
+			await search.fill(name)
+			await expect(link).toHaveText(name)
+		}
+		await link.click()
+		await expect(page.locator('h1')).toHaveText(name)
+		await expect(page.locator('table tbody tr').first()).toBeVisible()
+		await expect(page.locator('table tbody')).toContainText(/[0-9]/)
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await expect(page.locator('h1')).toHaveText(name)
+		await expect(page.locator('table tbody tr').first()).toBeVisible()
+		await expect(page.getByRole('button', { name: /^(Delete|Edit|Удалить|Изменение)/ })).toHaveCount(0)
+		await page.locator('main nav a[href$="#breeds"]').click()
+		await expect(page).toHaveURL(catalog + '#breeds')
+		expect(errors).toEqual([])
+	})
+}

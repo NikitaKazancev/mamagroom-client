@@ -1,5 +1,9 @@
 .logo {
-	@apply h-auto relative;
+	@apply block relative;
+
+	img {
+		@apply h-full w-full;
+	}
 	transition: all 0.5s;
 	height: 74px;
 	aspect-ratio: 250/74;

@@ -8,7 +8,7 @@ import { getLocale } from 'next-intl/server'
 import { cache } from 'react'
 
 export const getSession = cache(async () => {
-	const token = getToken()
+	const token = await getToken()
 	if (!token) return null
 	try {
 		const response = await fetch(SERVER_URL + '/auth/me', {

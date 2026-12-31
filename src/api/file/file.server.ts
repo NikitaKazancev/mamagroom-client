@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { getToken } from '@/utils/cookies/cookies-server.api'
 import { REVALIDATE_TAGS } from '../request'
 import { SERVER_URL } from '../url'
@@ -16,7 +16,7 @@ export const postFile = async (formData: FormData) => {
 		!image.size
 	)
 		return 400
-	const token = getToken()
+	const token = await getToken()
 	if (!token) return 401
 	const body = new FormData()
 	body.set('file', image)
@@ -32,6 +32,6 @@ export const postFile = async (formData: FormData) => {
 	} catch {
 		return 503
 	}
-	if (response.ok) revalidateTag(REVALIDATE_TAGS.files)
+	if (response.ok) updateTag(REVALIDATE_TAGS.files)
 	return response.status
 }
