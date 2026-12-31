@@ -27,6 +27,16 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 	await button('Войти').click()
 	await expect(button('Выйти')).toBeAttached()
 
+	await test.step('inspect current roles with the keyboard', async () => {
+		await page.goto('/ru/users')
+		await expect(page.getByRole('columnheader', { name: 'Удален' })).toBeVisible()
+		const roles = button('Права • ' + email)
+		await roles.press('Enter')
+		await expect(roles).toHaveAttribute('aria-expanded', 'true')
+		await roles.press('Space')
+		await expect(roles).toHaveAttribute('aria-expanded', 'false')
+	})
+
 	await test.step('decimal time and weight, zero price, validation and double submit', async () => {
 		await page.goto('/ru/dogs/' + breedId)
 		await button('Добавление цены').click()
