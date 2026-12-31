@@ -84,6 +84,19 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	await expect(page).toHaveURL('/en')
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 	await expect(page.locator('h1')).toContainText('Grooming')
+	await page.evaluate(() => document.fonts.ready)
+	expect(
+		await page.locator('.copy h1').evaluate(title => {
+			const range = document.createRange()
+			const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+			const text = walker.nextNode()!
+			range.selectNodeContents(text)
+			return (
+				range.getBoundingClientRect().right <=
+				title.querySelector('.love')!.getBoundingClientRect().left
+			)
+		})
+	).toBe(true)
 })
 
 for (const locale of ['ru', 'en'])

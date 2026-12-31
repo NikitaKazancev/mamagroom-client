@@ -243,7 +243,19 @@ export function Hero({
 						<Icon name='pin' /> {copy.address}
 					</a>
 					<h1>
-						{copy.title}
+						<b className='hero-heading'>
+							{copy.title}
+							<svg className='love' aria-hidden='true' viewBox='0 0 97 88'>
+								<path
+									d='M48 77C45 63-4 32 12 15 25 0 45 25 48 36 55 14 74-1 86 13 99 30 70 56 48 77Z'
+									fill='none'
+									stroke='currentColor'
+									strokeWidth='6'
+									strokeLinejoin='round'
+									strokeLinecap='round'
+								/>
+							</svg>
+						</b>
 						<br />
 						<span>
 							{copy.accent}
@@ -262,16 +274,6 @@ export function Hero({
 								/>
 							</svg>
 						</span>
-						<svg className='love' aria-hidden='true' viewBox='0 0 97 88'>
-							<path
-								d='M48 77C45 63-4 32 12 15 25 0 45 25 48 36 55 14 74-1 86 13 99 30 70 56 48 77Z'
-								fill='none'
-								stroke='currentColor'
-								strokeWidth='6'
-								strokeLinejoin='round'
-								strokeLinecap='round'
-							/>
-						</svg>
 					</h1>
 					<p>{copy.intro}</p>
 					<div className='actions'>

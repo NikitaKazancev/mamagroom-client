@@ -313,11 +313,19 @@ h1 span {
 	top: 99%;
 	transform: rotate(-2deg);
 }
-.love {
+.hero-heading {
+	display: inline-block;
+	font: inherit;
+	position: relative;
+	padding-right: 0.92em;
+	max-width: 100%;
+	text-align: left;
+}
+.hero-heading .love {
 	position: absolute;
 	width: 0.75em;
-	right: 5%;
-	top: 1%;
+	right: 0;
+	top: 0.05em;
 	color: var(--rose);
 	transform: rotate(15deg);
 }
@@ -713,6 +721,8 @@ small {
 	clip-path: inset(0 0 0 var(--pos));
 }
 .compare span {
+	z-index: 1;
+	pointer-events: none;
 	position: absolute;
 	top: 24px;
 	left: 24px;
@@ -1093,10 +1103,7 @@ dialog .btn {
 	.bar {
 		height: 76px;
 	}
-	.copy .love {
-		right: 0;
-		top: -2%;
-	}
+
 	aside label {
 		align-self: flex-start;
 	}
@@ -1666,10 +1673,7 @@ footer .wave {
 	.bar {
 		height: 74px;
 	}
-	.copy .love {
-		width: 0.68em;
-		right: 0%;
-	}
+
 	.location {
 		font-size: 13px;
 	}
@@ -1694,11 +1698,6 @@ footer .wave {
 	}
 	.copy p {
 		font-size: 15px;
-	}
-}
-@media (max-width: 375px) {
-	.copy .love {
-		right: -2%;
 	}
 }
 
