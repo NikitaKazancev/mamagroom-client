@@ -27,6 +27,11 @@ async function startReplicas(replicas) {
 				return
 			}
 			instance.reads++
+			if (req.url.startsWith('/api/prices?') && !instance.invalidOnce && i === 0) {
+				instance.invalidOnce = true
+				res.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+				return
+			}
 			try {
 				const response = await fetch('http://127.0.0.1:8080' + req.url, { redirect: 'error' })
 				res.writeHead(response.status, { 'content-type': 'application/json' }).end(await response.text())
@@ -90,6 +95,8 @@ export async function verifyCache({ email, password, data, price, request, heade
 			const denied = await fetch(r.base + '/api/cache/expire', { method: 'POST' })
 			assert.equal(denied.status, 403)
 		}
+		await check(10)
+		assert(replicas[0].invalidOnce, 'invalid 200 fixture did not run')
 		await check(10)
 		const reads = replicas.map(r => r.reads)
 		assert(reads.every(n => n > 0))

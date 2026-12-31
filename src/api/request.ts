@@ -48,6 +48,10 @@ const readOnce = cache(async function readOnce<T>(
 		tag: cookie || scope === 'private' ? undefined : tag,
 		timeout: scope === 'private' ? 5000 : 15000,
 	}, schema)
+	// An invalid 200 may already be in the Next fetch cache. Bypass it once.
+	if (!cookie && tag && !result.ok && result.status === 200 && result.kind === 'invalid-response') {
+		return send(target, {}, schema)
+	}
 	// Retry only a catalog GET with an expired session, without credentials or caching.
 	if (!result.ok && result.status === 401 && token && scope === 'catalog') {
 		return send(url, {}, schema)
