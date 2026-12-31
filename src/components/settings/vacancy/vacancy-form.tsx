@@ -10,8 +10,8 @@ export function SettingsVacancyForm({ data }: Fields<'vacancy'>) {
 			save={form => data.id ? putVacancy(form, data) : postVacancy(form, data)}
 		>
 			<Input name='name' title='Название' defaultValue={data.name} required />
-			<TextArea name='description' title='Описание' defaultValue={data.description} required />
-			<Input name='link' title='Ссылка' defaultValue={data.link} required />
+			<TextArea name='description' title='Описание' defaultValue={data.description} />
+			<Input name='link' title='Ссылка' defaultValue={data.link} />
 		</SettingsForm>
 	)
 }

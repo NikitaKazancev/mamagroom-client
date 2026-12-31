@@ -35,12 +35,12 @@ export const Feed = async ({ data }: Props) => {
 							<div className={styles.info}>
 								<h4 className={styles.title}>{item.name}</h4>
 								<p className={styles.desc}>{item.description}</p>
-								<Button
+								{item.link && <Button
 									text={t('linkText')}
 									theme='dark'
 									href={item.link}
 									isExternalLink
-								/>
+								/>}
 							</div>
 						</li>
 					))}

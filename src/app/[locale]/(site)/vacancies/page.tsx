@@ -75,7 +75,7 @@ export default async function Vacancies({
 			'@type': 'JobPosting',
 			title: job.name,
 			description: job.description,
-			url: job.link,
+			url: job.link || undefined,
 		})
 	})
 
