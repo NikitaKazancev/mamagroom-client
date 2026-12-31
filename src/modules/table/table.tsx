@@ -54,7 +54,8 @@ export const Table = ({
 	translations,
 	...props
 }: Props) => {
-	const [expandedItem, setExpandedItem] = useState<User | null>(null)
+	const [expandedId, setExpandedId] = useState<string | null>(null)
+	const expandedItem = data.find((row): row is User => itIsUser(row) && row.id === expandedId)
 
 	const isUser = !('procedures' in props)
 	const isPrice = !isUser
@@ -87,7 +88,7 @@ export const Table = ({
 	)
 
 	const handleClickOnTr = (item: User | Price) => {
-		if (itIsUser(item)) setExpandedItem(item)
+		if (itIsUser(item)) setExpandedId(current => current === item.id ? null : item.id)
 	}
 
 	const dataByColumn = (
@@ -124,7 +125,8 @@ export const Table = ({
 		} else if (column === 'roles' && itIsUser(item)) {
 			const roles = item.roles
 			value = (
-				<div className={styles.itemsList}>
+				<button type='button' className={styles.itemsList} aria-label={'Права • ' + item.email} aria-expanded={expandedItem?.id === item.id}>
+					{!roles.length && '—'}
 					{roles.length > 3 ? (
 						<>
 							{roles.slice(0, 2).map(role => (
@@ -143,7 +145,7 @@ export const Table = ({
 							</span>
 						))
 					)}
-				</div>
+				</button>
 			)
 		} else if (
 			typeof itemData === 'number' ||

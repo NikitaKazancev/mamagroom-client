@@ -24,7 +24,7 @@ export const UsersSection = async () => {
 				<SectionTitle text='пользователи' color='blue' />
 				<Table
 					data={users}
-					columns={['name', 'email', 'createdAt', 'updatedAt', 'roles']}
+					columns={['name', 'email', 'createdAt', 'updatedAt', 'isDeleted', 'roles']}
 					className={styles.table}
 					translations={undefined}
 				/>
