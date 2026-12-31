@@ -118,8 +118,12 @@ export async function verifyCache({ email, password, data, price, request, heade
 		await page.route('https://mc.yandex.ru/**', route => route.abort())
 		const button = name => page.getByRole('button', { name, exact: true })
 		const primary = replicas[0].base
+		await page.context().addCookies([{ name: 'token', value: 'expired-local-fixture', url: primary, httpOnly: true }])
 		await page.goto(primary + path, { waitUntil: 'domcontentloaded' })
 		await page.locator('aside[role=alert] [data-decline]').click()
+		for (let i = 0; i < 50 && (await page.context().cookies()).some(c => c.name === 'token'); i++) await sleep(100)
+		assert(!(await page.context().cookies()).some(c => c.name === 'token'))
+		log('A rejected session cookie was removed before the next login')
 		await button('Авторизация').click()
 		await page.locator('input[name=email]').fill(email)
 		await page.locator('input[name=password]').fill(password)
