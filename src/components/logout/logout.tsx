@@ -11,8 +11,8 @@ export const Logout = ({ className }: { className?: string }) => {
 	const handleClick = async () => {
 		const result = await logout().catch(() => null)
 		if (!result?.ok) {
-			const toast = await myToast()
-			toast.error('Не удалось подтвердить завершение сессии на сервере.')
+			const message = 'Не удалось подтвердить завершение сессии на сервере.'
+			void myToast().then(toast => toast.error(message)).catch(() => window.alert(message))
 		}
 		router.refresh()
 	}

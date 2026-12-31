@@ -85,6 +85,7 @@ export function Settings(props: Props) {
 	const { roles } = useViewer()
 	const open = useOpenEditor()
 	const router = useRouter()
+	const [notice, setNotice] = useState('')
 	const [pending, setPending] = useState(false)
 	const busy = useRef(false)
 	const editButton = (
@@ -114,15 +115,16 @@ export function Settings(props: Props) {
 		busy.current = true
 		setPending(true)
 		try {
-			const toast = await myToast()
-			const toastId = toast.loading(isDeleted ? 'Восстановление...' : 'Удаление...')
+			setNotice('')
 			const result = await change().catch(() => null)
 			if (!result?.ok) {
-				toast.error(result ? failureMessage(result, 'Проверьте поля и обновите страницу.')
-					: 'Не удалось получить ответ сервера.', { id: toastId })
+				const error = result ? failureMessage(result, 'Проверьте поля и обновите страницу.')
+					: 'Не удалось получить ответ сервера.'
+				setNotice(error)
 				return
 			}
-			toast.success(result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : isDeleted ? 'Восстановлено' : permanent ? 'Удалено' : 'Помечено на удаление', { id: toastId })
+			const message = result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : isDeleted ? 'Восстановлено' : permanent ? 'Удалено' : 'Помечено на удаление'
+			void myToast().then(toast => toast.success(message)).catch(() => setNotice(message))
 			router.refresh()
 		} finally {
 			busy.current = false
@@ -132,6 +134,7 @@ export function Settings(props: Props) {
 
 	return (
 		<div data-editor className={classNames(styles.wrapper, iconClassname)}>
+			{notice && <span role='alert' className='bg-white text-black'>{notice}</span>}
 			{isDeleted && <span className={styles.hiddenStatus}>Скрыто</span>}
 			{change && (
 				<button type='button' disabled={pending} onClick={update}
