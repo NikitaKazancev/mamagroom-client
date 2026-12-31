@@ -29,3 +29,9 @@ export async function logout(): Promise<ActionResult> {
 		await removeToken()
 	}
 }
+
+export async function clearRevokedSession() {
+	if (!await getToken()) return
+	const session = await authApi.me()
+	if (!session.ok && session.status === 401) await removeToken()
+}

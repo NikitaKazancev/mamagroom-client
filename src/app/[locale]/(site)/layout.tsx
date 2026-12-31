@@ -1,3 +1,6 @@
+import { getToken } from '@/utils/cookies/cookies-server.api'
+import { sessionRead } from '@/api/request'
+import { ClearSession } from '@/components/clear-session'
 import { optionalBlock } from '@/api/optional'
 import { SiteSchemas } from '@/modules/site-schemas'
 import { readRouteParams } from '@/i18n/route-params'
@@ -134,12 +137,15 @@ export default async function RootLayout({
 		}))),
 	])
 
+	const session = await sessionRead()
+	const revoked = !session.ok && session.status === 401 && !!await getToken()
 	return (
 		<html lang={params.locale} data-scroll-behavior='smooth'>
 			<body className={inter.className}>
 				<NextIntlClientProvider>
 					<ViewerProvider captchaKey={process.env.NEXT_PUBLIC_GOOGLE_RECAPTCHA_KEY || process.env.CAPTCHA_SITE_KEY} roles={roles} language={params.locale}>
 						<MyToaster />
+						{revoked && <ClearSession />}
 						<FullTransparentBlock />
 
 						<SiteSchemas

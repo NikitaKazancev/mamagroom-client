@@ -1,4 +1,5 @@
 import 'server-only'
+import { sessionSchema } from './auth/session-schema'
 import { cache } from 'react'
 import type { ZodType } from 'zod'
 import { getToken } from '@/utils/cookies/cookies-server.api'
@@ -32,7 +33,12 @@ const readOnce = cache(async function readOnce<T>(
 	scope: Scope,
 	tag?: Resource
 ): Promise<ApiResult<T>> {
-	const cookie = scope === 'anonymous' ? undefined : await getToken()
+	let cookie = scope === 'anonymous' ? undefined : await getToken()
+	if (cookie && (scope === 'catalog' || scope === 'public')) {
+		const session = await sessionRead()
+		if (!session.ok && session.status === 401) cookie = undefined
+		else if (!session.ok) return send(url, {}, schema)
+	}
 	if (scope === 'private' && !cookie) return httpError(401)
 	const token = scope === 'private' || scope === 'catalog' ? cookie : undefined
 	// Only anonymous, tagged reads may use the internal service. Never forward a user token there.
@@ -48,6 +54,8 @@ const readOnce = cache(async function readOnce<T>(
 	}
 	return result
 })
+
+export const sessionRead = cache(() => readOnce(apiUrl('auth/me'), sessionSchema, 'private'))
 
 type Endpoint = Resource | 'auth/me' | 'users' | `breeds/${string}`
 
