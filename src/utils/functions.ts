@@ -59,7 +59,15 @@ export const compressImage = async (formData: FormData) => {
 		!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
 	)
 		throw new Error('Unsupported image')
-	if (file.size <= 500 * 1024) return
+	if (file.size <= 500 * 1024) {
+		if (typeof createImageBitmap === 'function') {
+			const bitmap = await createImageBitmap(file)
+			const pixels = bitmap.width * bitmap.height
+			bitmap.close()
+			if (pixels > 24_000_000) throw new Error('Image dimensions')
+		}
+		return
+	}
 	const compressed = await imageCompression(file, {
 		maxSizeMB: 500 / 1024,
 		maxWidthOrHeight: 2560,

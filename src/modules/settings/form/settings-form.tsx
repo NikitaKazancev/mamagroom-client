@@ -64,6 +64,19 @@ export function SettingsForm({
 		event.preventDefault()
 		if (busy.current) return
 		const form = new FormData(event.currentTarget)
+		for (const field of event.currentTarget.querySelectorAll<HTMLInputElement>('input[type=number]')) {
+			if (field.value && !/^\d+(?:\.\d+)?$/.test(field.value)) {
+				return setError('Введите число без знака и экспоненты, например 10 или 1.5.')
+			}
+		}
+		const encoder = new TextEncoder()
+		let total = 0
+		for (const value of form.values()) {
+			if (typeof value !== 'string') continue
+			const size = encoder.encode(value).length
+			total += size
+			if (size >= 64 * 1024 || total > 160 * 1024) return setError('Слишком длинный текст. Сократите описание.')
+		}
 		const invalid = validate?.(form)
 		if (invalid) return setError(invalid)
 		busy.current = true
@@ -75,8 +88,12 @@ export function SettingsForm({
 				if (file instanceof File && file.name) {
 					try {
 						await compressImage(form)
-					} catch {
-						setError('Выберите непустое изображение JPEG, PNG или WebP меньшего размера.')
+					} catch (error) {
+						setError(error instanceof Error && error.message === 'Image too large'
+							? 'После сжатия файл больше 768 КиБ. Уменьшите изображение.'
+							: error instanceof Error && error.message === 'Image dimensions'
+								? 'Разрешение больше 24 мегапикселей. Уменьшите изображение.'
+								: 'Выберите непустое изображение JPEG, PNG или WebP.')
 						return
 					}
 				} else if (image === 'required') {
