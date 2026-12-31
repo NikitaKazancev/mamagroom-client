@@ -1,3 +1,4 @@
+import { salon } from '@/constants/salon'
 import { AcceptCookiePopUpServer } from '../accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { Logout } from '@/components/logout/logout'
 import { ReloadCache } from '@/components/reload-cache/reload-cache'
@@ -34,7 +35,7 @@ export const Footer = async () => {
 							<Link href={LINKS.yandex.map} target='_blank'>
 								{t('address')}
 								<br />
-								<time>{t('workingHours')}</time>
+								<span>{t('workingHours', { opens: salon.opens, closes: salon.closes })}</span>
 							</Link>
 							<div className={styles.bottomLinks}>
 								<Link href={`tel:${LINKS.foreign.phone}`}>
@@ -58,7 +59,7 @@ export const Footer = async () => {
 					</div>
 				</div>
 				<div className={styles.bottom}>
-					<p>{t('copyright')}</p>
+					<p>{t('copyright', { year: new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Europe/Moscow' }).format(new Date()) })}</p>
 					<AcceptCookiePopUpServer />
 				</div>
 			</Layout>
@@ -70,7 +71,7 @@ export const Footer = async () => {
 						<Logout />
 					</>
 				) : (
-					<Settings iconClassname={styles.auth} type='auth' formTitle='Авторизация' />
+					<Settings iconClassname={styles.auth} type='auth' formTitle={t('login')} />
 				)}
 			</div>
 		</footer>

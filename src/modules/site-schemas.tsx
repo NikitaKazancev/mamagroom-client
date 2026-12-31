@@ -1,3 +1,4 @@
+import { salon } from '@/constants/salon'
 import type { Language } from '@/i18n/types'
 import type { FullConstantName } from '@/api/constant/constant.types'
 import type { Review } from '@/api/review/review.api'
@@ -32,29 +33,21 @@ export async function SiteSchemas({ locale, constants, reviewsConstants, reviews
 				'@type': 'PostalAddress',
 				streetAddress: tMetadata('streetAddress'),
 				addressLocality: tMetadata('addressLocality'),
-				addressRegion: 'Московская область',
+				addressRegion: salon.region,
 				postalCode: '141018',
 				addressCountry: 'RU',
 				telephone: LINKS.foreign.phone,
 			},
-			openingHours: 'Tu-Su 10:00-21:00',
 			openingHoursSpecification: {
 				'@type': 'OpeningHoursSpecification',
-				opens: '10:00',
-				closes: '21:00',
-				dayOfWeek: [
-					'Tuesday',
-					'Wednesday',
-					'Thursday',
-					'Friday',
-					'Saturday',
-					'Sunday',
-				],
+				opens: salon.opens,
+				closes: salon.closes,
+				dayOfWeek: salon.days,
 			},
 			geo: {
 				'@type': 'GeoCoordinates',
-				latitude: '55.9016',
-				longitude: '37.7249',
+				latitude: salon.latitude,
+				longitude: salon.longitude,
 			},
 			sameAs: [LINKS.foreign.telegram, LINKS.foreign.whatsapp],
 			aggregateRating: !hasRating

@@ -8,7 +8,8 @@ import { AuthFormBtns } from './auth-form-btns'
 import styles from './auth-form.module.scss'
 
 export function AuthForm() {
-	const { captchaKey } = useViewer()
+	const { captchaKey, language } = useViewer()
+	const ru = language === 'ru'
 	const captcha = useRef<ReCAPTCHA>(null)
 	return (
 		<SettingsForm
@@ -19,13 +20,13 @@ export function AuthForm() {
 					captcha.current?.reset()
 				}
 			}}
-			onFailure={error => [400, 401, 403].includes(error.status) ? 'Проверьте данные для входа и капчу.' : undefined}
+			onFailure={error => [400, 401, 403].includes(error.status) ? (ru ? 'Проверьте данные для входа и капчу.' : 'Check your email, password and captcha.') : ru ? undefined : 'Sign-in failed. Try again later.'}
 			actions={<AuthFormBtns />}
-			submitLabel='Войти'
-			success='Авторизация прошла успешно'
+			submitLabel={ru ? 'Войти' : 'Sign in'}
+			success={ru ? 'Авторизация прошла успешно' : 'Signed in'}
 		>
 			<Input name='email' title='Email' required type='email' autoComplete='username' />
-			<Input name='password' title='Пароль' required type='password' autoComplete='current-password' />
+			<Input name='password' title={ru ? 'Пароль' : 'Password'} required type='password' autoComplete='current-password' />
 			{captchaKey && <ReCAPTCHA
 				ref={captcha}
 				sitekey={captchaKey}
