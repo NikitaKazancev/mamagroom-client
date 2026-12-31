@@ -7,6 +7,7 @@ import { useId, useRef } from 'react'
 import styles from './drop-down.module.scss'
 
 type Props = {
+	label?: string
 	items: string[] | { title: string; href: string; locale?: string }[]
 	onClick?: (
 		event:
@@ -27,7 +28,7 @@ type Props = {
 }
 
 export const DropDown = ({
-	items,
+	items, label,
 	onClick,
 	className,
 	transparentValue,
@@ -77,7 +78,7 @@ export const DropDown = ({
 			)}
 		>
 			<button
-				ref={trigger} type='button' onClick={onToggle}
+				ref={trigger} type='button' aria-label={label} onClick={onToggle}
 				aria-haspopup='true'
 				aria-expanded={isShown}
 				aria-controls={id}

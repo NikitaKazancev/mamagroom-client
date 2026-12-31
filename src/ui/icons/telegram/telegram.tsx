@@ -10,7 +10,7 @@ type Props = {
 
 export const TelegramIcon = ({ theme }: Props) => {
 	return (
-		<Link href={LINKS.foreign.telegram} target='_blank'>
+		<Link aria-label='Telegram' href={LINKS.foreign.telegram} target='_blank'>
 			<FaTelegramPlane className={classNames(styles.icon, styles[theme])} />
 		</Link>
 	)

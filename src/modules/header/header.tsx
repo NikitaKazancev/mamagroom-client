@@ -44,7 +44,7 @@ export const Header = ({ translations, navLinks }: Props) => {
 				<Logo theme={theme} />
 				<Navbar theme={theme} navLinks={navLinks} />
 				<div className={styles.rightSection}>
-					<DropDown
+					<DropDown label={locale === 'ru' ? 'Язык' : 'Language'}
 						items={routing.locales.map(locale => ({
 							title: locale,
 							href: destination,

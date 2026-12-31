@@ -10,7 +10,7 @@ type Props = {
 
 export const WhatsAppIcon = ({ theme }: Props) => {
 	return (
-		<Link href={LINKS.foreign.whatsapp} target='_blank'>
+		<Link aria-label='WhatsApp' href={LINKS.foreign.whatsapp} target='_blank'>
 			<FaWhatsapp className={classNames(styles.icon, styles[theme])} />
 		</Link>
 	)
