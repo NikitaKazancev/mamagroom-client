@@ -17,17 +17,20 @@ export const ReloadCache = ({ className, theme }: Props) => {
 	const router = useRouter()
 	const en = useLocale() === 'en'
 	const [pending, setPending] = useState(false)
-	const [failed, setFailed] = useState(false)
+	const [error, setError] = useState('')
 	const label = en ? 'Refresh cached data' : 'Обновить кэш'
 
 	async function reload() {
 		setPending(true)
-		setFailed(false)
+		setError('')
 		try {
-			if ((await revalidateAllTags()).ok) router.refresh()
-			else setFailed(true)
+			const result = await revalidateAllTags()
+			if (result.ok) router.refresh()
+			else if (result.status === 401) setError(en ? 'Session expired. Sign in again.' : 'Сессия истекла. Войдите заново.')
+			else if (result.status === 403) setError(en ? 'Access denied.' : 'Недостаточно прав.')
+			else setError(en ? 'Cache refresh incomplete. Retry.' : 'Ошибка обновления кэша. Повторите попытку.')
 		} catch {
-			setFailed(true)
+			setError(en ? 'Unable to confirm refresh.' : 'Не удалось подтвердить обновление.')
 		} finally {
 			setPending(false)
 		}
@@ -44,7 +47,7 @@ export const ReloadCache = ({ className, theme }: Props) => {
 			className={classNames(styles.main, className)}
 		>
 			<ReloadIcon theme={theme} />
-			{failed && <span role='alert'>{en ? 'Cache refresh incomplete. Retry.' : 'Ошибка обновления кэша. Повторите попытку.'}</span>}
+			{error && <span role='alert'>{error}</span>}
 		</button>
 	)
 }
