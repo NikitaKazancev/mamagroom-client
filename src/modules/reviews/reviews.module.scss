@@ -5,7 +5,7 @@
 }
 
 .yandex {
-	@apply mt-4 inline-flex gap-2 text-sm;
+	@apply mt-4 inline-flex flex-wrap max-w-full gap-2 text-sm;
 
 	.ratingBlock {
 		@apply bg-white rounded-md flex flex-col justify-center;
@@ -13,7 +13,7 @@
 		padding: 6px;
 
 		.top {
-			@apply flex items-center gap-2;
+			@apply flex flex-wrap items-center gap-2;
 		}
 	}
 
@@ -184,5 +184,18 @@
 				left: 364px;
 			}
 		}
+	}
+}
+
+@media (max-width: 520px) {
+	.item { max-width: calc(100vw - 80px); }
+	.container { padding-inline: 1rem; }
+	.dateAndRating { flex-wrap: wrap; }
+	.settingsBlock {
+		display: flex;
+		flex-wrap: wrap;
+		height: auto;
+		gap: 0.75rem;
+		> div:nth-child(n) { position: relative; inset: auto; transform: none; }
 	}
 }

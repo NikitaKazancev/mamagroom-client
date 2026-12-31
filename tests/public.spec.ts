@@ -85,6 +85,7 @@ for (const [locale, section] of [['ru', 'dogs'], ['en', 'cats']] as const) {
 		expect(response?.status()).toBe(200)
 		await expect(page.locator('html')).toHaveAttribute('lang', locale)
 		await expect(page.locator('h1')).toBeVisible()
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 		const hero = page.locator('#main img').first()
 		await expect(hero).toBeVisible()
 		await page.locator('aside[role=alert] [data-decline]').click()
