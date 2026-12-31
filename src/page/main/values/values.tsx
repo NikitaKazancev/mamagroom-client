@@ -1,6 +1,5 @@
 import { getRoles } from '@/context/viewer.server'
 import type { Value } from '@/api/values/values.api'
-import { InsideCards } from '@/components/inside-cards/inside-cards'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
 import { GridList } from '@/modules/grid-list/grid-list'
 import { AddItem } from '@/modules/settings/add/add-item'
@@ -33,8 +32,7 @@ export const MainPageValues = async ({ title, values }: Props) => {
 				>
 					<SectionTitle text={title ?? ''} color='blue' />
 				</SettingsConstant>
-				<GridList className={styles.gridList} content={values} />
-				<InsideCards data={values} className={styles.insideCards} />
+				<GridList content={values} />
 				{roles.valuePost && (
 					<AddItem
 						data={{
