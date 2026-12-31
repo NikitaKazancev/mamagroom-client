@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
 			allow: ['/', '/api/static/'],
 			disallow: [
 				'/api/', '/auth/', '/*utm',
-				...routing.locales.flatMap(locale => ['/' + locale + '/auth/', '/' + locale + '/users']),
+				...routing.locales.flatMap(locale => ['/' + locale + '/auth/', '/' + locale + '/users','/' + locale + '/admin']),
 			],
 		},
 		sitemap: new URL('/sitemap.xml', LINKS.site.url).href,

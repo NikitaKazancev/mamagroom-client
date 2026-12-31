@@ -21,7 +21,11 @@ const api = 'http://localhost:8080/api/'
 const headers = { 'Content-Type': 'application/json' }
 async function request(path, method = 'GET', body, status = 200) {
 	const response = await fetch(api + path, {
-		redirect: 'error', method, headers, body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
+		redirect: 'error',
+		method,
+		headers,
+		body: JSON.stringify(body),
+		signal: AbortSignal.timeout(10000),
 	})
 	assert.equal(response.status, status, method + ' ' + path + ' returned ' + response.status)
 	if (response.ok && response.status !== 204) return response.json()
@@ -40,7 +44,9 @@ try {
 	const links = await request(menu + '?language=ru')
 	assert(links.every(item => item.order < 9999999))
 	groupId = (await request(menu, 'POST', { name: name + '-group', language, link: null }, 201)).id
-	childId = (await request(menu, 'POST', { name, language, parentLinkId: groupId, link: '/dogs' }, 201)).id
+	childId = (
+		await request(menu, 'POST', { name, language, parentLinkId: groupId, link: '/dogs' }, 201)
+	).id
 	breedId = (await request('breeds', 'POST', { name, language, type: 'smallDog' }, 201)).id
 	const procedures = await request('procedures?language=ru&isDeleted=false')
 	const data = { breedId, procedureId: procedures[0].id, time: 30.5, weight: 1.5, price: 10 }
@@ -56,16 +62,27 @@ try {
 		await db.price.delete({ where: { id: price.id, breedId } })
 		const logout = await fetch(api + 'auth/logout', { method: 'POST', headers, redirect: 'error' })
 		assert(logout.ok)
-		process.stdout.write('Local HTTP login, menu, decimal price, invalid maximum and clearing maximum passed\n')
+		process.stdout.write(
+			'Local HTTP login, menu, decimal price, invalid maximum and clearing maximum passed\n'
+		)
 
 		const png = await requireServer('sharp')({
 			create: { width: 40, height: 40, channels: 3, background: '#79c5ae' },
-		}).png().toBuffer()
+		})
+			.png()
+			.toBuffer()
 		const fixture = { email, password, breedId, name, groupId, image: png.toString('base64') }
-		const result = spawnSync(process.execPath, [
-			'node_modules/@playwright/test/cli.js', 'test', 'tests/editor.spec.ts', process.argv.includes('--mobile') ? '--project=mobile' : '--project=desktop',
-			...(process.argv.includes('--headed') ? ['--headed'] : []),
-		], { stdio: 'inherit', env: { ...process.env, E2E_EDITOR_FIXTURE: JSON.stringify(fixture) } })
+		const result = spawnSync(
+			process.execPath,
+			[
+				'node_modules/@playwright/test/cli.js',
+				'test',
+				'tests/editor.spec.ts',
+				process.argv.includes('--mobile') ? '--project=mobile' : '--project=desktop',
+				...(process.argv.includes('--headed') ? ['--headed'] : []),
+			],
+			{ stdio: 'inherit', env: { ...process.env, E2E_EDITOR_FIXTURE: JSON.stringify(fixture) } }
+		)
 		assert.equal(result.status, 0)
 		const prices = await db.price.findMany({ where: { breedId } })
 		assert.equal(prices.length, 1)
@@ -86,6 +103,7 @@ try {
 		process.stdout.write('Database, file download and session revocation passed\n')
 	}
 } finally {
+	const pair = breedId ? await db.breed.findUnique({ where: { id: breedId } }) : null
 	const masters = await db.master.findMany({ where: { name } })
 	await db.$transaction([
 		db.user.delete({ where: { id: user.id } }),
@@ -95,7 +113,12 @@ try {
 		...masters.map(item => db.master.delete({ where: { id: item.id } })),
 	])
 	for (const { imageName } of masters) {
-		if (/^[a-f0-9-]{36}\.webp$/.test(imageName)) unlinkSync(new URL('static/masters/' + imageName, server))
+		if (/^[a-f0-9-]{36}\.webp$/.test(imageName))
+			unlinkSync(new URL('static/masters/' + imageName, server))
+	}
+	for (const image of [pair?.beforeImage, pair?.afterImage]) {
+		if (image && /^[a-f0-9-]{36}[.]webp$/.test(image))
+			unlinkSync(new URL('static/breeds/' + image, server))
 	}
 	await db.$disconnect()
 	process.stdout.write('Temporary records and files removed\n')

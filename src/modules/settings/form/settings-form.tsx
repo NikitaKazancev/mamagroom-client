@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react'
 import { failureMessage, type ActionResult, type Failure } from '@/api/result'
 import { useLocale } from 'next-intl'
 import { useRouter } from '@/i18n/routing'
@@ -34,7 +34,9 @@ export function SettingsForm({
 	const panel = useRef<HTMLDivElement>(null)
 	const message = useRef<HTMLParagraphElement>(null)
 	const busy = useRef(false)
-	const [pending, setPending] = useState(false)
+	const [saving, setPending] = useState(false)
+	const [refreshing, transition] = useTransition()
+	const pending = saving || refreshing
 	const [error, setError] = useState('')
 
 	useLayoutEffect(() => {
@@ -64,7 +66,7 @@ export function SettingsForm({
 
 	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
-		if (busy.current) return
+		if (busy.current || pending) return
 		const form = new FormData(event.currentTarget)
 		for (const field of event.currentTarget.querySelectorAll<HTMLInputElement>('input[type=number]')) {
 			if (field.value && !/^\d+(?:\.\d+)?$/.test(field.value)) {
@@ -111,8 +113,10 @@ export function SettingsForm({
 				setError(onFailure?.(result) ?? failureMessage(result, fallback))
 				return
 			}
-			close()
-			router.refresh()
+			transition(() => {
+				router.refresh()
+				close()
+			})
 			void myToast().then(toast => toast.success(result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : success)).catch(() => undefined)
 		} catch {
 			setError(en ? 'No response. Check the result before retrying.' : 'Нет ответа сервера. Проверьте изменения перед повторной отправкой.')

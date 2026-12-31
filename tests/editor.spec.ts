@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test'
 // Run only via the disposable local fixture in editor-local.mjs.
 test.use({ screenshot: 'off', trace: 'off', video: 'off' })
 
-test('price lifecycle, menu order and master image', async ({ page, baseURL, isMobile }) => {
+test('staff dashboard, price lifecycle, breed gallery and legacy content', async ({
+	page,
+	baseURL,
+}) => {
 	const fixture = process.env.E2E_EDITOR_FIXTURE
 	test.skip(!fixture, 'Requires the isolated local fixture')
 	expect(baseURL).toBe('http://localhost')
@@ -18,17 +21,16 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 		await expect(dialog).toHaveCount(0, { timeout: 8000 })
 	}
 
-	await page.goto('/ru', { waitUntil: 'domcontentloaded' })
+	await page.goto('/ru/admin', { waitUntil: 'domcontentloaded' })
 	expect(new URL(page.url()).origin).toBe(baseURL)
-	await page.locator('aside[role=alert] [data-decline]').click()
-	await button('Авторизация').locator('svg').click()
+	await button('Войти').click()
 	await field('email').fill(email)
 	await field('password').fill(password)
-	await button('Войти').click()
+	await dialog.getByRole('button', { name: 'Войти', exact: true }).click()
 	await expect(button('Выйти')).toBeAttached()
 
 	await test.step('inspect current roles with the keyboard', async () => {
-		await page.goto('/ru/users')
+		await page.goto('/ru/admin?tab=users')
 		await expect(page.getByRole('columnheader', { name: 'Удален' })).toBeVisible()
 		const roles = button('Права • ' + email)
 		await roles.press('Enter')
@@ -38,8 +40,8 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 	})
 
 	await test.step('decimal time and weight, zero price, validation and double submit', async () => {
-		await page.goto('/ru/dogs/' + breedId)
-		await button('Добавление цены').click()
+		await page.goto('/ru/admin?breed=' + breedId)
+		await button('Добавить цену').click()
 		await field('procedureId').selectOption({ index: 1 })
 		await expect(dialog).toBeInViewport()
 		expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -66,14 +68,14 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 		})
 		await expect(dialog).toHaveCount(0)
 		expect(requests).toBe(1)
-		await expect(page.locator('tbody')).toContainText('0 — 50')
+		await expect(page.locator('.columns')).toContainText('0–50')
 		await page.reload()
 		await button(/^Изменение цены/).click()
 		await expect(field('weight')).toHaveValue('1.5')
 		await expect(field('time')).toHaveValue('30.5')
 		await field('maxPrice').clear()
 		await save()
-		await expect(page.locator('tbody')).not.toContainText('0 — 50')
+		await expect(page.locator('.columns')).not.toContainText('0–50')
 		await button(/^Удалить • цены/).click()
 		await button(/^Восстановить • цены/).click()
 		await button(/^Изменение цены/).click()
@@ -82,10 +84,7 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 	})
 
 	await test.step('change order in a temporary group and move a link to the root', async () => {
-		await page.goto('/ru')
-		const menus = page.locator('details[data-editor]:visible')
-		if (isMobile) await button('Меню').click()
-		await menus.locator('summary').click()
+		await page.goto('/ru/admin?tab=archive')
 		const editChild = button('Изменение ссылки • ' + name)
 		await editChild.click()
 		await expect(field('parentLinkId')).toHaveValue(groupId)
@@ -93,30 +92,65 @@ test('price lifecycle, menu order and master image', async ({ page, baseURL, isM
 		await save()
 		await expect(editChild).toBeVisible()
 		await page.reload()
-		if (isMobile) await button('Меню').click()
-		await menus.locator('summary').click()
 		await editChild.click()
 		await expect(field('order')).toHaveValue('0')
 		await field('parentLinkId').selectOption('')
 		await field('order').fill('10000000')
 		await save()
-		await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/ru/dogs')
+		await editChild.click()
+		await expect(field('parentLinkId')).toHaveValue('')
+		await page.keyboard.press('Escape')
 	})
 
 	await test.step('reject unsupported files, then upload a real image', async () => {
-		await page.goto('/ru/masters')
+		await page.goto('/ru/admin?tab=archive')
 		await button('Добавление мастера').click()
 		await field('name').fill(name)
 		await field('position').fill('Тест')
 		await field('description').fill('Тест')
-		await field('file').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('text') })
+		await field('file').setInputFiles({
+			name: 'invalid.txt',
+			mimeType: 'text/plain',
+			buffer: Buffer.from('text'),
+		})
 		await button('Сохранить').click()
 		await expect(dialog.getByRole('alert')).toContainText('JPEG')
 		await expect(field('name')).toHaveValue(name)
-		await field('file').setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64') })
+		await field('file').setInputFiles({
+			name: 'test.png',
+			mimeType: 'image/png',
+			buffer: Buffer.from(image, 'base64'),
+		})
 		await save()
 		await expect(page.locator('main').getByText(name, { exact: true }).first()).toBeVisible()
 	})
+	await test.step('upload both images and see them in a guest API read', async () => {
+		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
+		for (const field of ['before', 'after'])
+			await page
+				.locator('input[name=' + field + ']')
+				.setInputFiles({
+					name: field + '.png',
+					mimeType: 'image/png',
+					buffer: Buffer.from(image, 'base64'),
+				})
+		await page.locator('[name=workTitle]').fill('Стрижка')
+		await page.locator('[name=workText]').fill(name)
+		await button('Сохранить').click()
+		await expect(page.locator('.pair img')).toHaveCount(2)
+		await page.reload()
+		await expect(page.locator('[name=workText]')).toHaveValue(name)
+		const data = await (
+			await page.request.get('http://localhost:8080/api/breeds/' + breedId)
+		).json()
+		expect(data.beforeImage).not.toEqual(data.afterImage)
+		for (const path of [data.beforeImage, data.afterImage])
+			expect((await page.request.get('http://localhost:8080/api' + path)).status()).toBe(200)
+		await page.goto('/ru/admin?tab=texts')
+		await button('Вступление').click()
+		await expect(field('value')).toBeVisible()
+		await page.keyboard.press('Escape')
+	})
 	await button('Выйти').click()
-	await expect(button('Авторизация')).toBeAttached()
+	await expect(button('Войти')).toBeAttached()
 })

@@ -6,7 +6,7 @@ export default async function AuthRedirectPage({ searchParams }: {
 }) {
 	const locale = await getLocale()
 	const { failure } = await searchParams
-	if (!failure) redirect('/' + locale)
+	if (!failure) redirect('/' + locale + '/admin')
 	const ru = locale === 'ru'
 	const conflict = failure === 'conflict'
 	return <main>

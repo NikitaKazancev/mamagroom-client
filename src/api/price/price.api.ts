@@ -30,7 +30,7 @@ export type PriceDto = {
 }
 
 export const priceApi = {
-	async findMany(query: { breedId: string; isDeleted?: boolean }) {
+	async findMany(query: { breedId?: string; isDeleted?: boolean }) {
 		return requireData(await readApi('prices', list, 'catalog', query))
 	},
 }

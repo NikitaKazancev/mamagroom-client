@@ -1,0 +1,124 @@
+import { getRoles, getSession } from '@/context/viewer.server'
+import { readRouteParams } from '@/i18n/route-params'
+import { Logo } from '@/ui/logo/logo'
+import { ReloadCache } from '@/components/reload-cache/reload-cache'
+import { Logout } from '@/components/logout/logout'
+import { SignIn } from '@/modules/admin/sign-in'
+import { Catalog, Texts } from '@/modules/admin/sections'
+import { Archive } from '@/modules/admin/archive'
+import { UsersSection } from '@/modules/users-section/users-section'
+import { ClearSession } from '@/components/clear-session'
+import { sessionRead } from '@/api/request'
+import { getToken } from '@/utils/cookies/cookies-server.api'
+import { Link } from '@/i18n/routing'
+
+export default async function Panel({
+	params,
+	searchParams,
+}: {
+	params: Promise<{ locale: string }>
+	searchParams: Promise<{ tab?: string; breed?: string }>
+}) {
+	const { locale } = await readRouteParams(params)
+	const { tab, breed } = await searchParams
+	const ru = locale === 'ru'
+	const [user, roles] = await Promise.all([getSession(), getRoles()])
+	const session = await sessionRead()
+	const tabs = [
+		[
+			'catalog',
+			ru ? 'Породы и цены' : 'Breeds & prices',
+			roles.breedPost ||
+				roles.breedPut ||
+				roles.breedDelete ||
+				roles.pricePut ||
+				roles.pricePost ||
+				roles.priceDelete ||
+				roles.procedurePut ||
+				roles.procedurePost ||
+				roles.procedureDelete,
+		],
+		['photos', ru ? 'До и после' : 'Before & after', roles.breedPut],
+		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || roles.constantPost],
+		[
+			'archive',
+			ru ? 'Прежние разделы' : 'Legacy content',
+			Object.entries(roles).some(
+				([role, on]) =>
+					on && /^(headerNavbarLink|master|mainSlider|review|value|vacancy)/.test(role)
+			),
+		],
+		['users', ru ? 'Пользователи' : 'Users', roles.userGet],
+	] as const
+	const allowed = tabs.filter(row => row[2])
+	const active = allowed.find(row => row[0] === tab) ?? allowed[0]
+	const path = '/' + locale + '/admin'
+	return (
+		<>
+			<header className='panel-bar'>
+				<Logo theme='dark' />
+				<Link href='/'>{ru ? 'Открыть сайт' : 'View site'} ↗</Link>
+				<Link locale={ru ? 'en' : 'ru'} href='/admin'>
+					{ru ? 'EN' : 'RU'}
+				</Link>
+				{user && (
+					<div>
+						{user.roles.length > 0 && <ReloadCache theme='light' />}
+						<Logout />
+					</div>
+				)}
+			</header>
+			<main className='panel-body'>
+				<h1>{ru ? 'Управление салоном' : 'Salon dashboard'}</h1>
+				{!user ? (
+					<section className='panel-card'>
+						{!session.ok && session.status !== 401 ? (
+							<p role='alert'>
+								{ru ? 'Сервис входа временно недоступен.' : 'Sign-in unavailable.'}
+							</p>
+						) : (
+							<>
+								{!!(await getToken()) && <ClearSession />}
+								<p>
+									{ru
+										? 'Войдите под своей учётной записью сотрудника.'
+										: 'Sign in with your staff account.'}
+								</p>
+								<SignIn title={ru ? 'Войти' : 'Sign in'} />
+							</>
+						)}
+					</section>
+				) : !active ? (
+					<p>
+						{ru
+							? 'Нет прав на управление разделами сайта.'
+							: 'You have no access to these sections.'}
+					</p>
+				) : (
+					<>
+						<nav aria-label={ru ? 'Разделы' : 'Sections'}>
+							{allowed.map(([key, title]) => (
+								<a
+									key={key}
+									href={path + '?tab=' + key}
+									aria-current={key === active[0] ? 'page' : undefined}
+								>
+									{title}
+								</a>
+							))}
+						</nav>
+						{active[0] === 'archive' ? (
+							<Archive language={locale} />
+						) : active[0] === 'users' ? (
+							<UsersSection />
+						) : active[0] === 'texts' ? (
+							<Texts language={locale} />
+						) : (
+							<Catalog language={locale} photos={active[0] === 'photos'} selected={breed} />
+						)}
+					</>
+				)}
+			</main>
+		</>
+	)
+}
