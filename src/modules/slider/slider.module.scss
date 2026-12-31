@@ -78,3 +78,6 @@
 		}
 	}
 }
+
+.slider { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .content .slide { transition: none; } }
