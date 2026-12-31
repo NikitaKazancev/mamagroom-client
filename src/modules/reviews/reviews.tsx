@@ -10,7 +10,7 @@ import { YandexMapsIcon } from '@/ui/icons/yandex-maps/yandex-maps'
 import { Layout } from '@/ui/layout/layout'
 import { SectionTitle } from '@/ui/section-title/section-title'
 import { Section } from '@/ui/section/section'
-import { capitalizeFirst, compactText, wordByAmount } from '@/utils/functions'
+import { capitalizeFirst, wordByAmount } from '@/utils/functions'
 import classNames from 'classnames'
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
@@ -221,7 +221,7 @@ export const Reviews = async ({ constants, reviews }: {
 											<span className={styles.date}>{formattedDate}</span>
 										</div>
 										<p className={styles.description}>
-											{compactText(review.description, 255)}
+											{review.description}
 										</p>
 										{(roles.reviewPut || roles.reviewDelete) && (
 											<SettingsReview
