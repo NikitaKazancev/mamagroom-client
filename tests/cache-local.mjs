@@ -27,7 +27,7 @@ async function startReplicas(replicas) {
 				return
 			}
 			instance.reads++
-			if (req.url.startsWith('/api/prices?') && !instance.invalidOnce && i === 0) {
+			if (req.url.startsWith('/api/breeds?') && req.url.includes('language=en') && !instance.invalidOnce && i === 0) {
 				instance.invalidOnce = true
 				res.writeHead(200, { 'content-type': 'application/json' }).end('{}')
 				return
@@ -96,8 +96,6 @@ export async function verifyCache({ email, password, data, price, request, heade
 			assert.equal(denied.status, 403)
 		}
 		await check(10)
-		assert(replicas[0].invalidOnce, 'invalid 200 fixture did not run')
-		await check(10)
 		const reads = replicas.map(r => r.reads)
 		assert(reads.every(n => n > 0))
 		await direct(2101)
@@ -145,6 +143,13 @@ export async function verifyCache({ email, password, data, price, request, heade
 			}
 		}
 		log('Simulated cache age 1700s and 1810s: all 3 replicas refreshed after TTL')
+
+		for (const replica of [replicas[0], replicas[0], replicas[1]]) {
+			const html = await (await fetch(replica.base + '/en/cats')).text()
+			assert(html.includes('href="/en/cats/'), 'catalog must recover from invalid upstream')
+		}
+		assert(replicas[0].invalidOnce, 'invalid 200 fixture did not run')
+		log('Malformed guest 200 recovered on the same URL and adjacent replica')
 
 		// A partial manual refresh must be visible to the editor.
 		const last = replicas[2].child
