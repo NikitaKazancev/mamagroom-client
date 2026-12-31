@@ -1,93 +1,22 @@
-import { basicQueryParams, fullImageName, request } from '../request'
+import 'server-only'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { entity, imageUrl } from '../schema'
 
-export type MainSlider = {
-	id: string
-	imageName: string
-	order: number
-	createdAt: Date
-	updatedAt: Date
-	isDeleted: boolean
-}
+const mainSliderSchema = entity.extend({ order: z.number(), imageName: imageUrl })
+const list = z.array(mainSliderSchema)
 
+export type MainSlider = z.infer<typeof mainSliderSchema>
 export type MainSliderDto = {
 	id: string
 	imageName?: string
 	order?: number
 	isDeleted?: boolean
-	file?: any
+	file?: File
 }
 
-class MainSliderApi {
-	url = 'main-slider'
-
-	async findMany(queryParams: { isDeleted?: boolean }) {
-		const url = `/${this.url}?${basicQueryParams(queryParams)}`
-		const data = (await request({
-			url,
-			revalidateTag: 'main-slider',
-		})) as MainSlider[]
-
-		if (data) {
-			data.forEach(mainSlider => {
-				mainSlider.imageName = fullImageName(mainSlider.imageName)
-			})
-
-			return data
-		}
-
-		return []
-	}
-
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			revalidateTag: 'main-slider',
-		})) as MainSlider
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
-
-	async post(mainSlider: FormData) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: mainSlider,
-		})) as MainSlider
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
-
-	async put(id: string, mainSlider: FormData | MainSliderDto) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			method: 'put',
-			body: mainSlider,
-		})) as MainSlider
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'delete' })) as MainSlider
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
+export const mainSliderApi = {
+	async findMany(query: { isDeleted?: boolean }) {
+		return requireData(await readApi('main-slider', list, 'catalog', query))
+	},
 }
-
-export const mainSliderApi = new MainSliderApi()

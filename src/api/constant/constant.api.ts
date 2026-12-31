@@ -1,14 +1,15 @@
 import 'server-only'
-import { getToken } from '@/utils/cookies/cookies-server.api'
+import { z } from 'zod'
 import { Language } from '@/i18n/types'
 import { kebabToCamel } from '@/utils/functions'
-import { request } from '../request'
+import { readApi, requireData } from '../request'
 import {
-	Constant,
 	CONSTANT_TYPES,
 	ConstantType,
 	FullConstantName,
 } from './constant.types'
+
+const list = z.array(z.object({ type: z.string(), name: z.string(), value: z.string() }))
 
 export const constantApi = {
 	async findMany({
@@ -18,14 +19,12 @@ export const constantApi = {
 		language: Language
 		type: ConstantType
 	}) {
-		const query = new URLSearchParams({ language, type: CONSTANT_TYPES[type] })
-		const data = await request({
-			url: '/constants?' + query,
-			revalidateTag: (await getToken()) ? undefined : 'constants',
-		})
-		if (!Array.isArray(data)) throw new Error('Unable to load constants')
+		const data = requireData(await readApi('constants', list, 'public', {
+			language,
+			type: CONSTANT_TYPES[type],
+		}))
 		const result: FullConstantName = {}
-		for (const item of data as Constant[]) {
+		for (const item of data) {
 			const key =
 				`${kebabToCamel(item.type)}_${kebabToCamel(item.name)}` as keyof FullConstantName
 			result[key] = item.value

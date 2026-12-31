@@ -1,57 +1,11 @@
-import type { Role } from '@/api/user/user.types'
+import { RoleName, type Role } from '@/api/user/user.types'
 
-export type Roles = { [P in Role]: boolean }
+export type Roles = Record<Role, boolean>
+export const roleKeys = Object.keys(RoleName) as Role[]
 
-export const generateRoles = (roles: Role[]): Roles => {
- const hasFull = roles.includes('fullAccess')
- const roleSet = new Set(roles)
- return generateRolesWith(role => hasFull || roleSet.has(role))
-}
-
-const generateRolesWith = (fn: boolean | ((role: Role) => boolean)): Roles => {
-	const roles: Partial<Roles> = {}
-	for (const role of Object.keys(ROLES) as Role[]) {
-		roles[role] = typeof fn === 'function' ? fn(role) : fn
-	}
-	return roles as Roles
-}
-
-const ROLES: Roles = {
-	fullAccess: false,
-	deleteMarkedForDeletion: false,
-	userGet: false,
-	userPost: false,
-	userPut: false,
-	userDelete: false,
-	breedPost: false,
-	breedPut: false,
-	breedDelete: false,
-	constantPost: false,
-	constantPut: false,
-	constantDelete: false,
-	headerNavbarLinkPost: false,
-	headerNavbarLinkPut: false,
-	headerNavbarLinkDelete: false,
-	mainSliderPost: false,
-	mainSliderPut: false,
-	mainSliderDelete: false,
-	masterPost: false,
-	masterPut: false,
-	masterDelete: false,
-	pricePost: false,
-	pricePut: false,
-	priceDelete: false,
-	procedurePost: false,
-	procedurePut: false,
-	procedureDelete: false,
-	vacancyPost: false,
-	vacancyPut: false,
-	vacancyDelete: false,
-	valuePost: false,
-	valuePut: false,
-	valueDelete: false,
-	reviewPost: false,
-	reviewPut: false,
-	reviewDelete: false,
-	filePostPut: false,
+export function generateRoles(granted: readonly Role[]): Roles {
+	const roles = new Set(granted)
+	return Object.fromEntries(
+		roleKeys.map(role => [role, roles.has('fullAccess') || roles.has(role)])
+	) as Roles
 }

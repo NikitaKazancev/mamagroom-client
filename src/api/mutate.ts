@@ -1,0 +1,63 @@
+import 'server-only'
+import { updateTag } from 'next/cache'
+import { generateRoles } from '@/utils/auth/auth'
+import { getToken } from '@/utils/cookies/cookies-server.api'
+import { authApi } from './auth/auth.api'
+import { apiUrl, type Resource } from './request'
+import { httpError, type ActionResult } from './result'
+import { send } from './transport'
+import type { Role } from './user/user.types'
+
+type Method = 'POST' | 'PUT' | 'DELETE'
+
+// Each action fixes its own endpoint, permission and cache dependencies.
+export async function mutate(
+	path: string,
+	method: Method,
+	body: object | undefined,
+	role: Role,
+	tags: Resource[]
+): Promise<ActionResult> {
+	const session = await authApi.me()
+	if (!session.ok) return session
+	if (!generateRoles(session.data.roles)[role]) return httpError(403)
+	const token = await getToken()
+	if (!token) return httpError(401)
+	const result = await send(apiUrl(path), {
+		method, token, body, timeout: body instanceof FormData ? 20000 : 15000,
+	})
+	if (result.ok) tags.forEach(tag => updateTag(tag))
+	return result
+}
+
+const catalog = {
+	breed: 'breeds',
+	headerNavbarLink: 'header-navbar-links',
+	mainSlider: 'main-slider',
+	master: 'masters',
+	price: 'prices',
+	procedure: 'procedures',
+	review: 'reviews',
+	vacancy: 'vacancies',
+	value: 'values',
+} as const satisfies Record<string, Resource>
+
+const suffix = { POST: 'Post', PUT: 'Put', DELETE: 'Delete' } as const
+
+export function changeItem(
+	entity: keyof typeof catalog,
+	method: Method,
+	id?: string,
+	body?: object
+): Promise<ActionResult> {
+	const resource = catalog[entity]
+	let path: string = resource
+	if (method !== 'POST') {
+		if (typeof id !== 'string' || !id.trim() || id === '.' || id === '..')
+			return Promise.resolve(httpError(400))
+		path += '/' + encodeURIComponent(id)
+	}
+	const tags: Resource[] = [resource]
+	if (entity === 'breed' || entity === 'procedure') tags.push('prices')
+	return mutate(path, method, body, `${entity}${suffix[method]}`, tags)
+}

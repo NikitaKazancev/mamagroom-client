@@ -1,47 +1,20 @@
 'use server'
 
-import { objectFromFormData } from '@/utils/functions'
-import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from '../request'
-import {
-	headerNavbarLinkApi,
-	HeaderNavbarLinkDto,
-} from './header-navbar-link.api'
+import { changeItem } from '../mutate'
+import type { HeaderNavbarLinkDto } from './header-navbar-link.api'
 
-export const postHeaderNavbarLink = async (
-	formData: FormData,
-	permanentData: HeaderNavbarLinkDto
-) => {
-	const data = objectFromFormData(formData)
-
-	const res = await headerNavbarLinkApi.post({ ...permanentData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.headerNavbarLink)
-
-	return res
+export async function postHeaderNavbarLink(form: FormData, data: HeaderNavbarLinkDto) {
+	return changeItem('headerNavbarLink', 'POST', undefined, { ...data, ...Object.fromEntries(form) })
 }
 
-export const putHeaderNavbarLink = async (
-	formData: FormData,
-	initialData: HeaderNavbarLinkDto
-) => {
-	const data = objectFromFormData(formData)
-
-	const res = await headerNavbarLinkApi.put({ ...initialData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.headerNavbarLink)
-
-	return res
+export async function putHeaderNavbarLink(form: FormData, data: HeaderNavbarLinkDto) {
+	return changeItem('headerNavbarLink', 'PUT', data?.id, { ...data, ...Object.fromEntries(form) })
 }
 
-export const deleteHeaderNavbarLink = async (id: string) => {
-	const result = await headerNavbarLinkApi.delete(id)
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.headerNavbarLink)
-	return true
+export async function deleteHeaderNavbarLink(id: string) {
+	return changeItem('headerNavbarLink', 'DELETE', id)
 }
 
-export const recoverHeaderNavbarLink = async (data: HeaderNavbarLinkDto) => {
-	const result = await headerNavbarLinkApi.put({ ...data, isDeleted: false })
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.headerNavbarLink)
-	return true
+export async function recoverHeaderNavbarLink(data: HeaderNavbarLinkDto) {
+	return changeItem('headerNavbarLink', 'PUT', data?.id, { ...data, isDeleted: false })
 }

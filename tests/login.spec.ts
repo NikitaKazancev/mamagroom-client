@@ -21,7 +21,8 @@ test('session survives reload and ends on logout', async ({ page, baseURL, isMob
 	await expect(page.locator('input[name=password]')).toBeHidden()
 	await page.reload()
 	await expect(logout).toBeAttached()
-	const canReadUsers = process.env.E2E_LOCAL_USER_GET === '1'
+	const fullAccess = process.env.E2E_LOCAL_FULL_ACCESS === '1'
+	const canReadUsers = fullAccess || process.env.E2E_LOCAL_USER_GET === '1'
 	const refresh = page.getByRole('button', { name: 'Обновить кэш' })
 	await expect(refresh).toHaveCount(canReadUsers ? 1 : 0)
 	if (canReadUsers) {
@@ -37,6 +38,30 @@ test('session survives reload and ends on logout', async ({ page, baseURL, isMob
 		await expect(page.locator('table tbody')).toContainText(email!)
 	} else {
 		await expect(page.locator('table')).toHaveCount(0)
+	}
+	await page.goto('/ru/dogs')
+	const add = page.getByRole('button', { name: 'Добавление породы' })
+	await expect(add).toHaveCount(fullAccess ? 1 : 0)
+	if (fullAccess) {
+		await expect(page.getByRole('button', { name: 'Добавление процедуры' })).toBeVisible()
+		const fixture = process.env.E2E_LOCAL_BREED
+		if (fixture && /^e2e-[a-f0-9-]{36}$/.test(fixture)) {
+			const row = page.getByRole('link', { name: fixture, exact: true }).locator('..')
+			const edit = row.getByRole('button', { name: 'Изменение породы' })
+			await edit.click()
+			const field = page.locator('input[name=name]')
+			const save = page.getByRole('button', { name: 'Сохранить', exact: true })
+			const duplicate = fixture + '-existing'
+			await field.fill(duplicate)
+			await save.click()
+			await expect(page.getByText('Данные уже существуют', { exact: false })).toBeVisible()
+			await expect(field).toHaveValue(duplicate)
+			await field.fill(fixture + '-updated')
+			await save.click()
+			await expect(field).toBeHidden()
+			await page.reload()
+			await expect(page.getByRole('link', { name: fixture + '-updated', exact: true })).toBeVisible()
+		}
 	}
 	await page.goto('/ru')
 	await logout.locator('svg').click()

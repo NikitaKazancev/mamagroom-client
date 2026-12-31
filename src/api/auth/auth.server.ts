@@ -1,24 +1,30 @@
 'use server'
 
 import { authApi } from './auth.api'
-import { removeToken, setToken } from '@/utils/cookies/cookies-server.api'
+import { getToken, removeToken, setToken } from '@/utils/cookies/cookies-server.api'
+import { httpError, type ActionResult } from '../result'
 
-export const login = async (formData: FormData) => {
+export async function login(formData: FormData): Promise<ActionResult> {
 	const email = formData.get('email')
 	const password = formData.get('password')
-	if (typeof email !== 'string' || typeof password !== 'string') return false
-	const data = await authApi.login({
+	if (typeof email !== 'string' || typeof password !== 'string') return httpError(400)
+	const result = await authApi.login({
 		email, password,
 		recaptchaToken: formData.get('g-recaptcha-response')?.toString(),
 	})
-	if (!data?.token) return false
-	await setToken(data.token)
-	return true
+	if (!result.ok) return result
+	await setToken(result.data.token)
+	return { ok: true, status: result.status, data: null }
 }
 
-export const logout = async () => {
+export async function logout(): Promise<ActionResult> {
+	const token = await getToken()
 	try {
-		await authApi.logout()
+		if (token) {
+			const result = await authApi.logout(token)
+			if (!result.ok && result.status !== 401) return result
+		}
+		return { ok: true, status: 204, data: null }
 	} finally {
 		await removeToken()
 	}

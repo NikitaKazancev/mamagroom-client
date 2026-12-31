@@ -55,6 +55,11 @@
 		"message": "our site uses cookies",
 		"accept": "ok"
 	},
+	"Error": {
+		"title": "Unable to load the page",
+		"message": "Check your connection and try again.",
+		"retry": "Try again"
+	},
 	"404": {
 		"message": "Page not found",
 		"linkText": "Return to the main page"

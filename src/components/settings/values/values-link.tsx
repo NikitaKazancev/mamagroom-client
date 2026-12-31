@@ -3,7 +3,7 @@
 import { ValueDto } from '@/api/values/values.api'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsValueForm } from './values-form'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 
 export const SettingsValue = ({
 	data,
@@ -16,7 +16,7 @@ export const SettingsValue = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const roles = useMyContext().roles
+	const roles = useViewer().roles
 	if (!roles.valuePut && !roles.valueDelete) return null
 
 	return (

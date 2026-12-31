@@ -1,18 +1,19 @@
-import { Language } from '@/i18n/types'
-import { basicQueryParams, fullImageName, request } from '../request'
+import 'server-only'
+import type { Language } from '@/i18n/types'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { entity, language, imageUrl, type LocalizedFilter } from '../schema'
 
-export type Value = {
-	language: Language
-	isDeleted: boolean
-	id: string
-	imageName: string
-	createdAt: Date
-	description: string
-	updatedAt: Date
-	order: number
-	title: string
-}
+const valueSchema = entity.extend({
+	language,
+	title: z.string(),
+	description: z.string(),
+	order: z.number(),
+	imageName: imageUrl,
+})
+const list = z.array(valueSchema)
 
+export type Value = z.infer<typeof valueSchema>
 export type ValueDto = {
 	id: string
 	language: Language
@@ -21,69 +22,11 @@ export type ValueDto = {
 	imageName?: string
 	order?: number
 	isDeleted?: boolean
-	file?: any
+	file?: File
 }
 
-class ValueApi {
-	url = 'values'
-
-	async findMany(queryParams: { language?: Language; isDeleted?: boolean }) {
-		const url = `/${this.url}?${basicQueryParams(queryParams)}`
-		let data = (await request({ url, revalidateTag: 'values' })) as Value[]
-
-		if (data) {
-			data.forEach(value => {
-				value.imageName = fullImageName(value.imageName)
-			})
-			return data
-		}
-
-		return []
-	}
-
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, revalidateTag: 'values' })) as Value
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
-
-	async post(value: FormData) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: value,
-		})) as Value
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
-
-	async put(id: string, value: FormData | ValueDto) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'put', body: value })) as Value
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'delete' })) as Value
-
-		if (data) {
-			data.imageName = fullImageName(data.imageName)
-			return data
-		}
-	}
+export const valueApi = {
+	async findMany(query: LocalizedFilter) {
+		return requireData(await readApi('values', list, 'catalog', query))
+	},
 }
-
-export const valueApi = new ValueApi()

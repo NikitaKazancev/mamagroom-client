@@ -1,11 +1,11 @@
-import { constantApi } from '@/api/constant/constant.api'
-import { reviewApi } from '@/api/review/review.api'
+import type { FullConstantName } from '@/api/constant/constant.types'
+import type { Review } from '@/api/review/review.api'
 import { RatingInStars } from '@/components/ratings-in-stars/rating-in-stars'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
 import { SettingsReviewForm } from '@/components/settings/review/review-form'
 import { SettingsReview } from '@/components/settings/review/review-link'
 import { LINKS } from '@/constants/links.constants'
-import { getLanguage, getRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/viewer.server'
 import { Button } from '@/ui/button/button'
 import { YandexMapsIcon } from '@/ui/icons/yandex-maps/yandex-maps'
 import { Layout } from '@/ui/layout/layout'
@@ -18,13 +18,11 @@ import Link from 'next/link'
 import { AddItem } from '../settings/add/add-item'
 import styles from './reviews.module.scss'
 
-export const Reviews = async () => {
+export const Reviews = async ({ constants, reviews }: {
+	constants: FullConstantName
+	reviews: Review[]
+}) => {
 	const language = await getLanguage()
-	const constants = await constantApi.findMany({
-		type: 'reviews',
-		language,
-	})
-	const reviews = await reviewApi.findMany()
 	const t = await getTranslations('Yandex')
 	const tGeneral = await getTranslations('General')
 	const roles = await getRoles()

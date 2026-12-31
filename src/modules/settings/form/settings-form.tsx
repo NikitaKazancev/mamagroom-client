@@ -1,5 +1,6 @@
 'use client'
 
+import { failureMessage, type ActionResult } from '@/api/result'
 import { login } from '@/api/auth/auth.server'
 import { BreedDto } from '@/api/breed/breed.api'
 import { postBreed, putBreed } from '@/api/breed/breed.server'
@@ -35,8 +36,8 @@ import { ExitIcon } from '@/ui/icons/exit/exit'
 import myToast from '@/utils/dynamics/toast'
 import { compressImage, isFileReceived } from '@/utils/functions'
 import classNames from 'classnames'
-import { useRef } from 'react'
-import useSettingsStore, { SettingsFormResultType } from '../utils/store'
+import { useRef, useState } from 'react'
+import useSettingsStore from '../utils/store'
 import styles from './settings-form.module.scss'
 
 export const SettingsForm = () => {
@@ -54,15 +55,11 @@ export const SettingsForm = () => {
 		formTitle,
 	} = useSettingsStore()
 
+	const [pending, setPending] = useState(false)
 	const form = useRef<HTMLFormElement>(null)
 	const router = useRouter()
 
-	let formElems: {
-		buttonText: string
-	} = { buttonText: 'Сохранить' }
-	if (type === 'auth') {
-		formElems = { buttonText: 'Войти' }
-	}
+	const buttonText = type === 'auth' ? 'Войти' : 'Сохранить'
 
 	const closeAndClearForm = () => {
 		if (form.current) form.current.reset()
@@ -70,32 +67,52 @@ export const SettingsForm = () => {
 	}
 
 	const onWrapperClick = (e: React.MouseEvent<HTMLDivElement>) => {
-		if (e.target === e.currentTarget) {
+		if (!pending && e.target === e.currentTarget) {
 			closeAndClearForm()
 		}
 	}
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault()
+		if (pending) return
 		const formData = new FormData(e.currentTarget)
-		const toast = await myToast()
+		setPending(true)
+		const toast = await myToast().catch(() => null)
+		if (!toast) {
+			setPending(false)
+			return
+		}
+		const toastId = toast.loading(type === 'auth' ? 'Авторизация...' : 'Загрузка...')
+		try {
+			await submit(formData, toast, toastId)
+		} catch {
+			toast.error('Нет ответа сервера. Проверьте изменения перед повторной отправкой.', { id: toastId })
+		} finally {
+			setPending(false)
+		}
+	}
 
+	const submit = async (
+		formData: FormData,
+		toast: Awaited<ReturnType<typeof myToast>>,
+		toastId: string
+	) => {
 		if (type === 'auth') {
-			const id = toast.loading('Авторизация...')
-			const ok = await login(formData).catch(() => false)
-			if (!ok) {
-				toast.error('Проверьте данные для входа и капчу', { id })
+			const result = await login(formData)
+			if (!result.ok) {
+				const message = [400, 401, 403].includes(result.status)
+					? 'Проверьте данные для входа и капчу'
+					: failureMessage(result, 'Не удалось войти.')
+				toast.error(message, { id: toastId })
 				return
 			}
 			closeAndClearForm()
-			toast.success('Авторизация прошла успешно', { id })
+			toast.success('Авторизация прошла успешно', { id: toastId })
 			router.refresh()
 			return
 		}
 
-		const toastId = toast.loading('Загрузка...')
-		let result: SettingsFormResultType = undefined
-
+		let result: ActionResult | undefined
 		const imageForm =
 			type === 'file' ||
 			type === 'master' ||
@@ -122,44 +139,10 @@ export const SettingsForm = () => {
 		}
 		if (type === 'file') {
 			toast.loading('Отправка файла...', { id: toastId })
-			const status = await postFile(formData).catch(() => 503)
-			if (status !== 201) {
-				const message =
-					status === 401 || status === 403
-						? 'Проверьте вход и права на изменение фона'
-						: status === 400 || status === 413 || status === 415
-							? 'Нужен корректный JPEG, PNG или WebP до 24 мегапикселей'
-							: 'Не удалось сохранить фон. Повторите попытку.'
-				toast.error(message, { id: toastId })
-				return
-			}
-			result = 'true'
-		} else if (type && type.startsWith('constant')) {
-			const status = await saveConstant(formData, data as ConstantDto)
-			if (status !== 200 && status !== 201) {
-				const errors: Record<number, string> = {
-					400:
-						(data as ConstantDto).type === 'reviews'
-							? 'Рейтинг от 0 до 5, доля от 0 до 1, количество — целое число. Дроби вводите через точку.'
-							: 'Введите непустой текст',
-					401: 'Войдите на сайт заново',
-					403: 'Недостаточно прав для сохранения',
-					404: 'Запись удалена. Обновите страницу и откройте форму заново.',
-					409: 'Запись уже создана. Обновите страницу и проверьте её значение.',
-				}
-				toast.error(
-					errors[status] ??
-						'Не удалось сохранить. Проверьте соединение и повторите попытку.',
-					{ id: toastId }
-				)
-				return
-			}
-			result = 'true'
+			result = await postFile(formData)
+		} else if (type?.startsWith('constant')) {
+			result = await saveConstant(formData, data as ConstantDto)
 		} else if (type === 'header-navbar-link') {
-			if (formData.get('parentLinkId')) {
-				formData.delete('parentLinkId')
-			}
-
 			if (method === 'post') {
 				if (formData.get('order') === '') {
 					formData.delete('order')
@@ -233,22 +216,21 @@ export const SettingsForm = () => {
 			}
 		}
 
-		if (!result) {
-			toast.error(
-				imageForm
-					? 'Не удалось сохранить. Проверьте поля и изображение.'
-					: 'Не удалось сохранить. Проверьте поля, права доступа и возможные дубликаты.',
-				{
-					id: toastId,
-				}
-			)
-		} else {
-			toast.success('Данные успешно сохранены', {
-				id: toastId,
-			})
-			closeAndClearForm()
+		if (!result?.ok) {
+			let message = result ? failureMessage(result, 'Проверьте значения полей.') : 'Неизвестный тип формы.'
+			if (imageForm && result && [400, 413, 415].includes(result.status)) {
+				message = 'Проверьте поля и изображение JPEG, PNG или WebP до 24 мегапикселей.'
+			}
+			if (type?.startsWith('constant') && result?.status === 400) {
+				message = (data as ConstantDto).type === 'reviews'
+					? 'Рейтинг от 0 до 5, доля от 0 до 1, количество — целое число. Дроби вводите через точку.'
+					: 'Введите непустой текст'
+			}
+			toast.error(message, { id: toastId })
+			return
 		}
-
+		toast.success('Данные успешно сохранены', { id: toastId })
+		closeAndClearForm()
 		router.refresh()
 	}
 
@@ -260,12 +242,8 @@ export const SettingsForm = () => {
 			<aside className={styles.main}>
 				<div className={styles.header}>
 					<h3 className={styles.title}>{formTitle}</h3>
-					<button>
-						<ExitIcon
-							className={styles.exit}
-							theme='dark'
-							onClick={hide}
-						/>
+					<button type='button' aria-label='Закрыть' onClick={closeAndClearForm} disabled={pending}>
+						<ExitIcon className={styles.exit} theme='dark' />
 					</button>
 				</div>
 				<form
@@ -295,7 +273,8 @@ export const SettingsForm = () => {
 						)}
 						<Button
 							className={styles.btn}
-							text={formElems.buttonText}
+							disabled={pending}
+							text={buttonText}
 							theme='dark'
 						/>
 					</div>

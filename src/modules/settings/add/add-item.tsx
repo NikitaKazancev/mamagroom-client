@@ -2,7 +2,7 @@
 
 import { HeaderNavbarLink } from '@/api/header-navbar-link/header-navbar-link.api'
 import { Procedure } from '@/api/procedure/procedure.api'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 import useSettingsStore, {
 	SettingsFormComponent,
 	SettingsFormData,
@@ -32,7 +32,7 @@ export const AddItem = ({
 }) => {
 	const { show } = useSettingsStore()
 
-	const myContextData = useMyContext()
+	const myContextData = useViewer()
 	const roles = myContextData.roles
 	const language = myContextData.language
 

@@ -1,18 +1,16 @@
-import { Language } from '@/i18n/types'
-import { request } from '../request'
+import 'server-only'
+import type { Language } from '@/i18n/types'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { named, type LocalizedFilter } from '../schema'
 
-export type BreedType = 'cat' | 'smallDog' | 'mediumDog' | 'bigDog'
+export const breedSchema = named.extend({
+	type: z.enum(['cat', 'smallDog', 'mediumDog', 'bigDog']),
+})
+const list = z.array(breedSchema)
 
-export type Breed = {
-	id: string
-	createdAt: Date
-	name: string
-	language: Language
-	updatedAt: Date
-	isDeleted: boolean
-	type: BreedType
-}
-
+export type Breed = z.infer<typeof breedSchema>
+export type BreedType = Breed['type']
 export type BreedDto = {
 	id: string
 	language: Language
@@ -21,72 +19,8 @@ export type BreedDto = {
 	isDeleted?: boolean
 }
 
-class BreedApi {
-	url = 'breeds'
-
-	async findMany(queryParams: {
-		language?: Language
-		isDeleted?: boolean
-		type?: 'dogs' | 'cats'
-	}) {
-		const url = `/${this.url}?${this.queryParams(queryParams)}`
-		const data = (await request({ url, revalidateTag: 'breeds' })) as Breed[]
-
-		if (data) {
-			return data
-		}
-
-		return []
-	}
-
-	async post(breed: BreedDto) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: breed,
-		})) as Breed
-
-		if (data) {
-			return data
-		}
-	}
-
-	async put(id: string, breed: BreedDto) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'put', body: breed })) as Breed
-
-		if (data) {
-			return data
-		}
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'delete' })) as Breed
-
-		if (data) {
-			return data
-		}
-	}
-
-	private queryParams({
-		language,
-		type,
-		isDeleted,
-	}: {
-		language?: Language
-		type?: 'dogs' | 'cats'
-		isDeleted?: boolean
-	}) {
-		const queryParams = new URLSearchParams()
-		if (language !== undefined) queryParams.append('language', language)
-		if (type !== undefined) queryParams.append('type', type)
-		if (isDeleted !== undefined)
-			queryParams.append('isDeleted', isDeleted.toString())
-
-		return queryParams.toString()
-	}
+export const breedApi = {
+	async findMany(query: LocalizedFilter & { type?: 'dogs' | 'cats' }) {
+		return requireData(await readApi('breeds', list, 'catalog', query))
+	},
 }
-
-export const breedApi = new BreedApi()

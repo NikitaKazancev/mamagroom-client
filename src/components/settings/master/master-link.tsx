@@ -1,7 +1,7 @@
 'use server'
 
 import { MasterDto } from '@/api/master/master.api'
-import { getRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsMasterForm } from './master-form'
 

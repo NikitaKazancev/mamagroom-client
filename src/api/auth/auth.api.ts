@@ -1,49 +1,21 @@
-import { request } from '../request'
-import { Role } from '../user/user.types'
+import 'server-only'
+import { z } from 'zod'
+import { apiUrl, readApi } from '../request'
+import { send } from '../transport'
+import { roleKeys } from '@/utils/auth/auth'
 
-type Auth = {
-	name: string
-	isDeleted: boolean
-	id: string
-	createdAt: Date
-	updatedAt: Date
-	roles: Role[]
-	email: string
-	token: string
+export type AuthDto = { email: string; password: string; recaptchaToken?: string }
+export const rolesSchema = z.array(z.enum(roleKeys))
+const session = z.object({ id: z.string().min(1), roles: rolesSchema })
+const credentials = z.object({ token: z.string().min(1) })
+
+export const authApi = {
+	me: () => readApi('auth/me', session, 'private'),
+	login: ({ email, password, recaptchaToken }: AuthDto) =>
+		send(apiUrl('auth/login'), {
+			method: 'POST',
+			body: { email, password },
+			captcha: recaptchaToken,
+		}, credentials),
+	logout: (token: string) => send(apiUrl('auth/logout'), { method: 'POST', token }),
 }
-
-export type AuthDto = {
-	email: string
-	password: string
-	recaptchaToken?: string
-}
-
-class AuthApi {
-	url = 'auth'
-
-	async login(auth: AuthDto) {
-		const url = `/${this.url}/login`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: auth,
-			auth: false,
-			recaptchaToken: auth.recaptchaToken,
-		})) as Auth
-
-		if (data) {
-			return data
-		}
-	}
-
-	async logout() {
-		const url = `/${this.url}/logout`
-		await request({
-			url,
-			method: 'post',
-			auth: false,
-		})
-	}
-}
-
-export const authApi = new AuthApi()

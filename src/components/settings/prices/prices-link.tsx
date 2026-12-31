@@ -4,7 +4,7 @@ import { PriceDto } from '@/api/price/price.api'
 import { Procedure } from '@/api/procedure/procedure.api'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsPriceForm } from './prices-form'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 
 export const SettingsPrice = ({
 	data,
@@ -19,7 +19,7 @@ export const SettingsPrice = ({
 	procedures: Procedure[]
 	formTitle: string
 }) => {
-	const roles = useMyContext().roles
+	const roles = useViewer().roles
 	if (!roles.pricePut && !roles.priceDelete) return null
 
 	return (

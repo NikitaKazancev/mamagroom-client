@@ -1,5 +1,5 @@
 import { BreedDto } from '@/api/breed/breed.api'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsBreedForm } from './breeds-form'
 
@@ -14,7 +14,7 @@ export const SettingsBreed = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const roles = useMyContext().roles
+	const roles = useViewer().roles
 	if (!roles.breedPut && !roles.breedDelete) return null
 
 	return (

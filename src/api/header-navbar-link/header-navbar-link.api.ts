@@ -1,19 +1,21 @@
-import { Language } from '@/i18n/types'
-import { basicQueryParams, request } from '../request'
+import 'server-only'
+import type { Language } from '@/i18n/types'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { named, optionalText, type LocalizedFilter } from '../schema'
 
-export type HeaderNavbarLink = {
-	id: string
-	createdAt: Date
-	link?: string
-	name: string
-	language: Language
-	updatedAt: Date
-	isDeleted: boolean
-	order: number
-	parentLinkId?: string
-	sublinks: HeaderNavbarLink[]
-}
+const menuItem = named.extend({
+	order: z.number(),
+	link: optionalText,
+	parentLinkId: optionalText,
+})
 
+const headerNavbarLinkSchema = menuItem.extend({
+	sublinks: z.array(menuItem.transform(item => ({ ...item, sublinks: [] }))),
+})
+const list = z.array(headerNavbarLinkSchema)
+
+export type HeaderNavbarLink = z.infer<typeof headerNavbarLinkSchema>
 export type HeaderNavbarLinkDto = {
 	id: string
 	language: Language
@@ -24,72 +26,8 @@ export type HeaderNavbarLinkDto = {
 	isDeleted?: boolean
 }
 
-class HeaderNavbarLinkApi {
-	url = 'header-navbar-links'
-
-	async findMany(queryParams: { language?: Language; isDeleted?: boolean }) {
-		const url = `/${this.url}?${basicQueryParams(queryParams)}`
-		const data = (await request({
-			url,
-			revalidateTag: 'header-navbar-links',
-		})) as HeaderNavbarLink[]
-
-		if (data) {
-			return data
-		}
-
-		return []
-	}
-
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			revalidateTag: 'header-navbar-links',
-		})) as HeaderNavbarLink
-
-		if (data) {
-			return data
-		}
-	}
-
-	async post(headerNavbarLink: HeaderNavbarLinkDto) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: headerNavbarLink,
-		})) as HeaderNavbarLink
-
-		if (data) {
-			return data
-		}
-	}
-
-	async put(headerNavbarLink: HeaderNavbarLinkDto) {
-		const url = `/${this.url}/${headerNavbarLink.id}`
-		const data = (await request({
-			url,
-			method: 'put',
-			body: headerNavbarLink,
-		})) as HeaderNavbarLink
-
-		if (data) {
-			return data
-		}
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			method: 'delete',
-		})) as HeaderNavbarLink
-
-		if (data) {
-			return data
-		}
-	}
+export const headerNavbarLinkApi = {
+	async findMany(query: LocalizedFilter) {
+		return requireData(await readApi('header-navbar-links', list, 'catalog', query))
+	},
 }
-
-export const headerNavbarLinkApi = new HeaderNavbarLinkApi()

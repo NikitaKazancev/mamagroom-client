@@ -1,5 +1,6 @@
 'use client'
-import { useMyContext } from '@/context/my-context'
+import { failureMessage } from '@/api/result'
+import { useViewer } from '@/context/viewer'
 import {
 	deleteProcedure,
 	recoverProcedure,
@@ -87,7 +88,7 @@ export const Settings = ({
 	procedures?: Procedure[]
 	formTitle: string
 }) => {
-	const { roles } = useMyContext()
+	const { roles } = useViewer()
 	const { show } = useSettingsStore()
 	const router = useRouter()
 
@@ -180,14 +181,11 @@ export const Settings = ({
 		const toastId = toast.loading(
 			isDeleted ? 'Восстановление...' : 'Удаление...'
 		)
-		const ok = await (isDeleted ? recover?.() : remove(id))?.catch(
-			() => false
-		)
-		if (!ok) {
-			toast.error(
-				'Не удалось изменить запись. Проверьте права и обновите страницу.',
-				{ id: toastId }
-			)
+		const result = await (isDeleted ? recover?.() : remove(id))?.catch(() => null)
+		if (!result?.ok) {
+			toast.error(result
+				? failureMessage(result, 'Проверьте поля и обновите страницу.')
+				: 'Не удалось получить ответ сервера.', { id: toastId })
 			return
 		}
 		toast.success(

@@ -2,7 +2,7 @@
 
 import type { Procedure } from '@/api/procedure/procedure.api'
 import { SettingsProcedure } from '@/components/settings/procedure/procedure-link'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 import { Breed } from '@/api/breed/breed.api'
 import { SettingsBreedForm } from '@/components/settings/breeds/breeds-form'
 import { SettingsBreed } from '@/components/settings/breeds/breeds-link'
@@ -61,7 +61,7 @@ export const BreedsClient = ({
 	translations,
 	procedures,
 }: Props) => {
-	const { roles, language } = useMyContext()
+	const { roles, language } = useViewer()
 	const [search, setSearch] = useState('')
 	const [filterType, setFilterType] = useState('')
 

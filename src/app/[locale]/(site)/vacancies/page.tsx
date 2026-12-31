@@ -3,8 +3,7 @@ import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { vacancyApi } from '@/api/vacancy/vacancy.api'
 import { Feed } from '@/components/feed/feed'
-import { UseTranslation } from '@/components/use-translation/use-translation'
-import { getRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/viewer.server'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
 import { buildMetadata, generalPageData } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
@@ -43,10 +42,7 @@ export default async function Vacancies({
 
 	const vacancies = await vacancyApi.findMany({
 		language: params.locale,
-		isDeleted:
-			roles.vacancyDelete || roles.vacancyPut || roles.vacancyPost
-				? undefined
-				: false,
+		isDeleted: roles.vacancyPut || roles.vacancyDelete ? undefined : false,
 	})
 
 	const pageUrl = publicUrl(params.locale, 'vacancies')
@@ -73,19 +69,18 @@ export default async function Vacancies({
 			url: `${pageUrl}#vacancies`,
 		},
 	] as any[]
-	vacancies.forEach(review => {
+	vacancies.filter(job => !job.isDeleted).forEach(job => {
 		schemas.push({
 			'@context': 'https://schema.org',
 			'@type': 'JobPosting',
-			title: review.name,
-			description: review.description,
-			url: review.link,
+			title: job.name,
+			description: job.description,
+			url: job.link,
 		})
 	})
 
 	return (
 		<>
-			<UseTranslation />
 			<MainImageSection
 				titleData={{
 					language: params.locale,

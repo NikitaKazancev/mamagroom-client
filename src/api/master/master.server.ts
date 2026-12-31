@@ -1,33 +1,20 @@
 'use server'
 
-import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from '../request'
-import { masterApi, MasterDto } from './master.api'
+import { changeItem } from '../mutate'
+import type { MasterDto } from './master.api'
 
-export const postMaster = async (formData: FormData) => {
-	const res = await masterApi.post(formData)
-	if (res) updateTag(REVALIDATE_TAGS.masters)
-
-	return res
+export async function postMaster(form: FormData) {
+	return changeItem('master', 'POST', undefined, form)
 }
 
-export const putMaster = async (formData: FormData, initialData: MasterDto) => {
-	const res = await masterApi.put(initialData.id, formData)
-	if (res) updateTag(REVALIDATE_TAGS.masters)
-
-	return res
+export async function putMaster(form: FormData, data: MasterDto) {
+	return changeItem('master', 'PUT', data?.id, form)
 }
 
-export const deleteMaster = async (id: string) => {
-	const result = await masterApi.delete(id)
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.masters)
-	return true
+export async function deleteMaster(id: string) {
+	return changeItem('master', 'DELETE', id)
 }
 
-export const recoverMaster = async (data: MasterDto) => {
-	const result = await masterApi.put(data.id, { ...data, isDeleted: false })
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.masters)
-	return true
+export async function recoverMaster(data: MasterDto) {
+	return changeItem('master', 'PUT', data?.id, { ...data, isDeleted: false })
 }

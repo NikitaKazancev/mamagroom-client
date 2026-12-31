@@ -1,17 +1,13 @@
-import { Language } from '@/i18n/types'
-import { basicQueryParams, request } from '../request'
+import 'server-only'
+import type { Language } from '@/i18n/types'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { named, optionalText, type LocalizedFilter } from '../schema'
 
-export type Vacancy = {
-	name: string
-	language: Language
-	isDeleted: boolean
-	id: string
-	createdAt: Date
-	description?: string
-	link: string
-	updatedAt: Date
-}
+const vacancySchema = named.extend({ description: optionalText, link: z.string().nullable().transform(value => value ?? '') })
+const list = z.array(vacancySchema)
 
+export type Vacancy = z.infer<typeof vacancySchema>
 export type VacancyDto = {
 	id: string
 	language: Language
@@ -21,69 +17,8 @@ export type VacancyDto = {
 	isDeleted?: boolean
 }
 
-class VacancyApi {
-	url = 'vacancies'
-
-	async findMany(queryParams: { language?: Language; isDeleted?: boolean }) {
-		const url = `/${this.url}?${basicQueryParams(queryParams)}`
-		const data = (await request({
-			url,
-			revalidateTag: 'vacancies',
-		})) as Vacancy[]
-
-		if (data) {
-			return data
-		}
-
-		return []
-	}
-
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			revalidateTag: 'vacancies',
-		})) as Vacancy
-
-		if (data) {
-			return data
-		}
-	}
-
-	async post(vacancy: VacancyDto) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: vacancy,
-		})) as Vacancy
-
-		if (data) {
-			return data
-		}
-	}
-
-	async put(id: string, vacancy: VacancyDto) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			method: 'put',
-			body: vacancy,
-		})) as Vacancy
-
-		if (data) {
-			return data
-		}
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'delete' })) as Vacancy
-
-		if (data) {
-			return data
-		}
-	}
+export const vacancyApi = {
+	async findMany(query: LocalizedFilter) {
+		return requireData(await readApi('vacancies', list, 'catalog', query))
+	},
 }
-
-export const vacancyApi = new VacancyApi()

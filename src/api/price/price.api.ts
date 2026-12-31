@@ -1,23 +1,21 @@
-import { request } from '../request'
+import 'server-only'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { entity } from '../schema'
 
-export type Price = {
-	id: string
-	price: number
-	maxPrice: number | null
-	description: string | null
-	createdAt: Date
-	updatedAt: Date
-	isDeleted: boolean
-	breedId: string
-	procedureId: string
-	procedure: {
-		id: string
-		name: string
-	}
-	weight: number | null
-	time: number
-}
+const priceSchema = entity.extend({
+	breedId: z.string(),
+	procedureId: z.string(),
+	price: z.number(),
+	maxPrice: z.number().nullable(),
+	weight: z.number().nullable(),
+	time: z.number(),
+	description: z.string().nullable(),
+	procedure: z.object({ id: z.string(), name: z.string() }),
+})
+const list = z.array(priceSchema)
 
+export type Price = z.infer<typeof priceSchema>
 export type PriceDto = {
 	id: string
 	breedId: string
@@ -30,100 +28,8 @@ export type PriceDto = {
 	isDeleted?: boolean
 }
 
-class PriceApi {
-	url = 'prices'
-
-	async findMany(queryParams: {
-		breedId?: string
-		procedureId?: string
-		weight?: number
-		time?: number
-		isDeleted?: boolean
-	}) {
-		const url = `/${this.url}?${this.queryParams(queryParams)}`
-		const data = (await request({
-			url,
-			revalidateTag: 'prices',
-		})) as Price[]
-
-		if (data) {
-			return data
-		}
-
-		return []
-	}
-
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			revalidateTag: 'prices',
-		})) as Price
-
-		if (data) {
-			return data
-		}
-	}
-
-	async post(price: PriceDto) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: price,
-		})) as Price
-
-		if (data) {
-			return data
-		}
-	}
-
-	async put(id: string, price: PriceDto) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			method: 'put',
-			body: price,
-		})) as Price
-
-		if (data) {
-			return data
-		}
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'delete' })) as Price
-
-		if (data) {
-			return data
-		}
-	}
-
-	private queryParams({
-		breedId,
-		procedureId,
-		weight,
-		time,
-		isDeleted,
-	}: {
-		breedId?: string
-		procedureId?: string
-		weight?: number
-		time?: number
-		isDeleted?: boolean
-	}) {
-		const queryParams = new URLSearchParams()
-		if (breedId !== undefined) queryParams.append('breedId', breedId)
-		if (procedureId !== undefined)
-			queryParams.append('procedureId', procedureId)
-		if (weight !== undefined) queryParams.append('weight', String(weight))
-		if (time !== undefined) queryParams.append('time', String(time))
-		if (isDeleted !== undefined)
-			queryParams.append('isDeleted', String(isDeleted))
-
-		return queryParams.toString()
-	}
+export const priceApi = {
+	async findMany(query: { breedId: string; isDeleted?: boolean }) {
+		return requireData(await readApi('prices', list, 'catalog', query))
+	},
 }
-
-export const priceApi = new PriceApi()

@@ -1,15 +1,17 @@
-import { request } from '../request'
+import 'server-only'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { recordSchema } from '../schema'
 
-export type Review = {
-	id: string
-	name: string
-	rating: number
-	date: Date
-	description: string
-	createdAt: Date
-	updatedAt: Date
-}
+const reviewSchema = recordSchema.extend({
+	name: z.string(),
+	rating: z.number(),
+	date: z.iso.datetime(),
+	description: z.string(),
+})
+const list = z.array(reviewSchema)
 
+export type Review = z.infer<typeof reviewSchema>
 export type ReviewDto = {
 	id: string
 	name: string
@@ -18,55 +20,8 @@ export type ReviewDto = {
 	description: string
 }
 
-class ReviewApi {
-	url = 'reviews'
-
+export const reviewApi = {
 	async findMany() {
-		const url = `/${this.url}`
-		let data = (await request({ url, revalidateTag: 'reviews' })) as Review[]
-
-		if (data) {
-			return data
-		}
-
-		return []
-	}
-
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, revalidateTag: 'reviews' })) as Review
-
-		return data
-	}
-
-	async post(review: ReviewDto) {
-		const url = `/${this.url}`
-		const data = (await request({
-			url,
-			method: 'post',
-			body: review,
-		})) as Review
-
-		return data
-	}
-
-	async put(id: string, review: ReviewDto) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			method: 'put',
-			body: review,
-		})) as Review
-
-		return data
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'delete' })) as Review
-
-		return data
-	}
+		return requireData(await readApi('reviews', list, 'public'))
+	},
 }
-
-export const reviewApi = new ReviewApi()

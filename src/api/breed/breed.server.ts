@@ -1,43 +1,20 @@
 'use server'
 
-import { objectFromFormData } from '@/utils/functions'
-import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from '../request'
-import { breedApi, BreedDto } from './breed.api'
+import { changeItem } from '../mutate'
+import type { BreedDto } from './breed.api'
 
-export const postBreed = async (
-	formData: FormData,
-	permanentData: BreedDto
-) => {
-	const data = objectFromFormData(formData)
-
-	const res = await breedApi.post({ ...permanentData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.breeds)
-
-	return res
+export async function postBreed(form: FormData, data: BreedDto) {
+	return changeItem('breed', 'POST', undefined, { ...data, ...Object.fromEntries(form) })
 }
 
-export const putBreed = async (formData: FormData, initialData: BreedDto) => {
-	const data = objectFromFormData(formData)
-
-	const res = await breedApi.put(initialData.id, { ...initialData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.breeds)
-
-	return res
+export async function putBreed(form: FormData, data: BreedDto) {
+	return changeItem('breed', 'PUT', data?.id, { ...data, ...Object.fromEntries(form) })
 }
 
-export const deleteBreed = async (id: string) => {
-	const result = await breedApi.delete(id)
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.breeds)
-	updateTag(REVALIDATE_TAGS.prices)
-	return true
+export async function deleteBreed(id: string) {
+	return changeItem('breed', 'DELETE', id)
 }
 
-export const recoverBreed = async (data: BreedDto) => {
-	const result = await breedApi.put(data.id, { ...data, isDeleted: false })
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.breeds)
-	updateTag(REVALIDATE_TAGS.prices)
-	return true
+export async function recoverBreed(data: BreedDto) {
+	return changeItem('breed', 'PUT', data?.id, { ...data, isDeleted: false })
 }

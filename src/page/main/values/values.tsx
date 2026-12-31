@@ -1,8 +1,7 @@
-import { valueApi } from '@/api/values/values.api'
+import type { Value } from '@/api/values/values.api'
 import { InsideCards } from '@/components/inside-cards/inside-cards'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
 import { SettingsValueForm } from '@/components/settings/values/values-form'
-import { getLanguage, getRoles } from '@/context/my-server-context'
 import { GridList } from '@/modules/grid-list/grid-list'
 import { AddItem } from '@/modules/settings/add/add-item'
 import { Layout } from '@/ui/layout/layout'
@@ -12,19 +11,10 @@ import styles from './values.module.scss'
 
 type Props = {
 	title?: string
+	values: Value[]
 }
 
-export const MainPageValues = async ({ title }: Props) => {
-	const roles = await getRoles()
-	const language = await getLanguage()
-	const values = await valueApi.findMany({
-		language: language,
-		isDeleted:
-			roles.valuePost || roles.valuePut || roles.valueDelete
-				? undefined
-				: false,
-	})
-
+export const MainPageValues = ({ title, values }: Props) => {
 	return (
 		<Section className={styles.main} id='values'>
 			<Layout>

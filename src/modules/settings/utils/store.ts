@@ -1,18 +1,18 @@
 import { AuthDto } from '@/api/auth/auth.api'
-import { Breed, BreedDto } from '@/api/breed/breed.api'
-import { Constant, ConstantDto } from '@/api/constant/constant.types'
+import { BreedDto } from '@/api/breed/breed.api'
+import { ConstantDto } from '@/api/constant/constant.types'
 import { ExternalPath } from '@/api/file/file.api'
 import {
 	HeaderNavbarLink,
 	HeaderNavbarLinkDto,
 } from '@/api/header-navbar-link/header-navbar-link.api'
-import { MainSlider, MainSliderDto } from '@/api/main-slider/main-slider.api'
-import { Master, MasterDto } from '@/api/master/master.api'
-import { Price, PriceDto } from '@/api/price/price.api'
+import { MainSliderDto } from '@/api/main-slider/main-slider.api'
+import { MasterDto } from '@/api/master/master.api'
+import { PriceDto } from '@/api/price/price.api'
 import { Procedure, ProcedureDto } from '@/api/procedure/procedure.api'
-import { Review, ReviewDto } from '@/api/review/review.api'
-import { Vacancy, VacancyDto } from '@/api/vacancy/vacancy.api'
-import { Value, ValueDto } from '@/api/values/values.api'
+import { ReviewDto } from '@/api/review/review.api'
+import { VacancyDto } from '@/api/vacancy/vacancy.api'
+import { ValueDto } from '@/api/values/values.api'
 import { ComponentType } from 'react'
 import { create } from 'zustand'
 
@@ -45,19 +45,6 @@ export type SettingsFormData =
 	| ReviewDto
 	| { path: ExternalPath }
 	| undefined
-export type SettingsFormResultType =
-	| undefined
-	| string
-	| Constant
-	| HeaderNavbarLink
-	| Value
-	| MainSlider
-	| Breed
-	| Price
-	| Procedure
-	| Master
-	| Vacancy
-	| Review
 export type SettingFormSetData = (data: SettingsFormData) => void
 export type SettingsFormComponent = ComponentType<{
 	data: SettingsFormData
@@ -105,7 +92,14 @@ export type Store = {
 const useSettingsStore = create<Store>(set => ({
 	isShown: false,
 	formTitle: 'Настройки',
-	hide: () => set({ isShown: false }),
+	hide: () => set({
+		isShown: false,
+		data: undefined,
+		Component: null,
+		componentProps: undefined,
+		headerNavbarLinks: undefined,
+		procedures: undefined,
+	}),
 	Component: null,
 	componentProps: {},
 	type: 'constant_short',

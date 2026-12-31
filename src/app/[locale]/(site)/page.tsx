@@ -1,8 +1,8 @@
 import { publicUrl } from '@/i18n/public-routes'
 import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
+import { getRoles } from '@/context/viewer.server'
 import { valueApi } from '@/api/values/values.api'
-import { UseTranslation } from '@/components/use-translation/use-translation'
 import { LINKS } from '@/constants/links.constants'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
 import { MainPageAboutUs } from '@/page/main/about-us-section/about-us-section'
@@ -31,8 +31,9 @@ export default async function Home({
 		constantsPageType: 'homePage',
 		mainImagePageType: 'pages/home',
 	})
+	const roles = await getRoles()
 	const values = await valueApi.findMany({
-		isDeleted: false,
+		isDeleted: roles.valuePut || roles.valueDelete ? undefined : false,
 		language: params.locale,
 	})
 
@@ -83,7 +84,7 @@ export default async function Home({
 			'@context': 'https://schema.org',
 			'@type': 'ItemList',
 			name: constants.homePage_valuesTitle,
-			itemListElement: values.map(value => ({
+			itemListElement: values.filter(value => !value.isDeleted).map(value => ({
 				'@type': 'ListItem',
 				name: value.title,
 				description: value.description,
@@ -94,7 +95,6 @@ export default async function Home({
 
 	return (
 		<>
-			<UseTranslation />
 			<MainImageSection
 				titleData={{
 					type: 'home-page',
@@ -119,7 +119,7 @@ export default async function Home({
 				catsTitle={constants.homePage_proceduresForCatsTitle}
 				catsDescription={constants.homePage_proceduresForCatsDescription}
 			/>
-			<MainPageValues title={constants.homePage_valuesTitle} />
+			<MainPageValues values={values} title={constants.homePage_valuesTitle} />
 
 			{schemas.map((schema, index) => (
 				<script

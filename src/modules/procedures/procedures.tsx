@@ -1,7 +1,7 @@
 import { publicUrl } from '@/i18n/public-routes'
 import { jsonLd } from '@/utils/json-ld'
+import { getRoles } from '@/context/viewer.server'
 import { breedApi } from '@/api/breed/breed.api'
-import { UseTranslation } from '@/components/use-translation/use-translation'
 import { Language } from '@/i18n/types'
 import { Breeds } from '@/modules/breeds/breeds'
 import { generalPageData } from '@/utils/page-data'
@@ -19,10 +19,11 @@ export default async function Procedures({
 		constantsPageType: `${type}Page`,
 		mainImagePageType: `pages/${type}`,
 	})
+	const roles = await getRoles()
 	const breeds = await breedApi.findMany({
 		language: locale,
 		type,
-		isDeleted: false,
+		isDeleted: roles.breedPut || roles.breedDelete ? undefined : false,
 	})
 
 	const pageUrl = publicUrl(locale, type)
@@ -52,7 +53,7 @@ export default async function Procedures({
 			'@context': 'https://schema.org',
 			'@type': 'ItemList',
 			name: constants[`${type}Page_valuesTitle`],
-			itemListElement: breeds.map(breed => ({
+			itemListElement: breeds.filter(breed => !breed.isDeleted).map(breed => ({
 				'@type': 'ListItem',
 				name: breed.name,
 			})),
@@ -61,7 +62,6 @@ export default async function Procedures({
 
 	return (
 		<>
-			<UseTranslation />
 			<MainImageSection
 				titleData={{
 					language: locale,
@@ -78,7 +78,7 @@ export default async function Procedures({
 				fileUrl={mainImageUrl}
 				externalPath={`pages/${type}/main-bg`}
 			/>
-			<Breeds type={type} />
+			<Breeds type={type} breeds={breeds} />
 
 			{schemas.map((schema, index) => (
 				<script

@@ -37,7 +37,6 @@ const userColumnsNames = {
 	roles: 'Права',
 	id: 'ID',
 	isDeleted: 'Удален',
-	password: 'Пароль',
 } as const
 
 const itIsUser = (item: User | Price): item is User => {
@@ -57,8 +56,8 @@ export const Table = ({
 }: Props) => {
 	const [expandedItem, setExpandedItem] = useState<User | null>(null)
 
-	const isUser = itIsUser(data[0])
-	const isPrice = itIsPrice(data[0])
+	const isUser = !('procedures' in props)
+	const isPrice = !isUser
 
 	const priceColumnsNames = {
 		procedure: translations?.procedureCol,
@@ -88,9 +87,7 @@ export const Table = ({
 	)
 
 	const handleClickOnTr = (item: User | Price) => {
-		if (isUser) {
-			setExpandedItem(item as User)
-		}
+		if (itIsUser(item)) setExpandedItem(item)
 	}
 
 	const dataByColumn = (
@@ -101,13 +98,10 @@ export const Table = ({
 		let value
 		const itemData = item[column as keyof typeof item]
 		if (column === 'createdAt' || column === 'updatedAt') {
-			value = formatDate(itemData as Date)
-		} else if (column === 'procedure') {
-			value = (itemData as unknown as { name: string }).name
-
-			const description = item[
-				'description' as keyof typeof item
-			] as unknown as string
+			value = formatDate(item[column])
+		} else if (column === 'procedure' && itIsPrice(item)) {
+			value = item.procedure.name
+			const description = item.description
 			if (description) {
 				value = (
 					<span className={styles.descriptionWrapper}>
@@ -132,22 +126,23 @@ export const Table = ({
 					: item.price + ' — ' + item.maxPrice
 		} else if (typeof itemData === 'boolean') {
 			value = itemData ? 'Да' : 'Нет'
-		} else if (column === 'roles' && Array.isArray(itemData)) {
+		} else if (column === 'roles' && itIsUser(item)) {
+			const roles = item.roles
 			value = (
 				<div className={styles.itemsList}>
-					{itemData.length > 3 ? (
+					{roles.length > 3 ? (
 						<>
-							{(itemData as any[]).slice(0, 2).map(role => (
+							{roles.slice(0, 2).map(role => (
 								<span key={role} className={styles.itemsTag}>
 									{roleName(role)}
 								</span>
 							))}
 							<span className={styles.moreItemsTag}>
-								еще +{itemData.length - 2}
+								еще +{roles.length - 2}
 							</span>
 						</>
 					) : (
-						itemData.map(role => (
+						roles.map(role => (
 							<span key={role} className={styles.itemsTag}>
 								{roleName(role)}
 							</span>

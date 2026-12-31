@@ -1,7 +1,7 @@
 'use client'
 
 import { ReviewDto } from '@/api/review/review.api'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsReviewForm } from './review-form'
 
@@ -16,7 +16,7 @@ export const SettingsReview = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const roles = useMyContext().roles
+	const roles = useViewer().roles
 	if (!roles.reviewPut && !roles.reviewDelete) return null
 
 	return (

@@ -5,6 +5,23 @@ test.beforeEach(async ({ context }) => {
 	await context.route('https://mc.yandex.ru/**', route => route.abort())
 })
 
+test('guest can open and dismiss login without keeping credentials', async ({ page }) => {
+	await page.goto('/ru', { waitUntil: 'domcontentloaded' })
+	await page.locator('aside[role=alert] button').click()
+	const login = page.getByRole('button', { name: 'Авторизация' })
+	const password = page.locator('input[name=password]')
+	const close = page.getByRole('button', { name: 'Закрыть', exact: true })
+	await login.locator('svg').click()
+	await expect(password).toBeVisible()
+	await password.fill('temporary-form-test')
+	await close.press('Enter')
+	await expect(password).toHaveCount(0)
+	await login.locator('svg').click()
+	await expect(password).toHaveValue('')
+	await close.click()
+	await expect(password).toHaveCount(0)
+})
+
 test('localized 404 page links back to the same locale', async ({ page }) => {
 	for (const locale of ['ru', 'en']) {
 		const response = await page.goto('/' + locale + '/route-test-missing')

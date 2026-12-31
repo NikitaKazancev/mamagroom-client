@@ -2,7 +2,7 @@ import {
 	HeaderNavbarLink,
 	HeaderNavbarLinkDto,
 } from '@/api/header-navbar-link/header-navbar-link.api'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsHeaderNavbarLinkForm } from './settings-header-navbar-link-form'
 
@@ -19,7 +19,7 @@ export const SettingsHeaderNavbarLink = ({
 	headerNavbarLinks: HeaderNavbarLink[]
 	formTitle: string
 }) => {
-	const roles = useMyContext().roles
+	const roles = useViewer().roles
 	if (!roles.headerNavbarLinkPut && !roles.headerNavbarLinkDelete) return null
 
 	return (

@@ -1,5 +1,7 @@
-import { SERVER_URL } from '../url'
-import { request } from '../request'
+import 'server-only'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { imageUrl } from '../schema'
 
 export const FILE_NAMES = {
 	mainBg: 'main-bg',
@@ -25,27 +27,11 @@ export type FileName = (typeof FILE_NAMES)[keyof typeof FILE_NAMES]
 export type FilePath = (typeof FILE_PATHS)[keyof typeof FILE_PATHS]
 export type ExternalPath = (typeof EXTERNAL_PATHS)[keyof typeof EXTERNAL_PATHS]
 
-class FileAPI {
-	url = 'files'
+const destination = z.object({ fileUrl: imageUrl })
 
+export const fileApi = {
 	async findDestination(path: FilePath, name: FileName) {
-		const url = `/${this.url}?${this.queryParams({ path, name })}`
-		const data = (await request({ url, revalidateTag: 'files' })) as {
-			fileUrl: string | null
-		}
-
-		if (data?.fileUrl) {
-			return `${SERVER_URL}${data.fileUrl}`
-		}
-	}
-
-	private queryParams({ path, name }: { path: FilePath; name: FileName }) {
-		const queryParams = new URLSearchParams()
-		queryParams.append('path', path)
-		queryParams.append('name', name)
-
-		return queryParams.toString()
-	}
+		const result = await readApi('files', destination, 'public', { path, name })
+		return requireData(result).fileUrl || undefined
+	},
 }
-
-export const fileApi = new FileAPI()

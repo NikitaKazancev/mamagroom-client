@@ -1,33 +1,20 @@
 'use server'
 
-import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from '../request'
-import { valueApi, ValueDto } from './values.api'
+import { changeItem } from '../mutate'
+import type { ValueDto } from './values.api'
 
-export const postValue = async (formData: FormData) => {
-	const res = await valueApi.post(formData)
-	if (res) updateTag(REVALIDATE_TAGS.values)
-
-	return res
+export async function postValue(form: FormData) {
+	return changeItem('value', 'POST', undefined, form)
 }
 
-export const putValue = async (formData: FormData, initialData: ValueDto) => {
-	const res = await valueApi.put(initialData.id, formData)
-	if (res) updateTag(REVALIDATE_TAGS.values)
-
-	return res
+export async function putValue(form: FormData, data: ValueDto) {
+	return changeItem('value', 'PUT', data?.id, form)
 }
 
-export const deleteValue = async (id: string) => {
-	const result = await valueApi.delete(id)
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.values)
-	return true
+export async function deleteValue(id: string) {
+	return changeItem('value', 'DELETE', id)
 }
 
-export const recoverValue = async (data: ValueDto) => {
-	const result = await valueApi.put(data.id, { ...data, isDeleted: false })
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.values)
-	return true
+export async function recoverValue(data: ValueDto) {
+	return changeItem('value', 'PUT', data?.id, { ...data, isDeleted: false })
 }

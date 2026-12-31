@@ -1,34 +1,16 @@
 'use server'
 
-import { objectFromFormData } from '@/utils/functions'
-import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from '../request'
-import { reviewApi, ReviewDto } from './review.api'
+import { changeItem } from '../mutate'
+import type { ReviewDto } from './review.api'
 
-export const postReview = async (
-	formData: FormData,
-	permanentData: ReviewDto
-) => {
-	const data = objectFromFormData(formData)
-
-	const res = await reviewApi.post({ ...permanentData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.reviews)
-
-	return res
+export async function postReview(form: FormData, data: ReviewDto) {
+	return changeItem('review', 'POST', undefined, { ...data, ...Object.fromEntries(form) })
 }
 
-export const putReview = async (formData: FormData, initialData: ReviewDto) => {
-	const data = objectFromFormData(formData)
-
-	const res = await reviewApi.put(initialData.id, { ...initialData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.reviews)
-
-	return res
+export async function putReview(form: FormData, data: ReviewDto) {
+	return changeItem('review', 'PUT', data?.id, { ...data, ...Object.fromEntries(form) })
 }
 
-export const deleteReview = async (id: string) => {
-	const result = await reviewApi.delete(id)
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.reviews)
-	return true
+export async function deleteReview(id: string) {
+	return changeItem('review', 'DELETE', id)
 }

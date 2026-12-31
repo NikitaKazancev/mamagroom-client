@@ -24,7 +24,7 @@ export const ReloadCache = ({ className, theme }: Props) => {
 		setPending(true)
 		setFailed(false)
 		try {
-			if (await revalidateAllTags()) router.refresh()
+			if ((await revalidateAllTags()).ok) router.refresh()
 			else setFailed(true)
 		} catch {
 			setFailed(true)

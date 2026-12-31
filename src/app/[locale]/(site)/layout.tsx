@@ -1,13 +1,12 @@
-import { publicUrl } from '@/i18n/public-routes'
+import { SiteSchemas } from '@/modules/site-schemas'
 import { readRouteParams } from '@/i18n/route-params'
-import { jsonLd } from '@/utils/json-ld'
 import { constantApi } from '@/api/constant/constant.api'
 import { headerNavbarLinkApi } from '@/api/header-navbar-link/header-navbar-link.api'
 import { reviewApi } from '@/api/review/review.api'
 import { YandexMetrika } from '@/components/yandex/metrics/yandex-metrics'
 import { LINKS } from '@/constants/links.constants'
-import { MyProvider } from '@/context/my-context-provider'
-import { getRoles } from '@/context/my-server-context'
+import { ViewerProvider } from '@/context/viewer'
+import { getRoles } from '@/context/viewer.server'
 import { AcceptCookiePopUpServer } from '@/modules/accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { Footer } from '@/modules/footer/footer'
 import { FullTransparentBlock } from '@/modules/full-transparent-block/full-transparent-block'
@@ -127,130 +126,18 @@ export default async function RootLayout({
 	params: Promise<{ locale: string }>
 }>) {
 	const params = await readRouteParams(routeParams)
-	const t = await getTranslations('General')
-	const roles = await getRoles()
-
-	const navLinks = await headerNavbarLinkApi.findMany({
-		language: params.locale,
-		isDeleted:
-			roles.headerNavbarLinkPost ||
-			roles.headerNavbarLinkPut ||
-			roles.headerNavbarLinkDelete
-				? undefined
-				: false,
-	})
-	const tMetadata = await getTranslations({
-		namespace: 'Metadata',
-		locale: params.locale,
-	})
-	const constants = await constantApi.findMany({
-		language: params.locale,
-		type: 'homePage',
-	})
-	const reviewsConstants = await constantApi.findMany({
-		language: params.locale,
-		type: 'reviews',
-	})
-	const reviews = await reviewApi.findMany()
-
-	const hasRating =
-		Number(reviewsConstants.reviews_amount) > 0 &&
-		!!reviewsConstants.reviews_rating
-	const homeUrl = publicUrl(params.locale, 'home')
-	const schemas = [
-		{
-			'@context': 'https://schema.org',
-			'@type': 'LocalBusiness',
-			name: tMetadata('siteName'),
-			image: `${LINKS.site.url}/logos/logo-full-256.png`,
-			description: constants.homePage_mainDescription,
-			url: homeUrl,
-			telephone: LINKS.foreign.phone,
-			address: {
-				'@type': 'PostalAddress',
-				streetAddress: tMetadata('streetAddress'),
-				addressLocality: tMetadata('addressLocality'),
-				addressRegion: 'Московская область',
-				postalCode: '141018',
-				addressCountry: 'RU',
-				telephone: LINKS.foreign.phone,
-			},
-			openingHours: 'Tu-Su 10:00-21:00',
-			openingHoursSpecification: {
-				'@type': 'OpeningHoursSpecification',
-				opens: '10:00',
-				closes: '21:00',
-				dayOfWeek: [
-					'Tuesday',
-					'Wednesday',
-					'Thursday',
-					'Friday',
-					'Saturday',
-					'Sunday',
-				],
-			},
-			geo: {
-				'@type': 'GeoCoordinates',
-				latitude: '55.9016',
-				longitude: '37.7249',
-			},
-			sameAs: [LINKS.foreign.telegram, LINKS.foreign.whatsapp],
-			aggregateRating: !hasRating
-				? undefined
-				: {
-						'@type': 'AggregateRating',
-						ratingValue: reviewsConstants.reviews_rating,
-						reviewCount: reviewsConstants.reviews_amount,
-						ratingCount: reviewsConstants.reviews_amount,
-					},
-		},
-		{
-			'@context': 'https://schema.org',
-			'@type': 'WebSite',
-			name: tMetadata('siteName'),
-			url: homeUrl,
-		},
-		{
-			'@context': 'https://schema.org',
-			'@type': 'WPHeader',
-			name: tMetadata('headerName'),
-			description: tMetadata('headerDescription'),
-			url: `${homeUrl}#header`,
-		},
-		{
-			'@context': 'https://schema.org',
-			'@type': 'WebPageElement',
-			name: reviewsConstants.reviews_title,
-			description: tMetadata('reviewsDescription'),
-			url: `${homeUrl}#reviews`,
-		},
-		{
-			'@context': 'https://schema.org',
-			'@type': 'WPFooter',
-			name: tMetadata('footerName'),
-			description: tMetadata('footerDescription'),
-			url: `${homeUrl}#footer`,
-		},
-	] as any[]
-	reviews.forEach(review => {
-		schemas.push({
-			'@context': 'https://schema.org',
-			'@type': 'Review',
-			author: { '@type': 'Person', name: review.name },
-			datePublished: review.date,
-			reviewRating: {
-				'@type': 'Rating',
-				ratingValue: review.rating.toString(),
-			},
-			reviewBody: review.description,
-			itemReviewed: {
-				'@type': 'Organization',
-				name: tMetadata('siteName'),
-				logo: `${LINKS.site.url}/logos/logo-full-256.png`,
-				url: LINKS.site.url,
-			},
-		})
-	})
+	const language = params.locale
+	const [t, roles, constants, reviewsConstants, reviews, navLinks] = await Promise.all([
+		getTranslations('General'),
+		getRoles(),
+		constantApi.findMany({ language, type: 'homePage' }),
+		constantApi.findMany({ language, type: 'reviews' }),
+		reviewApi.findMany(),
+		getRoles().then(roles => headerNavbarLinkApi.findMany({
+			language,
+			isDeleted: roles.headerNavbarLinkPut || roles.headerNavbarLinkDelete ? undefined : false,
+		})),
+	])
 
 	return (
 		<html lang={params.locale} data-scroll-behavior='smooth'>
@@ -259,31 +146,26 @@ export default async function RootLayout({
 			</head>
 			<body className={inter.className}>
 				<NextIntlClientProvider>
-					<MyProvider roles={roles} language={params.locale}>
+					<ViewerProvider roles={roles} language={params.locale}>
 						<MyToaster />
-						{/* {process.env.NODE_ENV === 'production' && <WorkingMessage />} */}
 						<AcceptCookiePopUpServer />
 						<FullTransparentBlock />
 
-						{schemas.map((schema, index) => (
-							<script
-								key={index}
-								type='application/ld+json'
-								suppressHydrationWarning
-								dangerouslySetInnerHTML={{
-									__html: jsonLd(schema),
-								}}
-							/>
-						))}
+						<SiteSchemas
+							locale={language}
+							constants={constants}
+							reviewsConstants={reviewsConstants}
+							reviews={reviews}
+						/>
 
 						<Header translations={{ book: t('book') }} navLinks={navLinks} />
 						<SettingsForm />
 						<main>
 							{children}
-							<Reviews />
+							<Reviews constants={reviewsConstants} reviews={reviews} />
 						</main>
 						<Footer />
-					</MyProvider>
+					</ViewerProvider>
 				</NextIntlClientProvider>
 			</body>
 		</html>

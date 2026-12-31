@@ -1,6 +1,6 @@
 import { procedureApi } from '@/api/procedure/procedure.api'
-import { breedApi } from '@/api/breed/breed.api'
-import { getLanguage, getRoles } from '@/context/my-server-context'
+import type { Breed } from '@/api/breed/breed.api'
+import { getLanguage, getRoles } from '@/context/viewer.server'
 import { Layout } from '@/ui/layout/layout'
 import { Section } from '@/ui/section/section'
 import { getTranslations } from 'next-intl/server'
@@ -8,10 +8,11 @@ import { BreedsClient } from './breeds-client'
 import styles from './breeds.module.scss'
 
 type Props = {
+	breeds: Breed[]
 	type: 'dogs' | 'cats'
 }
 
-export const Breeds = async ({ type }: Props) => {
+export const Breeds = async ({ type, breeds }: Props) => {
 	const t = await getTranslations('Procedures')
 	const tGeneral = await getTranslations('General')
 	const language = await getLanguage()
@@ -21,14 +22,6 @@ export const Breeds = async ({ type }: Props) => {
 		roles.procedurePut || roles.procedureDelete
 			? await procedureApi.findMany({ language })
 			: []
-	const breeds = await breedApi.findMany({
-		language: language,
-		type,
-		isDeleted:
-			roles.breedPut || roles.breedDelete || roles.breedPost
-				? undefined
-				: false,
-	})
 
 	return (
 		<>

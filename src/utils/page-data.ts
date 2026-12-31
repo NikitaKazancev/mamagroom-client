@@ -78,15 +78,10 @@ export const generalPageData = async ({
 	constantsPageType: ConstantType
 	mainImagePageType: FilePath
 }) => {
-	const constants = await constantApi.findMany({
-		language: params.locale,
-		type: constantsPageType,
-	})
-
-	const mainImageUrl = await fileApi.findDestination(
-		mainImagePageType,
-		'main-bg'
-	)
+	const [constants, mainImageUrl] = await Promise.all([
+		constantApi.findMany({ language: params.locale, type: constantsPageType }),
+		fileApi.findDestination(mainImagePageType, 'main-bg'),
+	])
 
 	return { constants, mainImageUrl }
 }

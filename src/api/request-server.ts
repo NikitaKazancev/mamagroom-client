@@ -1,12 +1,14 @@
 'use server'
 
-import { getSession } from '@/context/my-server-context'
 import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from './request'
+import { authApi } from './auth/auth.api'
+import { resources } from './request'
+import { httpError, type ActionResult } from './result'
 
-export const revalidateAllTags = async () => {
-	const session = await getSession()
-	if (!session?.roles.length) return false
-	Object.values(REVALIDATE_TAGS).forEach(tag => updateTag(tag))
-	return true
+export async function revalidateAllTags(): Promise<ActionResult> {
+	const session = await authApi.me()
+	if (!session.ok) return session
+	if (!session.data.roles.length) return httpError(403)
+	resources.forEach(tag => updateTag(tag))
+	return { ok: true, status: 204, data: null }
 }

@@ -31,10 +31,7 @@ export const formatPhoneNumber = (phone: string) => {
 	return `${countryCode} (${areaCode}) ${firstPart}-${secondPart}-${thirdPart}`
 }
 
-export const objectFromFormData = (formData: FormData) =>
-	Object.fromEntries(formData.entries())
-
-export const formatDate = (date: Date): string => {
+export const formatDate = (date: string): string => {
 	return format(new Date(date), 'MMM dd, yyyy HH:mm')
 }
 

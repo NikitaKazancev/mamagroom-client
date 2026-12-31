@@ -1,61 +1,19 @@
-import { basicQueryParams, request } from '../request'
-import { User, UserDto } from './user.types'
+import 'server-only'
+import { z } from 'zod'
+import { readApi, requireData } from '../request'
+import { entity, optionalText } from '../schema'
+import { rolesSchema } from '../auth/auth.api'
 
-class UserApi {
-	url = 'users'
+const user = entity.extend({
+	email: z.string(),
+	name: optionalText,
+	roles: rolesSchema,
+})
+const list = z.array(user)
+export type User = z.infer<typeof user>
 
-	async findMany(queryParams: { isDeleted?: boolean }) {
-		const url = `/${this.url}?${basicQueryParams(queryParams)}`
-		const data = (await request({
-			url,
-			auth: true,
-		})) as User[]
-
-		if (data) {
-			return data
-		}
-
-		return []
-	}
-
-	async findById(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({
-			url,
-			auth: true,
-		})) as User
-
-		if (data) {
-			return data
-		}
-	}
-
-	async post(user: UserDto) {
-		const url = `/${this.url}`
-		const data = (await request({ url, method: 'post', body: user })) as User
-
-		if (data) {
-			return data
-		}
-	}
-
-	async put(id: string, user: UserDto) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'put', body: user })) as User
-
-		if (data) {
-			return data
-		}
-	}
-
-	async delete(id: string) {
-		const url = `/${this.url}/${id}`
-		const data = (await request({ url, method: 'delete' })) as User
-
-		if (data) {
-			return data
-		}
-	}
+export const userApi = {
+	async findMany(query: { isDeleted?: boolean }) {
+		return requireData(await readApi('users', list, 'private', query))
+	},
 }
-
-export const userApi = new UserApi()

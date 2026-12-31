@@ -2,7 +2,6 @@ import { publicUrl } from '@/i18n/public-routes'
 import { jsonLd } from '@/utils/json-ld'
 import { requireBreed } from '@/api/breed/public-breeds'
 import { priceApi } from '@/api/price/price.api'
-import { UseTranslation } from '@/components/use-translation/use-translation'
 import { Language } from '@/i18n/types'
 import { Prices } from '@/modules/prices/prices'
 import { generalPageData } from '@/utils/page-data'
@@ -63,12 +62,11 @@ export default async function ProceduresById({
 
 	return (
 		<>
-			<UseTranslation />
 			<ImageSectionWithoutChange
 				title={breed.name}
 				fileUrl={mainImageUrl}
 			/>
-			<Prices id={id} type={type} />
+			<Prices published={prices} id={id} type={type} />
 
 			{!breed.isDeleted && schemas.map((schema, index) => (
 				<script

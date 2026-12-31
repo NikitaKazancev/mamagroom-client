@@ -3,8 +3,7 @@ import { readRouteParams } from '@/i18n/route-params'
 import { jsonLd } from '@/utils/json-ld'
 import { masterApi } from '@/api/master/master.api'
 import { Cards } from '@/components/cards/cards'
-import { UseTranslation } from '@/components/use-translation/use-translation'
-import { getRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/viewer.server'
 import { MainImageSection } from '@/modules/main-image-section/main-image-section'
 import { buildMetadata, generalPageData } from '@/utils/page-data'
 import { Metadata, ResolvingMetadata } from 'next'
@@ -36,10 +35,7 @@ const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: 
 	})
 	const masters = await masterApi.findMany({
 		language: params.locale,
-		isDeleted:
-			roles.masterDelete || roles.masterPut || roles.masterPost
-				? undefined
-				: false,
+		isDeleted: roles.masterPut || roles.masterDelete ? undefined : false,
 	})
 
 	const pageUrl = publicUrl(params.locale, 'masters')
@@ -69,7 +65,7 @@ const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: 
 			'@context': 'https://schema.org',
 			'@type': 'ItemList',
 			name: constants.mastersPage_valuesTitle,
-			itemListElement: masters.map(master => ({
+			itemListElement: masters.filter(master => !master.isDeleted).map(master => ({
 				'@type': 'ListItem',
 				name: `${master.name} (${master.position})`,
 				description: master.description,
@@ -80,7 +76,6 @@ const MastersPage = async ({ params: routeParams }: { params: Promise<{ locale: 
 
 	return (
 		<>
-			<UseTranslation />
 			<MainImageSection
 				titleData={{
 					language: params.locale,

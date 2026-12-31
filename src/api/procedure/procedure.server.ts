@@ -1,49 +1,20 @@
 'use server'
 
-import { objectFromFormData } from '@/utils/functions'
-import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from '../request'
-import { procedureApi, ProcedureDto } from './procedure.api'
+import { changeItem } from '../mutate'
+import type { ProcedureDto } from './procedure.api'
 
-export const postProcedure = async (
-	formData: FormData,
-	permanentData: ProcedureDto
-) => {
-	const data = objectFromFormData(formData)
-
-	const res = await procedureApi.post({ ...permanentData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.procedures)
-
-	return res
+export async function postProcedure(form: FormData, data: ProcedureDto) {
+	return changeItem('procedure', 'POST', undefined, { ...data, ...Object.fromEntries(form) })
 }
 
-export const putProcedure = async (formData: FormData, data: ProcedureDto) => {
-	if (!data.id) return
-	const res = await procedureApi.put(data.id, {
-		...data,
-		...objectFromFormData(formData),
-	})
-	if (res) {
-		updateTag(REVALIDATE_TAGS.procedures)
-		updateTag(REVALIDATE_TAGS.prices)
-	}
-	return res
+export async function putProcedure(form: FormData, data: ProcedureDto) {
+	return changeItem('procedure', 'PUT', data?.id, { ...data, ...Object.fromEntries(form) })
 }
-export const deleteProcedure = async (id: string) => {
-	const result = await procedureApi.delete(id)
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.procedures)
-	updateTag(REVALIDATE_TAGS.prices)
-	return true
+
+export async function deleteProcedure(id: string) {
+	return changeItem('procedure', 'DELETE', id)
 }
-export const recoverProcedure = async (data: ProcedureDto) => {
-	if (!data.id) return false
-	const result = await procedureApi.put(data.id, {
-		...data,
-		isDeleted: false,
-	})
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.procedures)
-	updateTag(REVALIDATE_TAGS.prices)
-	return true
+
+export async function recoverProcedure(data: ProcedureDto) {
+	return changeItem('procedure', 'PUT', data?.id, { ...data, isDeleted: false })
 }

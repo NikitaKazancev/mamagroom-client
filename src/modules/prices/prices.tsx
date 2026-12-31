@@ -1,8 +1,8 @@
-import { priceApi } from '@/api/price/price.api'
+import { priceApi, type Price } from '@/api/price/price.api'
 import { procedureApi } from '@/api/procedure/procedure.api'
 import { SettingsPriceForm } from '@/components/settings/prices/prices-form'
 import { LINKS } from '@/constants/links.constants'
-import { getLanguage, getRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/viewer.server'
 import { Link } from '@/i18n/routing'
 import { Layout } from '@/ui/layout/layout'
 import { Section } from '@/ui/section/section'
@@ -12,21 +12,19 @@ import { Table } from '../table/table'
 import styles from './prices.module.scss'
 
 export const Prices = async ({
+	published,
 	id,
 	type,
 }: {
 	id: string
+	published: Price[]
 	type: 'dogs' | 'cats'
 }) => {
 	const roles = await getRoles()
 	const language = await getLanguage()
-	const prices = await priceApi.findMany({
-		breedId: id,
-		isDeleted:
-			roles.priceDelete || roles.pricePut || roles.pricePost
-				? undefined
-				: false,
-	})
+	const prices = roles.pricePut || roles.priceDelete
+		? await priceApi.findMany({ breedId: id })
+		: published
 	const procedures =
 		roles.pricePost || roles.pricePut
 			? await procedureApi.findMany({ language, isDeleted: false })

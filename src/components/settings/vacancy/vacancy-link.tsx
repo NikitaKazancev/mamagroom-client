@@ -1,7 +1,7 @@
 'use server'
 
 import { VacancyDto } from '@/api/vacancy/vacancy.api'
-import { getRoles } from '@/context/my-server-context'
+import { getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsVacancyForm } from './vacancy-form'
 

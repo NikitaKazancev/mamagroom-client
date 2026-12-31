@@ -1,5 +1,5 @@
 import { ConstantDto } from '@/api/constant/constant.types'
-import { getLanguage, getRoles } from '@/context/my-server-context'
+import { getLanguage, getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsFormType } from '@/modules/settings/utils/store'
 import { SettingsConstantForm } from './settings-constant-form'

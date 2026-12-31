@@ -1,5 +1,5 @@
 import { MainSliderDto } from '@/api/main-slider/main-slider.api'
-import { useMyContext } from '@/context/my-context'
+import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
 import { SettingsMainSliderForm } from './main-slider-form'
 
@@ -14,7 +14,7 @@ export const SettingsMainSlider = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	const roles = useMyContext().roles
+	const roles = useViewer().roles
 	if (!roles.mainSliderPut && !roles.mainSliderDelete) return null
 
 	return (

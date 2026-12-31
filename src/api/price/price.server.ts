@@ -1,41 +1,20 @@
 'use server'
 
-import { objectFromFormData } from '@/utils/functions'
-import { updateTag } from 'next/cache'
-import { REVALIDATE_TAGS } from '../request'
-import { priceApi, PriceDto } from './price.api'
+import { changeItem } from '../mutate'
+import type { PriceDto } from './price.api'
 
-export const postPrice = async (
-	formData: FormData,
-	permanentData: PriceDto
-) => {
-	const data = objectFromFormData(formData)
-
-	const res = await priceApi.post({ ...permanentData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.prices)
-
-	return res
+export async function postPrice(form: FormData, data: PriceDto) {
+	return changeItem('price', 'POST', undefined, { ...data, ...Object.fromEntries(form) })
 }
 
-export const putPrice = async (formData: FormData, initialData: PriceDto) => {
-	const data = objectFromFormData(formData)
-
-	const res = await priceApi.put(initialData.id, { ...initialData, ...data })
-	if (res) updateTag(REVALIDATE_TAGS.prices)
-
-	return res
+export async function putPrice(form: FormData, data: PriceDto) {
+	return changeItem('price', 'PUT', data?.id, { ...data, ...Object.fromEntries(form) })
 }
 
-export const deletePrice = async (id: string) => {
-	const result = await priceApi.delete(id)
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.prices)
-	return true
+export async function deletePrice(id: string) {
+	return changeItem('price', 'DELETE', id)
 }
 
-export const recoverPrice = async (data: PriceDto) => {
-	const result = await priceApi.put(data.id, { ...data, isDeleted: false })
-	if (!result) return false
-	updateTag(REVALIDATE_TAGS.prices)
-	return true
+export async function recoverPrice(data: PriceDto) {
+	return changeItem('price', 'PUT', data?.id, { ...data, isDeleted: false })
 }
