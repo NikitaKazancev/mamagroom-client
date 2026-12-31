@@ -35,9 +35,6 @@
 		}
 	}
 
-	.settings {
-		@apply left-auto translate-y-0 right-0 -top-4;
-	}
 }
 
 @media screen and (max-width: 1360px) {
@@ -63,6 +60,33 @@
 			&.dropDown {
 				@apply hidden;
 			}
+		}
+	}
+}
+
+.manage {
+	@apply relative self-center text-sm;
+	summary { @apply cursor-pointer whitespace-nowrap; }
+	ul {
+		@apply absolute rounded-md bg-white text-black shadow-lg overflow-auto p-3;
+		z-index: 3;
+		right: 0;
+		top: 100%;
+		width: min(20rem, 85vw);
+		max-height: 48dvh;
+	}
+	li { @apply flex items-center justify-between py-2 gap-3; }
+	span { overflow-wrap: anywhere; }
+	.controls { position: static; transform: none; flex-shrink: 0; }
+}
+
+@media (max-width: 1360px) {
+	.navbar.light {
+		@apply flex-col items-center;
+		.addItem { position: static; transform: none; line-height: 1; }
+		.manage {
+			color: white;
+			ul { position: static; max-height: 32dvh; }
 		}
 	}
 }

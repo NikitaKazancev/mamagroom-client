@@ -12,7 +12,7 @@ import { Footer } from '@/modules/footer/footer'
 import { FullTransparentBlock } from '@/modules/full-transparent-block/full-transparent-block'
 import { Header } from '@/modules/header/header'
 import { Reviews } from '@/modules/reviews/reviews'
-import { SettingsForm } from '@/modules/settings/form/settings-form'
+import { EditorProvider } from '@/modules/settings/editor-provider'
 import { MyToaster } from '@/ui/toaster/my-toaster'
 import { Metadata, Viewport } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
@@ -158,13 +158,14 @@ export default async function RootLayout({
 							reviews={reviews}
 						/>
 
-						<Header translations={{ book: t('book') }} navLinks={navLinks} />
-						<SettingsForm />
-						<main>
-							{children}
-							<Reviews constants={reviewsConstants} reviews={reviews} />
-						</main>
-						<Footer />
+						<EditorProvider>
+							<Header translations={{ book: t('book') }} navLinks={navLinks} />
+							<main>
+								{children}
+								<Reviews constants={reviewsConstants} reviews={reviews} />
+							</main>
+							<Footer />
+						</EditorProvider>
 					</ViewerProvider>
 				</NextIntlClientProvider>
 			</body>

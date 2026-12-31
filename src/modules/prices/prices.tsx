@@ -1,6 +1,5 @@
 import { priceApi, type Price } from '@/api/price/price.api'
 import { procedureApi } from '@/api/procedure/procedure.api'
-import { SettingsPriceForm } from '@/components/settings/prices/prices-form'
 import { LINKS } from '@/constants/links.constants'
 import { getLanguage, getRoles } from '@/context/viewer.server'
 import { Link } from '@/i18n/routing'
@@ -84,7 +83,6 @@ export const Prices = async ({
 								time: 60,
 							}}
 							type='price'
-							Component={SettingsPriceForm}
 							className={styles.addItem}
 							procedures={procedures}
 							formTitle='Добавление цены'

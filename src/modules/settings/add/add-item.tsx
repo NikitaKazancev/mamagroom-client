@@ -1,71 +1,55 @@
 'use client'
 
-import { HeaderNavbarLink } from '@/api/header-navbar-link/header-navbar-link.api'
-import { Procedure } from '@/api/procedure/procedure.api'
+import type { Item } from '../editor'
+import { useOpenEditor } from '../editor-provider'
 import { useViewer } from '@/context/viewer'
-import useSettingsStore, {
-	SettingsFormComponent,
-	SettingsFormData,
-	SettingsFormType,
-} from '@/modules/settings/utils/store'
+import type { Role } from '@/api/user/user.types'
 import classNames from 'classnames'
 import styles from './add-item.module.scss'
 
-export const AddItem = ({
-	Component,
-	type,
-	headerNavbarLinks,
-	procedures,
-	data,
-	className,
-	formTitle,
-	theme = 'dark',
-}: {
-	Component: SettingsFormComponent
-	type: SettingsFormType
-	headerNavbarLinks?: HeaderNavbarLink[]
-	procedures?: Procedure[]
-	data: SettingsFormData
-	className?: string
-	formTitle: string
-	theme?: 'light' | 'dark'
-}) => {
-	const { show } = useSettingsStore()
+const permissions = {
+	'breed': 'breedPost',
+	'price': 'pricePost',
+	'procedure': 'procedurePost',
+	'review': 'reviewPost',
+	'vacancy': 'vacancyPost',
+	'master': 'masterPost',
+	'value': 'valuePost',
+	'main-slider': 'mainSliderPost',
+	'header-navbar-link': 'headerNavbarLinkPost',
+} as const satisfies Record<Item['type'], Role>
 
-	const myContextData = useViewer()
-	const roles = myContextData.roles
-	const language = myContextData.language
+type NewItem<T> = T extends { data: infer D extends { language: string } }
+	? Omit<T, 'data'> & { data: Omit<D, 'language'> }
+	: T
 
-	if (type === 'breed' && !roles.breedPost) return null
-	if (type === 'price' && !roles.pricePost) return null
-	if (type === 'value' && !roles.valuePost) return null
-	if (type === 'master' && !roles.masterPost) return null
-	if (type === 'procedure' && !roles.procedurePost) return null
-	if (type === 'vacancy' && !roles.vacancyPost) return null
-	if (type === 'header-navbar-link' && !roles.headerNavbarLinkPost)
-		return null
-	if (type === 'main-slider' && !roles.mainSliderPost) return null
-	if (type === 'file' && !roles.filePostPut) return null
-	if (type === 'review' && !roles.reviewPost) return null
+type Props = NewItem<Item> & { className?: string; formTitle: string; theme?: 'light' | 'dark' }
 
-	const handleClick = () => {
-		show({
-			type,
-			Component,
-			headerNavbarLinks,
-			procedures,
-			data: data ? { ...data, language } : undefined,
-			method: 'post',
-			formTitle,
-		})
+export function AddItem(props: Props) {
+	const { roles, language } = useViewer()
+	const open = useOpenEditor()
+	if (!roles[permissions[props.type]]) return null
+
+	function show() {
+		switch (props.type) {
+			case 'breed': return open({ ...props, data: { ...props.data, language } })
+			case 'procedure': return open({ ...props, data: { ...props.data, language } })
+			case 'vacancy': return open({ ...props, data: { ...props.data, language } })
+			case 'master': return open({ ...props, data: { ...props.data, language } })
+			case 'value': return open({ ...props, data: { ...props.data, language } })
+			case 'header-navbar-link': return open({ ...props, data: { ...props.data, language } })
+			default: open(props)
+		}
 	}
 
 	return (
 		<button
 			type='button'
-			aria-label={formTitle}
-			className={classNames(styles.add, className, styles[theme])}
-			onClick={handleClick}
+			data-editor
+			aria-haspopup='dialog'
+			aria-label={props.formTitle}
+			className={classNames(styles.add, props.className, styles[props.theme ?? 'dark'])}
+			onClick={show}
 		>
 			+
 		</button>

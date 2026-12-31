@@ -1,56 +1,35 @@
-'use client'
-
-import { AuthDto } from '@/api/auth/auth.api'
-import { Input } from '@/ui/input/input'
+import { useRef } from 'react'
 import ReCAPTCHA from 'react-google-recaptcha'
-import { SettingFormSetData, SettingsFormData } from '../settings/utils/store'
+import { login } from '@/api/auth/auth.server'
+import { Input } from '@/ui/input/input'
+import { SettingsForm } from '../settings/form/settings-form'
+import { AuthFormBtns } from './auth-form-btns'
 import styles from './auth-form.module.scss'
 
-export const AuthForm = ({
-	data,
-	setData,
-}: {
-	data: SettingsFormData
-	setData: SettingFormSetData
-}) => {
-	if (!data) {
-		data = {
-			email: '',
-			password: '',
-		}
-	}
-	const localData = data as AuthDto
-
-	const onChange = (e: any) => {
-		setData({ ...localData, [e.target.name]: e.target.value })
-	}
-
-	const recaptchaKey = '6LdeucAqAAAAAI-7CwmII_NzojrXyUWqRS7TEfJb'
-
+export function AuthForm() {
+	const captcha = useRef<ReCAPTCHA>(null)
 	return (
-		<>
-			<Input
-				name='email'
-				onChange={onChange}
-				title='Email'
-				required
-				type='email'
-				value={localData.email}
-			/>
-			<Input
-				name='password'
-				onChange={onChange}
-				title='Password'
-				required
-				type='password'
-				value={localData.password}
-			/>
+		<SettingsForm
+			save={async form => {
+				try {
+					return await login(form)
+				} finally {
+					captcha.current?.reset()
+				}
+			}}
+			onFailure={error => [400, 401, 403].includes(error.status) ? 'Проверьте данные для входа и капчу.' : undefined}
+			actions={<AuthFormBtns />}
+			submitLabel='Войти'
+			success='Авторизация прошла успешно'
+		>
+			<Input name='email' title='Email' required type='email' autoComplete='username' />
+			<Input name='password' title='Пароль' required type='password' autoComplete='current-password' />
 			<ReCAPTCHA
-				size='normal'
-				sitekey={recaptchaKey}
+				ref={captcha}
+				sitekey='6LdeucAqAAAAAI-7CwmII_NzojrXyUWqRS7TEfJb'
 				theme='light'
 				className={styles.recaptcha}
 			/>
-		</>
+		</SettingsForm>
 	)
 }

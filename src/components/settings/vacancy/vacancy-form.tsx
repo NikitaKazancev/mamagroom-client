@@ -1,59 +1,17 @@
-'use client'
-
-import { VacancyDto } from '@/api/vacancy/vacancy.api'
-import {
-	SettingFormSetData,
-	SettingsFormData,
-} from '@/modules/settings/utils/store'
+import { postVacancy, putVacancy } from '@/api/vacancy/vacancy.server'
+import type { Fields } from '@/modules/settings/editor'
+import { SettingsForm } from '@/modules/settings/form/settings-form'
 import { Input } from '@/ui/input/input'
 import { TextArea } from '@/ui/textarea/textarea'
-import { useId } from 'react'
 
-export const SettingsVacancyForm = ({
-	data,
-	setData,
-}: {
-	data: SettingsFormData
-	setData: SettingFormSetData
-}) => {
-	const id = useId()
-
-	if (!data) return
-	const localData = data as VacancyDto
-
-	const onChange = (e: any) => {
-		if (e.target) {
-			setData({ ...localData, [e.target.name]: e.target.value })
-		} else {
-			setData({ ...localData, [e.name]: e.value })
-		}
-	}
-
+export function SettingsVacancyForm({ data }: Fields<'vacancy'>) {
 	return (
-		<>
-			<Input
-				name='name'
-				title='Название'
-				value={localData.name}
-				onChange={onChange}
-				required
-			/>
-			<TextArea
-				name='description'
-				title='Описание'
-				value={localData.description}
-				onChange={onChange}
-				required
-				id={id}
-			/>
-			<Input
-				name='link'
-				title='Ссылка'
-				value={localData.link}
-				onChange={onChange}
-				required
-			/>
-			<Input name='language' title='' value={localData.language} invisible />
-		</>
+		<SettingsForm
+			save={form => data.id ? putVacancy(form, data) : postVacancy(form, data)}
+		>
+			<Input name='name' title='Название' defaultValue={data.name} required />
+			<TextArea name='description' title='Описание' defaultValue={data.description} required />
+			<Input name='link' title='Ссылка' defaultValue={data.link} required />
+		</SettingsForm>
 	)
 }

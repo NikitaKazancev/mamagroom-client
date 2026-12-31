@@ -28,7 +28,7 @@ export const Header = ({ translations, navLinks }: Props) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 
 	const toggleMenu = (e: MouseEvent<HTMLElement>) => {
-		if (isSettingElem(e.target as HTMLElement, styles.navbar)) return
+		if (isSettingElem(e.target as HTMLElement)) return
 		setIsMenuOpen(prev => !prev)
 	}
 

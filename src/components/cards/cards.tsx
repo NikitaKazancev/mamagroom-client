@@ -5,7 +5,6 @@ import { SectionTitle } from '@/ui/section-title/section-title'
 import { Section } from '@/ui/section/section'
 import Image from 'next/image'
 import { SettingsConstant } from '../settings/constant/settings-constant'
-import { SettingsMasterForm } from '../settings/master/master-form'
 import { SettingsMaster } from '../settings/master/master-link'
 import styles from './cards.module.scss'
 
@@ -67,7 +66,6 @@ export const Cards = ({ data, title }: Props) => {
 						description: '',
 					}}
 					type='master'
-					Component={SettingsMasterForm}
 					className={styles.addItem}
 					formTitle='Добавление мастера'
 				/>

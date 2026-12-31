@@ -2,7 +2,6 @@ import type { FullConstantName } from '@/api/constant/constant.types'
 import type { Review } from '@/api/review/review.api'
 import { RatingInStars } from '@/components/ratings-in-stars/rating-in-stars'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
-import { SettingsReviewForm } from '@/components/settings/review/review-form'
 import { SettingsReview } from '@/components/settings/review/review-link'
 import { LINKS } from '@/constants/links.constants'
 import { getLanguage, getRoles } from '@/context/viewer.server'
@@ -252,11 +251,12 @@ export const Reviews = async ({ constants, reviews }: {
 				<AddItem
 					data={{
 						id: '',
+						name: '',
+						description: '',
 						rating: 5,
 						date: new Date(),
 					}}
 					type='review'
-					Component={SettingsReviewForm}
 					className={styles.addItem}
 					formTitle='Добавление отзыва'
 				/>

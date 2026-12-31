@@ -1,45 +1,16 @@
-'use client'
-
-import { ProcedureDto } from '@/api/procedure/procedure.api'
-import {
-	SettingFormSetData,
-	SettingsFormData,
-} from '@/modules/settings/utils/store'
+import { postProcedure, putProcedure } from '@/api/procedure/procedure.server'
+import type { Fields } from '@/modules/settings/editor'
+import { SettingsForm } from '@/modules/settings/form/settings-form'
 import { Input } from '@/ui/input/input'
+import { TextArea } from '@/ui/textarea/textarea'
 
-export const SettingsProcedureForm = ({
-	data,
-	setData,
-}: {
-	data: SettingsFormData
-	setData: SettingFormSetData
-}) => {
-	if (!data) return
-	const localData = data as ProcedureDto
-
-	const onChange = (e: any) => {
-		if (e.target) {
-			setData({ ...localData, [e.target.name]: e.target.value })
-		} else {
-			setData({ ...localData, [e.name]: e.value })
-		}
-	}
-
+export function SettingsProcedureForm({ data }: Fields<'procedure'>) {
 	return (
-		<>
-			<Input
-				name='name'
-				onChange={onChange}
-				title='Название'
-				required
-				value={localData.name}
-			/>
-			<Input
-				name='description'
-				title='Описание'
-				value={localData.description ?? ''}
-				onChange={onChange}
-			/>
-		</>
+		<SettingsForm
+			save={form => data.id ? putProcedure(form, data) : postProcedure(form, data)}
+		>
+			<Input name='name' title='Название' defaultValue={data.name} required />
+			<TextArea name='description' title='Описание' defaultValue={data.description} />
+		</SettingsForm>
 	)
 }

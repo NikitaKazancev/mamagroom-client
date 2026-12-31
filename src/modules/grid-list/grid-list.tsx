@@ -67,7 +67,7 @@ export const GridList = ({ content, className }: Props) => {
 		const elems = ul.current?.querySelectorAll('li')
 		if (!elems) return
 
-		if (isSettingElem(target as HTMLElement, styles.item)) return
+		if (isSettingElem(target as HTMLElement)) return
 
 		const activeIndex = activeItemIndex()
 

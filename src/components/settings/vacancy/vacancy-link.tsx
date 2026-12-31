@@ -3,7 +3,6 @@
 import { VacancyDto } from '@/api/vacancy/vacancy.api'
 import { getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsVacancyForm } from './vacancy-form'
 
 export const SettingsVacancy = async ({
 	data,
@@ -21,7 +20,6 @@ export const SettingsVacancy = async ({
 
 	return (
 		<Settings
-			Component={SettingsVacancyForm}
 			iconClassname={iconClassname}
 			type='vacancy'
 			data={data}

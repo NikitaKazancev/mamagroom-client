@@ -1,7 +1,6 @@
 import { BreedDto } from '@/api/breed/breed.api'
 import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsBreedForm } from './breeds-form'
 
 export const SettingsBreed = ({
 	data,
@@ -19,7 +18,6 @@ export const SettingsBreed = ({
 
 	return (
 		<Settings
-			Component={SettingsBreedForm}
 			iconClassname={iconClassname}
 			type='breed'
 			data={data}

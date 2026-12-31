@@ -1,17 +1,13 @@
-'use client'
-
-import { ExternalPath } from '@/api/file/file.api'
-import { SettingsFormData } from '@/modules/settings/utils/store'
+import { postFile } from '@/api/file/file.server'
+import type { Fields } from '@/modules/settings/editor'
+import { SettingsForm } from '@/modules/settings/form/settings-form'
 import { Input } from '@/ui/input/input'
 
-export const SettingsFileForm = ({ data }: { data: SettingsFormData }) => {
-	if (!data) return null
-	const localData = data as { path: ExternalPath }
-
+export function SettingsFileForm({ data }: Fields<'file'>) {
 	return (
-		<>
-			<Input name='file' title='File' required type='file' />
-			<Input name='path' title='' value={localData.path} invisible />
-		</>
+		<SettingsForm save={postFile} image='required'>
+			<Input type='file' name='file' title='Изображение' required />
+			<input type='hidden' name='path' value={data.path} />
+		</SettingsForm>
 	)
 }

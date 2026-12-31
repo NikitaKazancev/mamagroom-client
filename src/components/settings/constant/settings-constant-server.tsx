@@ -1,8 +1,7 @@
 import { ConstantDto } from '@/api/constant/constant.types'
 import { getLanguage, getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsFormType } from '@/modules/settings/utils/store'
-import { SettingsConstantForm } from './settings-constant-form'
+import { ConstantKind } from '@/modules/settings/editor'
 
 export const SettingsConstantServer = async ({
 	children,
@@ -17,7 +16,7 @@ export const SettingsConstantServer = async ({
 	title: string
 	data: ConstantDto
 	iconClassname?: string
-	type: SettingsFormType
+	type: ConstantKind
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
@@ -30,8 +29,7 @@ export const SettingsConstantServer = async ({
 			{children}
 			{(create ? roles.constantPost : roles.constantPut) && (
 				<Settings
-					Component={SettingsConstantForm}
-					componentProps={{ title }}
+					title={title}
 					iconClassname={iconClassname}
 					type={type}
 					data={{ ...data, language, create, value: data.value ?? '' }}

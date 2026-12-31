@@ -1,48 +1,15 @@
-'use client'
-
-import { MainSliderDto } from '@/api/main-slider/main-slider.api'
-import {
-	SettingFormSetData,
-	SettingsFormData,
-} from '@/modules/settings/utils/store'
+import { postMainSlider, putMainSlider } from '@/api/main-slider/main-slider.server'
+import type { Fields } from '@/modules/settings/editor'
+import { SettingsForm } from '@/modules/settings/form/settings-form'
 import { Input } from '@/ui/input/input'
 
-export const SettingsMainSliderForm = ({
-	data,
-	setData,
-	method,
-}: {
-	data: SettingsFormData
-	setData: SettingFormSetData
-	method?: 'post' | 'put'
-}) => {
-	if (!data) return
-	const localData = data as MainSliderDto
-
-	const onChange = (e: any) => {
-		if (e.target) {
-			setData({ ...localData, [e.target.name]: e.target.value })
-		} else {
-			setData({ ...localData, [e.name]: e.value })
-		}
-	}
-
+export function SettingsMainSliderForm({ data }: Fields<'main-slider'>) {
 	return (
-		<>
-			<Input
-				name='order'
-				onChange={onChange}
-				title='Порядок'
-				type='number'
-				value={localData.order}
-				required={method === 'put'}
-			/>
-			<Input
-				name='file'
-				title='File'
-				type='file'
-				required={method === 'post'}
-			/>
-		</>
+		<SettingsForm image={data.id ? 'optional' : 'required'}
+			save={form => data.id ? putMainSlider(form, data) : postMainSlider(form)}
+		>
+			<Input name='order' title='Порядок' type='number' min={0} max={2147483646} defaultValue={data.order} required={!!data.id} />
+			<Input name='file' title='Изображение' type='file' required={!data.id} />
+		</SettingsForm>
 	)
 }

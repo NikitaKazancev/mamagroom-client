@@ -4,6 +4,7 @@ import { changeItem } from '../mutate'
 import type { ValueDto } from './values.api'
 
 export async function postValue(form: FormData) {
+	if (form.get('order') === '') form.delete('order')
 	return changeItem('value', 'POST', undefined, form)
 }
 

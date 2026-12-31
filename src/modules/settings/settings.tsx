@@ -1,240 +1,141 @@
 'use client'
+
+import { useRef, useState } from 'react'
 import { failureMessage } from '@/api/result'
 import { useViewer } from '@/context/viewer'
-import {
-	deleteProcedure,
-	recoverProcedure,
-} from '@/api/procedure/procedure.server'
-
-import { Breed } from '@/api/breed/breed.api'
 import { deleteBreed, recoverBreed } from '@/api/breed/breed.server'
-import {
-	HeaderNavbarLink,
-	HeaderNavbarLinkDto,
-} from '@/api/header-navbar-link/header-navbar-link.api'
-import {
-	deleteHeaderNavbarLink,
-	recoverHeaderNavbarLink,
-} from '@/api/header-navbar-link/header-navbar-link.server'
-import { MainSlider } from '@/api/main-slider/main-slider.api'
-import {
-	deleteMainSlider,
-	recoverMainSlider,
-} from '@/api/main-slider/main-slider.server'
-import { Master } from '@/api/master/master.api'
-import { deleteMaster, recoverMaster } from '@/api/master/master.server'
-import { Price } from '@/api/price/price.api'
 import { deletePrice, recoverPrice } from '@/api/price/price.server'
-import { Procedure } from '@/api/procedure/procedure.api'
-import { Review } from '@/api/review/review.api'
+import { deleteProcedure, recoverProcedure } from '@/api/procedure/procedure.server'
 import { deleteReview } from '@/api/review/review.server'
-import { Vacancy } from '@/api/vacancy/vacancy.api'
 import { deleteVacancy, recoverVacancy } from '@/api/vacancy/vacancy.server'
-import { ValueDto } from '@/api/values/values.api'
+import { deleteMaster, recoverMaster } from '@/api/master/master.server'
 import { deleteValue, recoverValue } from '@/api/values/values.server'
+import { deleteMainSlider, recoverMainSlider } from '@/api/main-slider/main-slider.server'
+import { deleteHeaderNavbarLink, recoverHeaderNavbarLink } from '@/api/header-navbar-link/header-navbar-link.server'
 import { useRouter } from '@/i18n/routing'
-import useSettingsStore, {
-	SettingsFormComponent,
-	SettingsFormData,
-	SettingsFormType,
-} from '@/modules/settings/utils/store'
 import { CheckIcon } from '@/ui/icons/check/check'
 import { ExitIcon } from '@/ui/icons/exit/exit'
 import { SettingsIcon } from '@/ui/icons/settings/settings'
 import myToast from '@/utils/dynamics/toast'
 import classNames from 'classnames'
+import { useOpenEditor } from './editor-provider'
+import type { Editor, Item } from './editor'
+import type { Roles } from '@/utils/auth/auth'
 import styles from './settings.module.scss'
 
-export const isSettingElem = (elem: HTMLElement, containerClass: string) => {
-	if (!elem) return false
+export const isSettingElem = (elem: HTMLElement) => !!elem.closest('[data-editor]')
 
-	let parent = elem
-	while (
-		parent &&
-		!parent.classList.contains(containerClass) &&
-		parent !== document.body
-	) {
-		for (let i = 0; i < parent.classList.length; i++) {
-			const className = parent.classList[i]
-			if (className.startsWith('settings')) return true
-			if (className.startsWith('add-item')) return true
-		}
-		parent = parent.parentElement as HTMLElement
+function actions(item: Item, roles: Roles) {
+	switch (item.type) {
+		case 'breed':
+			return {
+				edit: roles.breedPut, remove: roles.breedDelete && deleteBreed,
+				recover: () => recoverBreed(item.data),
+			}
+		case 'price':
+			return {
+				edit: roles.pricePut, remove: roles.priceDelete && deletePrice,
+				recover: () => recoverPrice(item.data),
+			}
+		case 'procedure':
+			return {
+				edit: roles.procedurePut, remove: roles.procedureDelete && deleteProcedure,
+				recover: () => recoverProcedure(item.data),
+			}
+		case 'review':
+			return {
+				edit: roles.reviewPut, remove: roles.reviewDelete && deleteReview,
+				recover: undefined,
+			}
+		case 'vacancy':
+			return {
+				edit: roles.vacancyPut, remove: roles.vacancyDelete && deleteVacancy,
+				recover: () => recoverVacancy(item.data),
+			}
+		case 'master':
+			return {
+				edit: roles.masterPut, remove: roles.masterDelete && deleteMaster,
+				recover: () => recoverMaster(item.data),
+			}
+		case 'value':
+			return {
+				edit: roles.valuePut, remove: roles.valueDelete && deleteValue,
+				recover: () => recoverValue(item.data),
+			}
+		case 'main-slider':
+			return {
+				edit: roles.mainSliderPut, remove: roles.mainSliderDelete && deleteMainSlider,
+				recover: () => recoverMainSlider(item.data),
+			}
+		case 'header-navbar-link':
+			return {
+				edit: roles.headerNavbarLinkPut, remove: roles.headerNavbarLinkDelete && deleteHeaderNavbarLink,
+				recover: () => recoverHeaderNavbarLink(item.data),
+			}
 	}
-
-	return false
 }
 
-export const Settings = ({
-	iconClassname,
-	Component,
-	componentProps,
-	type,
-	data,
-	theme,
-	isDeleted,
-	headerNavbarLinks,
-	procedures,
-	formTitle,
-}: {
-	iconClassname?: string
-	Component: SettingsFormComponent
-	componentProps?: Record<string, any>
-	type: SettingsFormType
-	data?: SettingsFormData
-	theme?: 'light' | 'dark'
-	isDeleted?: boolean
-	headerNavbarLinks?: HeaderNavbarLink[]
-	procedures?: Procedure[]
-	formTitle: string
-}) => {
+type Props = Editor & { iconClassname?: string; theme?: 'light' | 'dark'; isDeleted?: boolean }
+
+export function Settings(props: Props) {
+	const { iconClassname, theme, formTitle, isDeleted } = props
 	const { roles } = useViewer()
-	const { show } = useSettingsStore()
+	const open = useOpenEditor()
 	const router = useRouter()
+	const [pending, setPending] = useState(false)
+	const busy = useRef(false)
+	const editButton = (
+		<button type='button' data-editor aria-haspopup='dialog' aria-label={formTitle}
+			disabled={pending} onClick={() => open(props)}>
+			<SettingsIcon theme={theme} />
+		</button>
+	)
 
-	const handleClick = () => {
-		show({
-			componentProps,
-			type,
-			Component,
-			data,
-			headerNavbarLinks,
-			procedures,
-			formTitle,
-			method: 'put',
-		})
-	}
-
-	const actions = {
-		breed: [
-			roles.breedPut,
-			roles.breedDelete,
-			deleteBreed,
-			() => recoverBreed(data as Breed),
-		],
-		procedure: [
-			roles.procedurePut,
-			roles.procedureDelete,
-			deleteProcedure,
-			() => recoverProcedure(data as Procedure),
-		],
-		price: [
-			roles.pricePut,
-			roles.priceDelete,
-			deletePrice,
-			() => recoverPrice(data as Price),
-		],
-		'header-navbar-link': [
-			roles.headerNavbarLinkPut,
-			roles.headerNavbarLinkDelete,
-			deleteHeaderNavbarLink,
-			() => recoverHeaderNavbarLink(data as HeaderNavbarLinkDto),
-		],
-		'main-slider': [
-			roles.mainSliderPut,
-			roles.mainSliderDelete,
-			deleteMainSlider,
-			() => recoverMainSlider(data as MainSlider),
-		],
-		value: [
-			roles.valuePut,
-			roles.valueDelete,
-			deleteValue,
-			() => recoverValue(data as ValueDto),
-		],
-		master: [
-			roles.masterPut,
-			roles.masterDelete,
-			deleteMaster,
-			() => recoverMaster(data as Master),
-		],
-		vacancy: [
-			roles.vacancyPut,
-			roles.vacancyDelete,
-			deleteVacancy,
-			() => recoverVacancy(data as Vacancy),
-		],
-		review: [roles.reviewPut, roles.reviewDelete, deleteReview, undefined],
-	} as const
-	if (!type || !(type in actions)) {
+	if (props.type === 'auth' || props.type === 'file' || 'title' in props) {
 		return (
-			<button type='button' aria-label={formTitle} onClick={handleClick}>
-				<SettingsIcon
-					className={classNames(styles.wrapper, iconClassname)}
-					theme={theme}
-				/>
+			<button type='button' data-editor aria-haspopup='dialog' aria-label={formTitle} onClick={() => open(props)}>
+				<SettingsIcon className={classNames(styles.wrapper, iconClassname)} theme={theme} />
 			</button>
 		)
 	}
-	if (!data || !('id' in data) || !data.id) return null
-	const { id } = data
-	const [canEdit, canDelete, remove, recover] =
-		actions[type as keyof typeof actions]
-	const update = async () => {
-		if (
-			!isDeleted &&
-			type === 'review' &&
-			!window.confirm('Удалить отзыв без возможности восстановления?')
-		)
-			return
-		const toast = await myToast()
-		const toastId = toast.loading(
-			isDeleted ? 'Восстановление...' : 'Удаление...'
-		)
-		const result = await (isDeleted ? recover?.() : remove(id))?.catch(() => null)
-		if (!result?.ok) {
-			toast.error(result
-				? failureMessage(result, 'Проверьте поля и обновите страницу.')
-				: 'Не удалось получить ответ сервера.', { id: toastId })
-			return
+
+	const { id } = props.data
+	if (!id) return null
+	const { edit, remove, recover } = actions(props, roles)
+	const change = isDeleted ? edit && recover : remove && (() => remove(id))
+	const permanent = props.type === 'review'
+
+	async function update() {
+		if (busy.current || !change) return
+		if (permanent && !window.confirm('Удалить отзыв без возможности восстановления?')) return
+		busy.current = true
+		setPending(true)
+		try {
+			const toast = await myToast()
+			const toastId = toast.loading(isDeleted ? 'Восстановление...' : 'Удаление...')
+			const result = await change().catch(() => null)
+			if (!result?.ok) {
+				toast.error(result ? failureMessage(result, 'Проверьте поля и обновите страницу.')
+					: 'Не удалось получить ответ сервера.', { id: toastId })
+				return
+			}
+			toast.success(isDeleted ? 'Восстановлено' : permanent ? 'Удалено' : 'Помечено на удаление', { id: toastId })
+			router.refresh()
+		} finally {
+			busy.current = false
+			setPending(false)
 		}
-		toast.success(
-			isDeleted
-				? 'Восстановлено'
-				: type === 'review'
-					? 'Удалено'
-					: 'Помечено на удаление',
-			{ id: toastId }
-		)
-		router.refresh()
 	}
+
 	return (
-		<div className={classNames(styles.wrapper, iconClassname)}>
-			{isDeleted
-				? canEdit &&
-					recover && (
-						<button
-							type='button'
-							aria-label={
-								'Восстановить • ' +
-								formTitle.replace(/^Изменение /i, '')
-							}
-							onClick={update}
-						>
-							<CheckIcon theme={theme} />
-						</button>
-					)
-				: canDelete && (
-						<button
-							type='button'
-							aria-label={
-								'Удалить • ' +
-								formTitle.replace(/^Изменение /i, '')
-							}
-							onClick={update}
-						>
-							<ExitIcon theme={theme} />
-						</button>
-					)}
-			{!isDeleted && canEdit && (
-				<button
-					type='button'
-					aria-label={formTitle}
-					onClick={handleClick}
-				>
-					<SettingsIcon theme={theme} />
+		<div data-editor className={classNames(styles.wrapper, iconClassname)}>
+			{change && (
+				<button type='button' disabled={pending} onClick={update}
+					aria-label={(isDeleted ? 'Восстановить • ' : 'Удалить • ') + formTitle.replace(/^Изменение /i, '')}>
+					{isDeleted ? <CheckIcon theme={theme} /> : <ExitIcon theme={theme} />}
 				</button>
 			)}
+			{!isDeleted && edit && editButton}
 		</div>
 	)
 }

@@ -1,48 +1,22 @@
-import classNames from 'classnames'
+import { useId, type ComponentPropsWithoutRef } from 'react'
 import styles from './select.module.scss'
 
-type Props = {
+type Props = ComponentPropsWithoutRef<'select'> & {
 	name: string
 	title: string
-	options: {
-		name: string
-		value: string
-	}[]
-	className?: string
-	required?: boolean
-	value?: string
-	id: string
-	onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void
+	options: { name: string; value: string }[]
+	empty?: string
 }
 
-export const Select = ({
-	name,
-	options,
-	className,
-	title,
-	required,
-	value = '',
-	onChange,
-	id,
-}: Props) => {
+export function Select({ title, options, empty = 'Выберите…', ...props }: Props) {
+	const id = useId()
 	return (
-		<div className={classNames(styles.wrapper, className)}>
+		<div className={styles.wrapper}>
 			<label htmlFor={id}>{title}</label>
-			<select
-				name={name}
-				className={styles.select}
-				id={id}
-				required={required}
-				value={value}
-				onChange={onChange}
-				aria-label={title}
-				aria-required={required}
-			>
-				<option value=''>Выберите:</option>
+			<select {...props} className={styles.select} id={id}>
+				<option value=''>{empty}</option>
 				{options.map(({ name, value }) => (
-					<option key={name} value={value}>
-						{name}
-					</option>
+					<option key={value} value={value}>{name}</option>
 				))}
 			</select>
 		</div>

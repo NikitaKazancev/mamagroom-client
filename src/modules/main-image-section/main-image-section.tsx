@@ -1,7 +1,6 @@
 import { ConstantDto } from '@/api/constant/constant.types'
 import { ExternalPath } from '@/api/file/file.api'
 import { SettingsConstant } from '@/components/settings/constant/settings-constant'
-import { SettingsFileForm } from '@/components/settings/file/settings-file-form'
 import { getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
 import { Layout } from '@/ui/layout/layout'
@@ -43,7 +42,6 @@ export const MainImageSection = async ({
 			)}
 			{roles.filePostPut && (
 				<Settings
-					Component={SettingsFileForm}
 					iconClassname={styles.settings}
 					type='file'
 					theme='light'

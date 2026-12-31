@@ -3,7 +3,6 @@
 import { ReviewDto } from '@/api/review/review.api'
 import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsReviewForm } from './review-form'
 
 export const SettingsReview = ({
 	data,
@@ -21,7 +20,6 @@ export const SettingsReview = ({
 
 	return (
 		<Settings
-			Component={SettingsReviewForm}
 			iconClassname={iconClassname}
 			type='review'
 			data={data}

@@ -1,5 +1,5 @@
 import { ConstantDto } from '@/api/constant/constant.types'
-import { SettingsFormType } from '@/modules/settings/utils/store'
+import { ConstantKind } from '@/modules/settings/editor'
 import { SettingsConstantServer } from './settings-constant-server'
 
 export const SettingsConstant = (props: {
@@ -7,7 +7,7 @@ export const SettingsConstant = (props: {
 	title: string
 	data: ConstantDto
 	iconClassname?: string
-	type: SettingsFormType
+	type: ConstantKind
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {

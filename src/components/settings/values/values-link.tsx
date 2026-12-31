@@ -2,7 +2,6 @@
 
 import { ValueDto } from '@/api/values/values.api'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsValueForm } from './values-form'
 import { useViewer } from '@/context/viewer'
 
 export const SettingsValue = ({
@@ -21,7 +20,6 @@ export const SettingsValue = ({
 
 	return (
 		<Settings
-			Component={SettingsValueForm}
 			iconClassname={iconClassname}
 			type='value'
 			data={data}

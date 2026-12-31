@@ -1,67 +1,18 @@
-'use client'
-
-import { ReviewDto } from '@/api/review/review.api'
-import {
-	SettingFormSetData,
-	SettingsFormData,
-} from '@/modules/settings/utils/store'
+import { postReview, putReview } from '@/api/review/review.server'
+import type { Fields } from '@/modules/settings/editor'
+import { SettingsForm } from '@/modules/settings/form/settings-form'
 import { Input } from '@/ui/input/input'
 import { TextArea } from '@/ui/textarea/textarea'
-import { useId } from 'react'
 
-export const SettingsReviewForm = ({
-	data,
-	setData,
-}: {
-	data: SettingsFormData
-	setData: SettingFormSetData
-}) => {
-	const id = useId()
-
-	if (!data) return
-	const localData = data as ReviewDto
-
-	const onChange = (e: any) => {
-		if (e.target) {
-			setData({ ...localData, [e.target.name]: e.target.value })
-		} else {
-			setData({ ...localData, [e.name]: e.value })
-		}
-	}
-
+export function SettingsReviewForm({ data }: Fields<'review'>) {
 	return (
-		<>
-			<Input
-				name='name'
-				title='Имя пользователя'
-				value={localData.name}
-				onChange={onChange}
-				required
-			/>
-			<Input
-				name='date'
-				title='Дата отзыва'
-				type='date'
-				value={localData.date}
-				onChange={onChange}
-				required
-			/>
-			<Input
-				name='rating'
-				title='Оценка от 1 до 5'
-				type='number'
-				value={localData.rating}
-				onChange={onChange}
-				required
-			/>
-			<TextArea
-				name='description'
-				title='Описание'
-				value={localData.description}
-				onChange={onChange}
-				required
-				id={id}
-			/>
-		</>
+		<SettingsForm
+			save={form => data.id ? putReview(form, data) : postReview(form, data)}
+		>
+			<Input name='name' title='Имя пользователя' defaultValue={data.name} required />
+			<Input name='date' title='Дата отзыва' type='date' defaultValue={data.date.toISOString().slice(0, 10)} required />
+			<Input name='rating' title='Оценка от 1 до 5' type='number' min={1} max={5} defaultValue={data.rating} required />
+			<TextArea name='description' title='Описание' defaultValue={data.description} required />
+		</SettingsForm>
 	)
 }

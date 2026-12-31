@@ -4,9 +4,7 @@ import type { Procedure } from '@/api/procedure/procedure.api'
 import { SettingsProcedure } from '@/components/settings/procedure/procedure-link'
 import { useViewer } from '@/context/viewer'
 import { Breed } from '@/api/breed/breed.api'
-import { SettingsBreedForm } from '@/components/settings/breeds/breeds-form'
 import { SettingsBreed } from '@/components/settings/breeds/breeds-link'
-import { SettingsProcedureForm } from '@/components/settings/procedure/procedure-form'
 import { breedPath } from '@/i18n/public-routes'
 import { Link } from '@/i18n/routing'
 import { Input } from '@/ui/input/input'
@@ -82,10 +80,6 @@ export const BreedsClient = ({
 		[filteredBreeds]
 	)
 
-	const onSearch = (e: any) => {
-		setSearch(e.target.value)
-	}
-
 	let filters = undefined
 	if (type === 'dogs' || roles.breedPost || roles.procedurePost) {
 		filters = (
@@ -111,12 +105,11 @@ export const BreedsClient = ({
 						)}
 					<AddItem
 						type='breed'
-						Component={SettingsBreedForm}
 						data={{
 							id: '',
 							name: '',
 							type: type === 'dogs' ? 'smallDog' : 'cat',
-							language,
+
 						}}
 						formTitle='Добавление породы'
 					/>
@@ -124,7 +117,6 @@ export const BreedsClient = ({
 				<div className={styles.right}>
 					<AddItem
 						type='procedure'
-						Component={SettingsProcedureForm}
 						data={{
 							id: '',
 							name: '',
@@ -136,7 +128,7 @@ export const BreedsClient = ({
 						name='search'
 						title={`${translations.search}:`}
 						value={search}
-						onChange={onSearch}
+						onChange={event => setSearch(event.target.value)}
 						theme='main'
 						placeholder={translations.searchPlaceholder}
 					/>

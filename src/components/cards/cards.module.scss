@@ -5,6 +5,7 @@
 
 .card {
 	@apply w-64 relative;
+	overflow-wrap: anywhere;
 
 	.imgWrapper {
 		@apply relative h-80 w-full overflow-hidden;

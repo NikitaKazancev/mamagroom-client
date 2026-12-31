@@ -1,7 +1,6 @@
 import { MainSliderDto } from '@/api/main-slider/main-slider.api'
 import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsMainSliderForm } from './main-slider-form'
 
 export const SettingsMainSlider = ({
 	data,
@@ -19,7 +18,6 @@ export const SettingsMainSlider = ({
 
 	return (
 		<Settings
-			Component={SettingsMainSliderForm}
 			iconClassname={iconClassname}
 			type='main-slider'
 			data={data}

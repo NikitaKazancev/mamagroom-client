@@ -1,131 +1,48 @@
 'use client'
 
 import classNames from 'classnames'
-import { HTMLInputTypeAttribute, useId, useRef } from 'react'
+import { useId, useRef, type ComponentPropsWithoutRef } from 'react'
 import styles from './input.module.scss'
 
-export const Input = ({
-	title,
-	required,
-	name,
-	value = '',
-	type = 'text',
-	onChange,
-	theme = 'white',
-	invisible = false,
-	placeholder,
-	className,
-}: {
-	title: string
-	name: string
-	required?: boolean
-	value?: string | number | Date
-	type?: HTMLInputTypeAttribute
-	onChange?: (
-		data:
-			| React.ChangeEvent<HTMLInputElement>
-			| { name: string; value: string | number }
-	) => void
-	theme?: 'white' | 'main'
-	invisible?: boolean
-	placeholder?: string
-	className?: string
-}) => {
-	if (value instanceof Date) {
-		value = value.toISOString().split('T')[0]
-	}
+type Props = ComponentPropsWithoutRef<'input'> & { name: string; title: string; theme?: 'white' | 'main' }
 
-	const props: {
-		required?: boolean
-		type?: HTMLInputTypeAttribute
-		name: string
-		value?: string | number
-		onChange?: (
-			data:
-				| React.ChangeEvent<HTMLInputElement>
-				| { name: string; value: string | number }
-		) => void
-		placeholder?: string
-		className?: string
-	} = {
-		required,
-		type,
-		name,
-		placeholder: placeholder ? placeholder : !required ? 'Не обязательно' : '',
-		value,
-		className,
-	}
-
+export function Input({ title, theme = 'white', type = 'text', className, ...props }: Props) {
 	const id = useId()
 	const input = useRef<HTMLInputElement>(null)
-
-	if (onChange) {
-		props.onChange = onChange
-	}
-
 	if (type === 'file') {
 		return (
 			<div className={classNames(styles.fileContainer, className)}>
-				<input
-					type='file'
-					accept='image/jpeg,image/png,image/webp'
-					aria-label='JPEG, PNG, WebP'
-					name={name}
-					required={required}
-				/>
+				<label htmlFor={id}>{title}</label>
+				<input {...props} type='file' id={id} accept='image/jpeg,image/png,image/webp' />
 			</div>
 		)
 	}
 
-	let decreaseValue = undefined
-	let increaseValue = undefined
-	if (type === 'number') {
-		const changeNumberValue = (value: number) => {
-			if (!input.current || !onChange) return
-
-			const currentValue = Number(input.current.value)
-			if (currentValue <= 1 && value < 1) return
-
-			onChange({
-				name,
-				value: currentValue + value,
-			})
-		}
-
-		decreaseValue = () => changeNumberValue(-1)
-		increaseValue = () => changeNumberValue(1)
+	function adjust(direction: number) {
+		const field = input.current
+		if (!field) return
+		if (field.step === 'any') {
+			const next = (field.valueAsNumber || 0) + direction
+			field.valueAsNumber = Math.max(Number(field.min), Number(next.toFixed(10)))
+		} else field.stepUp(direction)
+		field.dispatchEvent(new Event('input', { bubbles: true }))
 	}
 
 	return (
-		<div
-			className={classNames(
-				styles.container,
-				styles[theme],
-				invisible && styles.hide
-			)}
-		>
+		<div className={classNames(styles.container, styles[theme])}>
 			<label htmlFor={id}>{title}</label>
 			<input
+				placeholder={props.required ? '' : 'Не обязательно'}
 				{...props}
-				className={classNames(styles.input, value && styles.filled)}
+				type={type}
+				className={classNames(styles.input, className)}
 				ref={input}
-				autoComplete='on'
 				id={id}
-				aria-label={title}
-				aria-required={required}
 			/>
 			{type === 'number' && (
 				<div className={styles.numberControls}>
-					<button
-						type='button'
-						className={styles.minus}
-						onClick={decreaseValue}
-					>
-						-
-					</button>
-					<button type='button' className={styles.plus} onClick={increaseValue}>
-						+
-					</button>
+					<button type='button' aria-label={'Уменьшить — ' + title} className={styles.minus} onClick={() => adjust(-1)}>−</button>
+					<button type='button' aria-label={'Увеличить — ' + title} className={styles.plus} onClick={() => adjust(1)}>+</button>
 				</div>
 			)}
 		</div>

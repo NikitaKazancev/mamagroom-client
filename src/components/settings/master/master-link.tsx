@@ -3,7 +3,6 @@
 import { MasterDto } from '@/api/master/master.api'
 import { getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsMasterForm } from './master-form'
 
 export const SettingsMaster = async ({
 	data,
@@ -21,7 +20,6 @@ export const SettingsMaster = async ({
 
 	return (
 		<Settings
-			Component={SettingsMasterForm}
 			iconClassname={iconClassname}
 			type='master'
 			data={data}

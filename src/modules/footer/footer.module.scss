@@ -51,12 +51,19 @@
 		@apply flex justify-center mt-5;
 	}
 
-	.auth {
-		@apply absolute bottom-5 right-5 left-auto top-auto translate-y-0;
-	}
+	.actions {
+		@apply relative flex justify-end items-center mt-2 px-5;
 
-	.reload {
-		@apply absolute bottom-5 left-5;
+		button {
+			@apply flex justify-center items-center w-11 h-11;
+			&:last-child { margin-left: auto; }
+			&:focus-visible { outline: 2px solid currentColor; }
+		}
+
+		.auth {
+			position: static;
+			transform: none;
+		}
 	}
 }
 

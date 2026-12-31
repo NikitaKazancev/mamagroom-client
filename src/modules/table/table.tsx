@@ -104,15 +104,10 @@ export const Table = ({
 			const description = item.description
 			if (description) {
 				value = (
-					<span className={styles.descriptionWrapper}>
-						{value}
-						<div className={styles.descriptionBlock}>
-							<div className={styles.openDescription}>?</div>
-							<div className={styles.description}>
-								{description}
-							</div>
-						</div>
-					</span>
+					<details className={styles.description}>
+						<summary>{value}</summary>
+						<p>{description}</p>
+					</details>
 				)
 			}
 		} else if (column === 'weight' && itIsPrice(item)) {
@@ -165,13 +160,7 @@ export const Table = ({
 					'relative'
 				)}
 			>
-				{index === 0 ? (
-					<span>
-						<strong>{value}</strong>
-					</span>
-				) : (
-					<span>{value}</span>
-				)}
+				{value}
 				{index === columns.length - 1 &&
 					itIsPrice(item) &&
 					'procedures' in props && (
@@ -241,7 +230,7 @@ export const Table = ({
 	}
 
 	return (
-		<div className='relative'>
+		<div className={classNames('relative', isPrice && styles.priceScroll)}>
 			<table
 				className={classNames(styles.table, className, {
 					[styles.expandedItemIsOpen]: expandedItem,

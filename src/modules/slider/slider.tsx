@@ -4,7 +4,6 @@ import classNames from 'classnames'
 import styles from './slider.module.scss'
 
 import { MainSlider } from '@/api/main-slider/main-slider.api'
-import { SettingsMainSliderForm } from '@/components/settings/main-slider/main-slider-form'
 import { SettingsMainSlider } from '@/components/settings/main-slider/main-slider-link'
 import Image from 'next/image'
 import { useState } from 'react'
@@ -68,7 +67,6 @@ export const Slider = ({ data }: Props) => {
 				data={{
 					id: '',
 				}}
-				Component={SettingsMainSliderForm}
 				type='main-slider'
 				className={styles.addItem}
 				formTitle='Добавление слайда'

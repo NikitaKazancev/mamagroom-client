@@ -4,7 +4,6 @@ import {
 } from '@/api/header-navbar-link/header-navbar-link.api'
 import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsHeaderNavbarLinkForm } from './settings-header-navbar-link-form'
 
 export const SettingsHeaderNavbarLink = ({
 	data,
@@ -24,7 +23,6 @@ export const SettingsHeaderNavbarLink = ({
 
 	return (
 		<Settings
-			Component={SettingsHeaderNavbarLinkForm}
 			iconClassname={iconClassname}
 			type='header-navbar-link'
 			data={data}

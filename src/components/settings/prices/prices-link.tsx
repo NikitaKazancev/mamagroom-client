@@ -3,7 +3,6 @@
 import { PriceDto } from '@/api/price/price.api'
 import { Procedure } from '@/api/procedure/procedure.api'
 import { Settings } from '@/modules/settings/settings'
-import { SettingsPriceForm } from './prices-form'
 import { useViewer } from '@/context/viewer'
 
 export const SettingsPrice = ({
@@ -24,7 +23,6 @@ export const SettingsPrice = ({
 
 	return (
 		<Settings
-			Component={SettingsPriceForm}
 			iconClassname={iconClassname}
 			type='price'
 			data={data}

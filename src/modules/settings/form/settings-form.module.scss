@@ -1,52 +1,44 @@
 .wrapper {
-	@apply fixed top-0 right-0 bottom-0 left-0 flex justify-center items-center bg-black/30 p-5;
-	z-index: 20;
-
-	&.hide {
-		@apply hidden;
-	}
-
-	.main {
-		@apply relative bg-white rounded-md px-5 py-4;
-		box-shadow: 0 0 20px rgb(97, 97, 97);
-
-		.header {
-			@apply flex justify-between items-center;
-
-			.title {
-				@apply text-3xl text-black font-semibold;
-			}
-
-			.exit {
-				@apply cursor-pointer;
-			}
-		}
-
-		.form {
-			@apply flex flex-col gap-3;
-
-			.fields {
-				@apply flex flex-col gap-3 overflow-y-auto pr-1;
-				max-height: 400px;
-			}
-
-			.buttons {
-				@apply w-full flex justify-between mt-1 gap-2;
-
-				.leftBtns {
-					@apply flex gap-2;
-				}
-
-				button {
-					@apply h-full mt-1 ml-auto;
-				}
-			}
-		}
-	}
+	@apply fixed inset-0 flex justify-center items-center bg-black/50 p-3;
+	z-index: 1000;
 }
 
-@media screen and (max-width: 430px) {
-	.wrapper .main {
-		width: 400px;
+.main {
+	@apply relative bg-white rounded-xl px-5 py-4 text-black;
+	width: min(100%, 28rem);
+	overflow-wrap: anywhere;
+	max-height: calc(100dvh - 1.5rem);
+	overflow: auto;
+	overscroll-behavior: contain;
+	box-shadow: 0 12px 50px #0003;
+
+	:focus-visible {
+		outline: 3px solid #185a72 !important;
+		outline-offset: 2px;
 	}
+
+	.header {
+		@apply flex justify-between items-center gap-3;
+		h2 { @apply text-2xl font-semibold; }
+		button { @apply flex items-center justify-center w-10 h-10 shrink-0; }
+	}
+
+	.fields {
+		@apply flex flex-col gap-2 min-w-0;
+		> * { min-width: 0; }
+		input, textarea, select { min-width: 0; max-width: 100%; }
+	}
+
+	.buttons {
+		@apply flex items-center mt-4 gap-2 flex-wrap;
+		button { @apply ml-auto; }
+		a { @apply flex items-center justify-center rounded-full w-10 h-10 bg-black; }
+	}
+
+	.error { @apply mt-3 text-red-800; }
+	:disabled { cursor: wait; }
+}
+
+@media (max-width: 400px) {
+	.main { padding: .75rem; }
 }

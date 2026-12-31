@@ -1,90 +1,27 @@
-'use client'
-
-import { PriceDto } from '@/api/price/price.api'
-import { Procedure } from '@/api/procedure/procedure.api'
-import {
-	SettingFormSetData,
-	SettingsFormData,
-} from '@/modules/settings/utils/store'
+import { postPrice, putPrice } from '@/api/price/price.server'
+import type { Fields } from '@/modules/settings/editor'
+import { SettingsForm } from '@/modules/settings/form/settings-form'
 import { Input } from '@/ui/input/input'
 import { Select } from '@/ui/select/select'
 import { TextArea } from '@/ui/textarea/textarea'
-import { useId } from 'react'
 
-export const SettingsPriceForm = ({
-	data,
-	setData,
-	procedures,
-}: {
-	data: SettingsFormData
-	setData: SettingFormSetData
-	procedures?: Procedure[]
-}) => {
-	const selectId = useId()
-	const textareaId = useId()
-
-	if (!data || !procedures) return
-	const localData = data as PriceDto
-
-	const onChange = (e: any) => {
-		if (e.target) {
-			setData({ ...localData, [e.target.name]: e.target.value })
-		} else {
-			setData({ ...localData, [e.name]: e.value })
-		}
-	}
-
+export function SettingsPriceForm({ data, procedures }: Fields<'price'>) {
 	return (
-		<>
-			<Select
-				required
-				name='procedureId'
-				onChange={onChange}
-				title='Процедура'
-				options={procedures.map(data => ({
-					name: data.name,
-					value: data.id,
-				}))}
-				value={localData.procedureId}
-				id={selectId}
-			/>
-			<Input
-				name='weight'
-				title='Вес'
-				type='number'
-				value={localData.weight ?? ''}
-				onChange={onChange}
-			/>
-			<Input
-				name='time'
-				title='Время'
-				type='number'
-				value={localData.time}
-				onChange={onChange}
-				required
-			/>
-			<Input
-				name='price'
-				title='Цена'
-				type='number'
-				value={localData.price}
-				onChange={onChange}
-				required
-			/>
-			<Input
-				name='maxPrice'
-				title='Максимальная цена'
-				type='number'
-				value={localData.maxPrice ?? ''}
-				onChange={onChange}
-			/>
-			<TextArea
-				name='description'
-				title='Описание'
-				id={textareaId}
-				value={localData.description ?? ''}
-				onChange={onChange}
-			/>
-		</>
+		<SettingsForm
+			save={form => data.id ? putPrice(form, data) : postPrice(form, data)}
+			validate={form => {
+				if (Number(form.get('time')) <= 0) return 'Укажите время больше нуля.'
+				if (form.get('maxPrice') && Number(form.get('maxPrice')) < Number(form.get('price')))
+					return 'Максимальная цена не может быть меньше обычной.'
+			}}
+		>
+			<Select name='procedureId' title='Процедура' required defaultValue={data.procedureId}
+				options={procedures.map(({ name, id }) => ({ name, value: id }))} />
+			<Input name='weight' title='Вес, кг' type='number' min={0} step='any' defaultValue={data.weight ?? ''} />
+			<Input name='time' title='Время, мин' type='number' min={0} step='any' defaultValue={data.time} required />
+			<Input name='price' title='Цена' type='number' min={0} max={2147483647} defaultValue={data.price} required />
+			<Input name='maxPrice' title='Максимальная цена' type='number' min={0} max={2147483647} defaultValue={data.maxPrice ?? ''} />
+			<TextArea name='description' title='Описание' defaultValue={data.description ?? ''} />
+		</SettingsForm>
 	)
 }

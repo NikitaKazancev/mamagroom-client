@@ -10,7 +10,6 @@ import { Logo } from '@/ui/logo/logo'
 import { formatPhoneNumber } from '@/utils/functions'
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
-import { AuthForm } from '../auth/auth-form'
 import { Settings } from '../settings/settings'
 import styles from './footer.module.scss'
 
@@ -62,19 +61,16 @@ export const Footer = async () => {
 				</div>
 			</Layout>
 
-			{session ? (
-				<>
-					{session.roles.length > 0 && <ReloadCache theme='light' className={styles.reload} />}
-					<Logout className={styles.auth} />
-				</>
-			) : (
-				<Settings
-					Component={AuthForm}
-					iconClassname={styles.auth}
-					type='auth'
-					formTitle='Авторизация'
-				/>
-			)}
+			<div className={styles.actions}>
+				{session ? (
+					<>
+						{session.roles.length > 0 && <ReloadCache theme='light' />}
+						<Logout />
+					</>
+				) : (
+					<Settings iconClassname={styles.auth} type='auth' formTitle='Авторизация' />
+				)}
+			</div>
 		</footer>
 	)
 }

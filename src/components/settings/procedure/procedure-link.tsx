@@ -1,7 +1,6 @@
 import { ProcedureDto } from '@/api/procedure/procedure.api'
 import { Settings } from '@/modules/settings/settings'
 import { Roles } from '@/utils/auth/auth'
-import { SettingsProcedureForm } from './procedure-form'
 
 export const SettingsProcedure = ({
 	data,
@@ -20,7 +19,6 @@ export const SettingsProcedure = ({
 
 	return (
 		<Settings
-			Component={SettingsProcedureForm}
 			iconClassname={iconClassname}
 			type='procedure'
 			data={data}

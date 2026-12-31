@@ -4,6 +4,7 @@ import { changeItem } from '../mutate'
 import type { MainSliderDto } from './main-slider.api'
 
 export async function postMainSlider(form: FormData) {
+	if (form.get('order') === '') form.delete('order')
 	return changeItem('mainSlider', 'POST', undefined, form)
 }
 

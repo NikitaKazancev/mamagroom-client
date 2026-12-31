@@ -1,285 +1,147 @@
 'use client'
 
-import { failureMessage, type ActionResult } from '@/api/result'
-import { login } from '@/api/auth/auth.server'
-import { BreedDto } from '@/api/breed/breed.api'
-import { postBreed, putBreed } from '@/api/breed/breed.server'
-import { saveConstant } from '@/api/constant/constant.server'
-import { ConstantDto } from '@/api/constant/constant.types'
-import { postFile } from '@/api/file/file.server'
-import { HeaderNavbarLinkDto } from '@/api/header-navbar-link/header-navbar-link.api'
-import {
-	postHeaderNavbarLink,
-	putHeaderNavbarLink,
-} from '@/api/header-navbar-link/header-navbar-link.server'
-import { MainSliderDto } from '@/api/main-slider/main-slider.api'
-import {
-	postMainSlider,
-	putMainSlider,
-} from '@/api/main-slider/main-slider.server'
-import { MasterDto } from '@/api/master/master.api'
-import { postMaster, putMaster } from '@/api/master/master.server'
-import { PriceDto } from '@/api/price/price.api'
-import { postPrice, putPrice } from '@/api/price/price.server'
-import { ProcedureDto } from '@/api/procedure/procedure.api'
-import { postProcedure, putProcedure } from '@/api/procedure/procedure.server'
-import { ReviewDto } from '@/api/review/review.api'
-import { postReview, putReview } from '@/api/review/review.server'
-import { VacancyDto } from '@/api/vacancy/vacancy.api'
-import { postVacancy, putVacancy } from '@/api/vacancy/vacancy.server'
-import { ValueDto } from '@/api/values/values.api'
-import { postValue, putValue } from '@/api/values/values.server'
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { failureMessage, type ActionResult, type Failure } from '@/api/result'
 import { useRouter } from '@/i18n/routing'
-import { AuthFormBtns } from '@/modules/auth/auth-form-btns'
-import { Button } from '@/ui/button/button'
 import { ExitIcon } from '@/ui/icons/exit/exit'
+import { Button } from '@/ui/button/button'
 import myToast from '@/utils/dynamics/toast'
-import { compressImage, isFileReceived } from '@/utils/functions'
-import classNames from 'classnames'
-import { useRef, useState } from 'react'
-import useSettingsStore from '../utils/store'
+import { compressImage } from '@/utils/functions'
 import styles from './settings-form.module.scss'
 
-export const SettingsForm = () => {
-	const {
-		hide,
-		isShown,
-		componentProps,
-		type,
-		Component,
-		data,
-		headerNavbarLinks,
-		procedures,
-		setData,
-		method,
-		formTitle,
-	} = useSettingsStore()
+export const DialogContext = createContext<{ title: string; close: () => void } | null>(null)
 
-	const [pending, setPending] = useState(false)
-	const form = useRef<HTMLFormElement>(null)
+type Props = {
+	children: ReactNode
+	save: (form: FormData) => Promise<ActionResult>
+	validate?: (form: FormData) => string | undefined
+	onFailure?: (error: Failure) => string | undefined
+	image?: 'optional' | 'required'
+	actions?: ReactNode
+	submitLabel?: string
+	success?: string
+}
+
+export function SettingsForm({
+	children, save, validate, onFailure, image, actions,
+	submitLabel = 'Сохранить', success = 'Данные успешно сохранены',
+}: Props) {
+	const dialog = useContext(DialogContext)
 	const router = useRouter()
+	const titleId = useId()
+	const panel = useRef<HTMLDivElement>(null)
+	const message = useRef<HTMLParagraphElement>(null)
+	const busy = useRef(false)
+	const [pending, setPending] = useState(false)
+	const [error, setError] = useState('')
 
-	const buttonText = type === 'auth' ? 'Войти' : 'Сохранить'
-
-	const closeAndClearForm = () => {
-		if (form.current) form.current.reset()
-		hide()
-	}
-
-	const onWrapperClick = (e: React.MouseEvent<HTMLDivElement>) => {
-		if (!pending && e.target === e.currentTarget) {
-			closeAndClearForm()
+	useLayoutEffect(() => {
+		const previous = document.activeElement
+		const root = panel.current!
+		// Leave external reCAPTCHA challenge frames interactive outside the site content.
+		const background = Array.from(document.querySelectorAll('body > header, body > main, body > footer'))
+			.filter((node): node is HTMLElement => node instanceof HTMLElement && !node.inert)
+		const overflow = document.body.style.overflow
+		document.body.style.overflow = 'hidden'
+		background.forEach(node => { node.inert = true })
+		const first = root.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select')
+		;(first ?? root).focus()
+		return () => {
+			background.forEach(node => { node.inert = false })
+			document.body.style.overflow = overflow
+			if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
 		}
-	}
+	}, [])
 
-	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-		e.preventDefault()
-		if (pending) return
-		const formData = new FormData(e.currentTarget)
+	useLayoutEffect(() => {
+		if (error) message.current?.focus()
+	}, [error])
+
+	if (!dialog) throw new Error('Editor dialog is missing')
+	const { title, close } = dialog
+
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault()
+		if (busy.current) return
+		const form = new FormData(event.currentTarget)
+		const invalid = validate?.(form)
+		if (invalid) return setError(invalid)
+		busy.current = true
 		setPending(true)
-		const toast = await myToast().catch(() => null)
-		if (!toast) {
-			setPending(false)
-			return
-		}
-		const toastId = toast.loading(type === 'auth' ? 'Авторизация...' : 'Загрузка...')
+		setError('')
 		try {
-			await submit(formData, toast, toastId)
-		} catch {
-			toast.error('Нет ответа сервера. Проверьте изменения перед повторной отправкой.', { id: toastId })
-		} finally {
-			setPending(false)
-		}
-	}
-
-	const submit = async (
-		formData: FormData,
-		toast: Awaited<ReturnType<typeof myToast>>,
-		toastId: string
-	) => {
-		if (type === 'auth') {
-			const result = await login(formData)
+			if (image) {
+				const file = form.get('file')
+				if (file instanceof File && file.name) {
+					try {
+						await compressImage(form)
+					} catch {
+						setError('Выберите непустое изображение JPEG, PNG или WebP меньшего размера.')
+						return
+					}
+				} else if (image === 'required') {
+					setError('Выберите изображение.')
+					return
+				} else form.delete('file')
+			}
+			const result = await save(form)
 			if (!result.ok) {
-				const message = [400, 401, 403].includes(result.status)
-					? 'Проверьте данные для входа и капчу'
-					: failureMessage(result, 'Не удалось войти.')
-				toast.error(message, { id: toastId })
+				const fallback = image && [400, 413, 415].includes(result.status)
+					? 'Проверьте поля и изображение JPEG, PNG или WebP до 24 мегапикселей.'
+					: 'Проверьте значения полей.'
+				setError(onFailure?.(result) ?? failureMessage(result, fallback))
 				return
 			}
-			closeAndClearForm()
-			toast.success('Авторизация прошла успешно', { id: toastId })
+			close()
 			router.refresh()
-			return
+			void myToast().then(toast => toast.success(success)).catch(() => undefined)
+		} catch {
+			setError('Нет ответа сервера. Проверьте изменения перед повторной отправкой.')
+		} finally {
+			busy.current = false
+			setPending(false)
 		}
-
-		let result: ActionResult | undefined
-		const imageForm =
-			type === 'file' ||
-			type === 'master' ||
-			type === 'main-slider' ||
-			type === 'value'
-		if (imageForm) {
-			if (isFileReceived(formData)) {
-				try {
-					await compressImage(formData, toastId)
-				} catch {
-					toast.error(
-						'Выберите изображение JPEG, PNG или WebP меньшего размера.',
-						{ id: toastId }
-					)
-					return
-				}
-			} else {
-				if (type === 'file') {
-					toast.error('Выберите изображение', { id: toastId })
-					return
-				}
-				formData.delete('file')
-			}
-		}
-		if (type === 'file') {
-			toast.loading('Отправка файла...', { id: toastId })
-			result = await postFile(formData)
-		} else if (type?.startsWith('constant')) {
-			result = await saveConstant(formData, data as ConstantDto)
-		} else if (type === 'header-navbar-link') {
-			if (method === 'post') {
-				if (formData.get('order') === '') {
-					formData.delete('order')
-				}
-
-				result = await postHeaderNavbarLink(
-					formData,
-					data as HeaderNavbarLinkDto
-				)
-			} else {
-				result = await putHeaderNavbarLink(
-					formData,
-					data as HeaderNavbarLinkDto
-				)
-			}
-		} else if (type === 'value') {
-			if (method === 'post') {
-				if (formData.get('order') === '') {
-					formData.delete('order')
-				}
-
-				result = await postValue(formData)
-			} else {
-				result = await putValue(formData, data as ValueDto)
-			}
-		} else if (type === 'main-slider') {
-			if (method === 'post') {
-				if (formData.get('order') === '') {
-					formData.delete('order')
-				}
-
-				result = await postMainSlider(formData)
-			} else {
-				result = await putMainSlider(formData, data as MainSliderDto)
-			}
-		} else if (type === 'breed') {
-			if (method === 'post') {
-				result = await postBreed(formData, data as BreedDto)
-			} else {
-				result = await putBreed(formData, data as BreedDto)
-			}
-		} else if (type === 'price') {
-			if (method === 'post') {
-				result = await postPrice(formData, data as PriceDto)
-			} else {
-				result = await putPrice(formData, data as PriceDto)
-			}
-		} else if (type === 'procedure') {
-			if (method === 'post') {
-				result = await postProcedure(formData, data as ProcedureDto)
-			} else {
-				result = await putProcedure(formData, data as ProcedureDto)
-			}
-		} else if (type === 'master') {
-			if (method === 'post') {
-				result = await postMaster(formData)
-			} else {
-				result = await putMaster(formData, data as MasterDto)
-			}
-		} else if (type === 'vacancy') {
-			if (method === 'post') {
-				result = await postVacancy(formData, data as VacancyDto)
-			} else {
-				result = await putVacancy(formData, data as VacancyDto)
-			}
-		} else if (type === 'review') {
-			if (method === 'post') {
-				result = await postReview(formData, data as ReviewDto)
-			} else {
-				result = await putReview(formData, data as ReviewDto)
-			}
-		}
-
-		if (!result?.ok) {
-			let message = result ? failureMessage(result, 'Проверьте значения полей.') : 'Неизвестный тип формы.'
-			if (imageForm && result && [400, 413, 415].includes(result.status)) {
-				message = 'Проверьте поля и изображение JPEG, PNG или WebP до 24 мегапикселей.'
-			}
-			if (type?.startsWith('constant') && result?.status === 400) {
-				message = (data as ConstantDto).type === 'reviews'
-					? 'Рейтинг от 0 до 5, доля от 0 до 1, количество — целое число. Дроби вводите через точку.'
-					: 'Введите непустой текст'
-			}
-			toast.error(message, { id: toastId })
-			return
-		}
-		toast.success('Данные успешно сохранены', { id: toastId })
-		closeAndClearForm()
-		router.refresh()
 	}
 
 	return (
-		<div
-			className={classNames(styles.wrapper, !isShown && styles.hide)}
-			onDoubleClick={onWrapperClick}
-		>
-			<aside className={styles.main}>
+		<div className={styles.wrapper}
+			onClick={event => { if (!busy.current && event.target === event.currentTarget) close() }}
+			onKeyDown={event => {
+				if (event.key === 'Tab' && panel.current) {
+					const targets = panel.current.querySelectorAll<HTMLElement>(
+						'button:enabled, input:enabled:not([type=hidden]), textarea:enabled, select:enabled, a[href], iframe'
+					)
+					const first = targets[0]
+					const last = targets[targets.length - 1]
+					if (event.shiftKey && event.target === first) {
+						event.preventDefault()
+						last?.focus()
+					} else if (!event.shiftKey && event.target === last) {
+						event.preventDefault()
+						first?.focus()
+					}
+				}
+				if (event.key === 'Escape' && !busy.current) {
+					event.preventDefault()
+					close()
+				}
+			}}>
+			<div className={styles.main} role='dialog' aria-modal='true' aria-labelledby={titleId} ref={panel} tabIndex={-1}>
 				<div className={styles.header}>
-					<h3 className={styles.title}>{formTitle}</h3>
-					<button type='button' aria-label='Закрыть' onClick={closeAndClearForm} disabled={pending}>
-						<ExitIcon className={styles.exit} theme='dark' />
+					<h2 id={titleId}>{title}</h2>
+					<button type='button' aria-label='Закрыть' onClick={close} disabled={pending}>
+						<ExitIcon theme='dark' />
 					</button>
 				</div>
-				<form
-					onSubmit={handleSubmit}
-					className={styles.form}
-					ref={form}
-				>
-					<div className={styles.fields}>
-						{Component && (
-							<Component
-								{...componentProps}
-								data={data}
-								setData={setData}
-								type={type}
-								headerNavbarLinks={headerNavbarLinks}
-								procedures={procedures}
-								method={method}
-								formTitle={formTitle}
-							/>
-						)}
-					</div>
+				<form onSubmit={submit} aria-busy={pending}>
+					<fieldset disabled={pending} className={styles.fields}>{children}</fieldset>
+					{error && <p ref={message} tabIndex={-1} className={styles.error} role='alert'>{error}</p>}
 					<div className={styles.buttons}>
-						{type === 'auth' && (
-							<div className={styles.leftBtns}>
-								<AuthFormBtns btnStyle={styles.btn} />
-							</div>
-						)}
-						<Button
-							className={styles.btn}
-							disabled={pending}
-							text={buttonText}
-							theme='dark'
-						/>
+						{!pending && actions}
+						<Button disabled={pending} text={pending ? 'Отправка…' : submitLabel} theme='dark' />
 					</div>
 				</form>
-			</aside>
+			</div>
 		</div>
 	)
 }

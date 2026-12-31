@@ -70,33 +70,9 @@
 			@apply font-bold text-gray-700;
 		}
 
-		.descriptionWrapper {
-			@apply relative;
-
-			.descriptionBlock {
-				@apply font-normal bg-main-100 h-6 w-6 rounded-xl inline-flex justify-center items-center absolute overflow-y-auto overflow-x-hidden text-sm;
-				left: calc(100% + 6px);
-				font-style: normal;
-				z-index: 1;
-
-				.openDescription {
-					@apply inline-block;
-				}
-				.description {
-					@apply hidden;
-				}
-
-				&:hover {
-					@apply inline-block h-52 w-60 p-2;
-
-					.openDescription {
-						@apply hidden;
-					}
-					.description {
-						@apply inline-block;
-					}
-				}
-			}
+		.description {
+			summary { cursor: pointer; }
+			p { @apply mt-2 font-normal text-sm; overflow-wrap: anywhere; }
 		}
 	}
 
@@ -133,10 +109,22 @@
 	}
 }
 
-.settings {
-	top: calc(50% + 1px) !important;
-	left: auto !important;
-	right: 3px !important;
+.table .settings {
+	position: static;
+	transform: none;
+	gap: .25rem;
+
+	button {
+		display: grid;
+		place-items: center;
+		min-width: 2rem;
+		min-height: 2rem;
+	}
+}
+
+.priceScroll {
+	overflow-x: auto;
+	padding-bottom: .5rem;
 }
 
 @media screen and (max-width: 900px) {
@@ -153,18 +141,12 @@
 	.tbody {
 		td {
 			@apply px-2 py-1;
-
-			.descriptionWrapper {
-				.descriptionBlock {
-					@apply h-5 w-5;
-				}
-			}
 		}
 	}
 }
 @media screen and (max-width: 700px) {
 	.table {
-		@apply overflow-scroll;
+		width: 100%;
 	}
 	.thead {
 		th:first-child {
@@ -173,8 +155,5 @@
 		th:last-child {
 			@apply rounded-se-lg;
 		}
-	}
-	.settings {
-		right: -10px !important;
 	}
 }

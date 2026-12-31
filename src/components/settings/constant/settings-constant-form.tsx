@@ -1,58 +1,22 @@
-'use client'
-
-import { ConstantDto } from '@/api/constant/constant.types'
-import {
-	SettingFormSetData,
-	SettingsFormData,
-	SettingsFormType,
-} from '@/modules/settings/utils/store'
+import { saveConstant } from '@/api/constant/constant.server'
+import type { ConstantKind, Fields } from '@/modules/settings/editor'
+import { SettingsForm } from '@/modules/settings/form/settings-form'
 import { Input } from '@/ui/input/input'
 import { TextArea } from '@/ui/textarea/textarea'
-import { useId } from 'react'
 
-export const SettingsConstantForm = ({
-	title,
-	data,
-	setData,
-	type,
-}: {
-	title?: string
-	data: SettingsFormData
-	setData: SettingFormSetData
-	type: SettingsFormType
-}) => {
-	const id = useId()
-
-	if (!title || !data) return null
-	const localData = data as ConstantDto
-
-	const onChange = (e: any) => {
-		setData({ ...localData, [e.target.name]: e.target.value })
-	}
-
-	let result = null
-	if (type === 'constant_short') {
-		result = (
-			<Input
-				title={title}
-				name='value'
-				required
-				value={localData.value}
-				onChange={onChange}
-			/>
-		)
-	} else {
-		result = (
-			<TextArea
-				title={title}
-				name='value'
-				required
-				value={localData.value}
-				onChange={onChange}
-				id={id}
-			/>
-		)
-	}
-
-	return result
+export function SettingsConstantForm({ data, type, title }: Fields<ConstantKind>) {
+	const Field = type === 'constant_short' ? Input : TextArea
+	return (
+		<SettingsForm
+			save={form => saveConstant(form, data)}
+			onFailure={error => {
+				if (error.status !== 400) return
+				return data.type === 'reviews'
+					? 'Рейтинг от 0 до 5, доля от 0 до 1, количество — целое число. Дроби вводите через точку.'
+					: 'Введите непустой текст.'
+			}}
+		>
+			<Field name='value' title={title} defaultValue={data.value} required />
+		</SettingsForm>
+	)
 }

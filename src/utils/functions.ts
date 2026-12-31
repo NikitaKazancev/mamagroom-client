@@ -1,6 +1,5 @@
 import { Language } from '@/i18n/types'
 import imageCompression from '@/utils/dynamics/browser-image-compression'
-import myToast from '@/utils/dynamics/toast'
 import { format } from 'date-fns'
 import { CamelToKebab, KebabToCamel } from './types'
 
@@ -78,21 +77,14 @@ export const wordByAmount = (amount: number, words: string) => {
 	}
 }
 
-export const isFileReceived = (formData: FormData) => {
-	const file = formData.get('file')
-	return file instanceof File && file.size > 0
-}
-
-export const compressImage = async (formData: FormData, toastId: string) => {
+export const compressImage = async (formData: FormData) => {
 	const file = formData.get('file')
 	if (
-		!(file instanceof File) ||
+		!(file instanceof File) || !file.size ||
 		!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
 	)
 		throw new Error('Unsupported image')
 	if (file.size <= 500 * 1024) return
-	const toast = await myToast()
-	toast.loading('Обработка файла...', { id: toastId })
 	const compressed = await imageCompression(file, {
 		maxSizeMB: 500 / 1024,
 		maxWidthOrHeight: 2560,
