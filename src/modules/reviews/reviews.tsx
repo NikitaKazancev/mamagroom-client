@@ -201,6 +201,8 @@ export const Reviews = async ({ constants, reviews }: {
 						</div>
 					</Link>
 				)}
+				{(roles.reviewPut || roles.reviewDelete) && reviews.length >= 6 &&
+					<Link href={'/' + language + '/reviews'}>Все отзывы для редактирования</Link>}
 				<div className={styles.wrapper}>
 					<div className={styles.container}>
 						<ul className={styles.list}>

@@ -122,7 +122,7 @@ export default async function RootLayout({
 }>) {
 	const params = await readRouteParams(routeParams)
 	const language = params.locale
-	const [t, roles, constants, reviewsConstants, allReviews, navLinks] = await Promise.all([
+	const [t, roles, constants, reviewsConstants, reviews, navLinks] = await Promise.all([
 		getTranslations('General'),
 		getRoles(),
 		optionalBlock('homePage', constantApi.findMany({ language, type: 'homePage' })),
@@ -133,8 +133,6 @@ export default async function RootLayout({
 			isDeleted: roles.headerNavbarLinkPut || roles.headerNavbarLinkDelete ? undefined : false,
 		}))),
 	])
-	// Nest sorts by date descending. Editors need access to older entries.
-	const reviews = roles.reviewPut || roles.reviewDelete ? allReviews : allReviews?.slice(0, 6)
 
 	return (
 		<html lang={params.locale} data-scroll-behavior='smooth'>

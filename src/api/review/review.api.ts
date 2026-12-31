@@ -22,7 +22,7 @@ export type ReviewDto = {
 }
 
 export const reviewApi = {
-	async findMany() {
-		return requireData(await readApi('reviews', list, 'public'))
+	async findMany(limit = 6, after?: string) {
+		return requireData(await readApi('reviews', list, 'public', { limit, after }))
 	},
 }
