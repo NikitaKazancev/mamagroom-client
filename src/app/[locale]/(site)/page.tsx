@@ -11,7 +11,7 @@ import { preferred } from '@/modules/studio/preferred'
 import { Studio } from '@/modules/studio/studio'
 import { Symbols } from '@/modules/studio/icon'
 import { jsonLd } from '@/utils/json-ld'
-import { LINKS } from '@/constants/links.constants'
+import { studioGraph } from '@/modules/studio/schema'
 import { publicUrl } from '@/i18n/public-routes'
 
 export async function generateMetadata(
@@ -49,33 +49,8 @@ export default async function Home({
 		question: copy[`question${key}`],
 		answer: copy[`answer${key}`],
 	}))
-	const graph = {
-		'@context': 'https://schema.org',
-		'@graph': [
-			{
-				'@type': 'LocalBusiness',
-				name: 'МамагруМ',
-				url,
-				description: copy.intro,
-				address: copy.address,
-				telephone: LINKS.foreign.phone,
-				email: LINKS.foreign.email,
-				hasMap: LINKS.yandex.map,
-				image: LINKS.site.url + '/logos/logo-full-512.png',
-			},
-			{ '@type': 'WebPage', url, name: copy.title + ' ' + copy.accent, inLanguage: locale },
-			{ '@type': 'WebSite', url, name: 'МамагруМ', inLanguage: locale },
-			{
-				'@type': 'FAQPage',
-				mainEntity: faq.map(f => ({
-					'@type': 'Question',
-					name: f.question,
-					acceptedAnswer: { '@type': 'Answer', text: f.answer },
-				})),
-			},
-		],
-	}
-	const initial =
+	const graph=studioGraph(locale,url,copy,faq,breeds,prices)
+ const initial =
 		breeds.find(b => b.id === query.breed) ?? preferred(breeds, query.pet === 'cats') ?? breeds[0]
 	return (
 		<>

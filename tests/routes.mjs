@@ -68,6 +68,12 @@ test('each studio translation has a working, self-canonical URL', async () => {
 		const schemas = [
 			...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
 		].flatMap(m => JSON.parse(m[1])['@graph'])
+		const business = schemas.find(s => s['@type'] === 'LocalBusiness')
+		assert.equal(business['@id'], origin + '/#studio')
+		assert.equal(schemas.find(s => s['@type'] === 'WebPage').about['@id'], business['@id'])
+		assert.equal(schemas.find(s => s['@type'] === 'FAQPage').mainEntity.length, 4)
+		assert.ok(business.address && business.telephone && business.hasMap && business.logo)
+		assert.doesNotMatch(JSON.stringify(business), /demo-|\(демо\)|\(demo\)/)
 		assert.equal(schemas.find(schema => schema['@type'] === 'WebPage')?.url, url)
 		assert.equal(schemas.find(schema => schema['@type'] === 'WebSite')?.url, origin + '/' + locale)
 		assert.ok(
