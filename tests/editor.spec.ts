@@ -321,7 +321,11 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(field('value')).toBeVisible()
 		await page.keyboard.press('Escape')
 	})
-	// The fixture is removed directly from PostgreSQL after this test.
+	// Hide only our disposable breed through the UI before the direct database cleanup.
+	// This expires guest prices and breed caches without a manual refresh button.
+	await page.goto('/ru/admin?breed=' + breedId)
+	await button('Удалить • породы · ' + name).click()
+	await expect(button('Восстановить • породы · ' + name)).toBeVisible()
 	await button('Выйти').click()
 	await expect(button('Войти')).toBeAttached()
 	expect(browserErrors).toBe(0)
