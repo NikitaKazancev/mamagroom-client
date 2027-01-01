@@ -25,7 +25,7 @@ export function Companion({ ru }: { ru: boolean }) {
 			<span aria-live='polite'>{phrases[step]}</span>
 			<Image key={step} src='/studio/dog.webp' alt='' width={135} height={135} />
 			{burst > 0 && (
-				<i aria-hidden key={burst}>
+				<i aria-hidden key={'burst-' + burst}>
 					{[-65, 35, -20, 64, 5, -43].map((x, i) => (
 						<PiHeartFill
 							key={x}

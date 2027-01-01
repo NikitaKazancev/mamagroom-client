@@ -7,6 +7,12 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	page,
 	baseURL,
 }) => {
+	let browserErrors = 0
+	page.on('pageerror', () => browserErrors++)
+	page.on('console', message => {
+		if (message.type() === 'error' && /same key|hydration failed/i.test(message.text()))
+			browserErrors++
+	})
 	const fixture = process.env.E2E_EDITOR_FIXTURE
 	test.skip(!fixture, 'Requires the isolated local fixture')
 	expect(baseURL).toBe('http://localhost')
@@ -33,6 +39,28 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.locator('.companion').click()
 		await expect(page.locator('.companion')).toContainText('Гав')
 		await expect(page.locator('.companion svg')).toHaveCount(6)
+		await page.locator('.companion').press('Enter')
+		await expect(page.locator('.companion svg')).toHaveCount(6)
+		await expect(page.locator('.companion svg')).toHaveCount(0)
+		const original = page.viewportSize()!
+		for (const [width, height] of [
+			[980, 600],
+			[1280, 665],
+			[1280, 720],
+			[1440, 900],
+		]) {
+			await page.setViewportSize({ width, height })
+			await expect
+				.poll(() =>
+					page
+						.locator('.panel-bar')
+						.evaluate(el =>
+							Math.max(el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight)
+						)
+				)
+				.toBe(0)
+		}
+		await page.setViewportSize(original)
 		await expect
 			.poll(() => page.locator('.panel-bar').evaluate(el => el.scrollHeight - el.clientHeight))
 			.toBe(0)
@@ -205,4 +233,5 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	})
 	await button('Выйти').click()
 	await expect(button('Войти')).toBeAttached()
+	expect(browserErrors).toBe(0)
 })
