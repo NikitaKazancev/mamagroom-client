@@ -44,31 +44,36 @@ export function Rates({
 					const choices = rows.filter(p => p.procedureId === id)
 					const { name } = choices[0].procedure
 					const labels = new Set(choices.map(p => priceLabel(p, locale)))
+					const grouped = labels.size > 1
+					const cards = choices.map(p => {
+						const duration = minutesToHours(p.time, locale)
+						const weight = weightLabel(p, locale)
+						const amount = priceLabel(p, locale)
+						return (
+							<button
+								key={p.id}
+								className='tariff'
+								aria-describedby={grouped ? 'service-' + i : undefined}
+								onClick={() => book([breed.name, name, weight + ' · ' + duration, amount].join('\n'))}
+							>
+								<span className='terms'>
+									<strong>{grouped ? weight : name}</strong>
+									<span><Icon name='time' /> {duration}{!grouped && ' · ' + weight}</span>
+								</span>
+								<b>{amount}</b>
+								<Icon name='up' />
+							</button>
+						)
+					})
+					if (!grouped) return cards
 					return (
 						<details key={id} open={i === 0}>
 							<summary id={'service-' + i}>
 								{name}
-								<b>{labels.size === 1 ? priceLabel(choices[0], locale) : (ru ? 'По весу' : 'By weight')}</b>
+								<b>{ru ? 'Варианты' : 'Options'}</b>
 								<Icon name='chev' />
 							</summary>
-							{choices.map(p => {
-								const duration = minutesToHours(p.time, locale)
-								const weight = weightLabel(p, locale)
-								const amount = priceLabel(p, locale)
-								return (
-									<button
-										key={p.id}
-										className='tariff'
-										aria-describedby={'service-' + i}
-										onClick={() => book([breed.name, name, weight + ' · ' + duration, amount].join('\n'))}
-									>
-										<span className='mass'>{weight}</span>
-										<span><Icon name='time' /> {duration}</span>
-										<b>{amount}</b>
-										<Icon name='up' />
-									</button>
-								)
-							})}
+							{cards}
 						</details>
 					)
 				})}
