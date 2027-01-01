@@ -212,7 +212,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await test.step('changing breeds preserves search, document and both scroll positions', async () => {
 		const viewport = page.viewportSize()!
 		const wide = viewport.width > 720
-		if (wide) await page.setViewportSize({ width: 1920, height: 900 })
+		if (wide) await page.setViewportSize({ width: 1536, height: 714 })
 		for (const tab of ['catalog', 'photos']) {
 			await page.goto('/ru/admin?tab=' + tab + '&breed=demo-ru-malt')
 			const list = page.locator('.picker>div')
@@ -228,8 +228,15 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 						next: Math.round(Math.abs(rows[7].top - box.bottom)),
 						scroll: el.scrollTop,
 					}
-				}), { timeout: 3000 }).toEqual({ height: 364, rows: 7, next: 0, scroll: 0 })
-				await expect(list).toBeInViewport({ ratio: 1 })
+				}), { timeout: 3000 }).toEqual({ height: 336, rows: 7, next: 0, scroll: 0 })
+				await expect(page.locator('.panel-card').filter({ has: list })).toBeInViewport({ ratio: 1 })
+				expect(await page.locator('.picker input').evaluate((input: HTMLInputElement) => {
+					const style = getComputedStyle(input)
+					const context = document.createElement('canvas').getContext('2d')!
+					context.font = style.font
+					return context.measureText(input.placeholder).width + parseFloat(style.paddingLeft) +
+						parseFloat(style.paddingRight) <= input.clientWidth
+				})).toBe(true)
 			}
 			const last = list.locator('a').last()
 			await last.scrollIntoViewIfNeeded()

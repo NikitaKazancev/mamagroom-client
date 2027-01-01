@@ -22,7 +22,7 @@ export function Picker({
 			<input
 				type='search'
 				aria-label={locale === 'ru' ? 'Поиск породы' : 'Search breeds'}
-				placeholder={locale === 'ru' ? 'Поиск на русском или английском' : 'Search breeds'}
+				placeholder={locale === 'ru' ? 'Поиск по названию' : 'Search breeds'}
 				value={search}
 				onChange={event => filter(event.target.value)}
 			/>

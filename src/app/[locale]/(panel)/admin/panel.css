@@ -375,7 +375,7 @@ body.panel {
 	margin: 6px 0 16px;
 }
 .picker > div {
-	--breed-row: 52px;
+	--breed-row: 48px;
 	max-height: calc(7 * var(--breed-row));
 	overflow: auto;
 	padding-inline: 4px;
