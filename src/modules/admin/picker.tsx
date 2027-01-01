@@ -15,6 +15,7 @@ export function Picker({
 }) {
 	const locale = useLocale()
 	const [search, filter] = useState('')
+	const marked = locale === 'ru' ? 'Помечена на удаление' : 'Marked for deletion'
 	const found = breeds.filter(b => b.name.toLowerCase().includes(search.trim().toLowerCase()))
 	return (
 		<div className='picker'>
@@ -40,6 +41,9 @@ export function Picker({
 							encodeURIComponent(b.id)
 						}
 						aria-current={b.id === selected ? 'true' : undefined}
+						data-deleted={b.isDeleted || undefined}
+						aria-description={b.isDeleted ? marked : undefined}
+						title={b.isDeleted ? marked : undefined}
 					>
 						{b.type === 'cat' ? <PiCat aria-hidden /> : <PiDog aria-hidden />}
 						{b.name}
@@ -54,7 +58,6 @@ export function Picker({
 										: 'AI'}
 							</small>
 						)}
-						{b.isDeleted ? ' · ×' : ''}
 					</Link>
 				))}
 			</div>
