@@ -6,12 +6,6 @@ import { useViewer } from '@/context/viewer'
 import { deleteBreed, recoverBreed } from '@/api/breed/breed.server'
 import { deletePrice, recoverPrice } from '@/api/price/price.server'
 import { deleteProcedure, recoverProcedure } from '@/api/procedure/procedure.server'
-import { deleteReview } from '@/api/review/review.server'
-import { deleteVacancy, recoverVacancy } from '@/api/vacancy/vacancy.server'
-import { deleteMaster, recoverMaster } from '@/api/master/master.server'
-import { deleteValue, recoverValue } from '@/api/values/values.server'
-import { deleteMainSlider, recoverMainSlider } from '@/api/main-slider/main-slider.server'
-import { deleteHeaderNavbarLink, recoverHeaderNavbarLink } from '@/api/header-navbar-link/header-navbar-link.server'
 import { useRouter } from '@/i18n/routing'
 import { CheckIcon } from '@/ui/icons/check/check'
 import { ExitIcon } from '@/ui/icons/exit/exit'
@@ -42,36 +36,7 @@ function actions(item: Item, roles: Roles) {
 				edit: roles.procedurePut, remove: roles.procedureDelete && deleteProcedure,
 				recover: () => recoverProcedure(item.data),
 			}
-		case 'review':
-			return {
-				edit: roles.reviewPut, remove: roles.reviewDelete && deleteReview,
-				recover: undefined,
-			}
-		case 'vacancy':
-			return {
-				edit: roles.vacancyPut, remove: roles.vacancyDelete && deleteVacancy,
-				recover: () => recoverVacancy(item.data),
-			}
-		case 'master':
-			return {
-				edit: roles.masterPut, remove: roles.masterDelete && deleteMaster,
-				recover: () => recoverMaster(item.data),
-			}
-		case 'value':
-			return {
-				edit: roles.valuePut, remove: roles.valueDelete && deleteValue,
-				recover: () => recoverValue(item.data),
-			}
-		case 'main-slider':
-			return {
-				edit: roles.mainSliderPut, remove: roles.mainSliderDelete && deleteMainSlider,
-				recover: () => recoverMainSlider(item.data),
-			}
-		case 'header-navbar-link':
-			return {
-				edit: roles.headerNavbarLinkPut, remove: roles.headerNavbarLinkDelete && deleteHeaderNavbarLink,
-				recover: () => recoverHeaderNavbarLink(item.data),
-			}
+
 	}
 }
 
@@ -79,9 +44,7 @@ type Props = Editor & { iconClassname?: string; theme?: 'light' | 'dark'; isDele
 
 export function Settings(props: Props) {
 	const { iconClassname, theme, isDeleted } = props
-	const formTitle = props.type === 'master' || props.type === 'vacancy'
-		? props.formTitle + ' • ' + props.data.name + ' #' + props.data.id
-		: props.formTitle
+	const formTitle=props.formTitle
 	const { roles } = useViewer()
 	const open = useOpenEditor()
 	const router = useRouter()
@@ -107,11 +70,9 @@ export function Settings(props: Props) {
 	if (!id) return null
 	const { edit, remove, recover } = actions(props, roles)
 	const change = isDeleted ? edit && recover : remove && (() => remove(id))
-	const permanent = props.type === 'review'
 
 	async function update() {
 		if (busy.current || !change) return
-		if (permanent && !window.confirm('Удалить отзыв без возможности восстановления?')) return
 		busy.current = true
 		setPending(true)
 		try {
@@ -123,7 +84,7 @@ export function Settings(props: Props) {
 				setNotice(error)
 				return
 			}
-			const message = result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : isDeleted ? 'Восстановлено' : permanent ? 'Удалено' : 'Помечено на удаление'
+			const message = result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : isDeleted ? 'Восстановлено' : 'Помечено на удаление'
 			void myToast().then(toast => toast.success(message)).catch(() => setNotice(message))
 			router.refresh()
 		} finally {

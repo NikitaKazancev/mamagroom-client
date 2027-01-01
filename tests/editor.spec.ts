@@ -3,14 +3,14 @@ import { expect, test } from '@playwright/test'
 // Run only via the disposable local fixture in editor-local.mjs.
 test.use({ screenshot: 'off', trace: 'off', video: 'off' })
 
-test('staff dashboard, price lifecycle, breed gallery and legacy content', async ({
+test('staff dashboard, price lifecycle, breed gallery and public price', async ({
 	page,
 	baseURL,
 }) => {
 	const fixture = process.env.E2E_EDITOR_FIXTURE
 	test.skip(!fixture, 'Requires the isolated local fixture')
 	expect(baseURL).toBe('http://localhost')
-	const { email, password, breedId, name, groupId, image } = JSON.parse(fixture!)
+	const { email, password, breedId, name, image } = JSON.parse(fixture!)
 	expect(name).toMatch(/^e2e-[a-f0-9-]{36}$/)
 	await page.route('https://mc.yandex.ru/**', route => route.abort())
 	const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
@@ -83,47 +83,6 @@ test('staff dashboard, price lifecycle, breed gallery and legacy content', async
 		await page.keyboard.press('Escape')
 	})
 
-	await test.step('change order in a temporary group and move a link to the root', async () => {
-		await page.goto('/ru/admin?tab=archive')
-		const editChild = button('Изменение ссылки • ' + name)
-		await editChild.click()
-		await expect(field('parentLinkId')).toHaveValue(groupId)
-		await field('order').fill('0')
-		await save()
-		await expect(editChild).toBeVisible()
-		await page.reload()
-		await editChild.click()
-		await expect(field('order')).toHaveValue('0')
-		await field('parentLinkId').selectOption('')
-		await field('order').fill('10000000')
-		await save()
-		await editChild.click()
-		await expect(field('parentLinkId')).toHaveValue('')
-		await page.keyboard.press('Escape')
-	})
-
-	await test.step('reject unsupported files, then upload a real image', async () => {
-		await page.goto('/ru/admin?tab=archive')
-		await button('Добавление мастера').click()
-		await field('name').fill(name)
-		await field('position').fill('Тест')
-		await field('description').fill('Тест')
-		await field('file').setInputFiles({
-			name: 'invalid.txt',
-			mimeType: 'text/plain',
-			buffer: Buffer.from('text'),
-		})
-		await button('Сохранить').click()
-		await expect(dialog.getByRole('alert')).toContainText('JPEG')
-		await expect(field('name')).toHaveValue(name)
-		await field('file').setInputFiles({
-			name: 'test.png',
-			mimeType: 'image/png',
-			buffer: Buffer.from(image, 'base64'),
-		})
-		await save()
-		await expect(page.locator('main').getByText(name, { exact: true }).first()).toBeVisible()
-	})
 	await test.step('upload both images and see them in a guest API read', async () => {
 		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
 		for (const field of ['before', 'after'])

@@ -5,7 +5,6 @@ import { ReloadCache } from '@/components/reload-cache/reload-cache'
 import { Logout } from '@/components/logout/logout'
 import { SignIn } from '@/modules/admin/sign-in'
 import { Catalog, Texts } from '@/modules/admin/sections'
-import { Archive } from '@/modules/admin/archive'
 import { UsersSection } from '@/modules/users-section/users-section'
 import { ClearSession } from '@/components/clear-session'
 import { sessionRead } from '@/api/request'
@@ -40,14 +39,6 @@ export default async function Panel({
 		],
 		['photos', ru ? 'До и после' : 'Before & after', roles.breedPut],
 		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || roles.constantPost],
-		[
-			'archive',
-			ru ? 'Прежние разделы' : 'Legacy content',
-			Object.entries(roles).some(
-				([role, on]) =>
-					on && /^(headerNavbarLink|master|mainSlider|review|value|vacancy)/.test(role)
-			),
-		],
 		['users', ru ? 'Пользователи' : 'Users', roles.userGet],
 	] as const
 	const allowed = tabs.filter(row => row[2])
@@ -107,9 +98,7 @@ export default async function Panel({
 								</a>
 							))}
 						</nav>
-						{active[0] === 'archive' ? (
-							<Archive language={locale} />
-						) : active[0] === 'users' ? (
+						{active[0] === 'users' ? (
 							<UsersSection />
 						) : active[0] === 'texts' ? (
 							<Texts language={locale} />

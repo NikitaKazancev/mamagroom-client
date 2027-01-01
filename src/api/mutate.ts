@@ -36,14 +36,8 @@ export async function mutate(
 
 const catalog = {
 	breed: 'breeds',
-	headerNavbarLink: 'header-navbar-links',
-	mainSlider: 'main-slider',
-	master: 'masters',
 	price: 'prices',
 	procedure: 'procedures',
-	review: 'reviews',
-	vacancy: 'vacancies',
-	value: 'values',
 } as const satisfies Record<string, Resource>
 
 const suffix = { POST: 'Post', PUT: 'Put', DELETE: 'Delete' } as const

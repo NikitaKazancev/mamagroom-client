@@ -34,19 +34,12 @@ async function request(path, method = 'GET', body, status = 200) {
 const user = await db.user.create({
 	data: { email, password: await requireServer('argon2').hash(password), roles: ['fullAccess'] },
 })
-let breedId, groupId, childId
+let breedId
 try {
 	const { token } = await request('auth/login', 'POST', { email, password }, 201)
 	headers.Authorization = 'Bearer ' + token
 	assert.equal((await request('auth/me')).id, user.id)
 	const language = 'ru'
-	const menu = 'header-navbar-links'
-	const links = await request(menu + '?language=ru')
-	assert(links.every(item => item.order < 9999999))
-	groupId = (await request(menu, 'POST', { name: name + '-group', language, link: null }, 201)).id
-	childId = (
-		await request(menu, 'POST', { name, language, parentLinkId: groupId, link: '/dogs' }, 201)
-	).id
 	breedId = (await request('breeds', 'POST', { name, language, type: 'smallDog' }, 201)).id
 	const procedures = await request('procedures?language=ru&isDeleted=false')
 	const data = { breedId, procedureId: procedures[0].id, time: 30.5, weight: 1.5, price: 10 }
@@ -63,7 +56,7 @@ try {
 		const logout = await fetch(api + 'auth/logout', { method: 'POST', headers, redirect: 'error' })
 		assert(logout.ok)
 		process.stdout.write(
-			'Local HTTP login, menu, decimal price, invalid maximum and clearing maximum passed\n'
+			'Local HTTP login, decimal price, invalid maximum and clearing maximum passed\n'
 		)
 
 		const png = await requireServer('sharp')({
@@ -71,7 +64,7 @@ try {
 		})
 			.png()
 			.toBuffer()
-		const fixture = { email, password, breedId, name, groupId, image: png.toString('base64') }
+		const fixture = { email, password, breedId, name, image: png.toString('base64') }
 		const result = spawnSync(
 			process.execPath,
 			[
@@ -91,31 +84,15 @@ try {
 		assert.equal(prices[0].price, 0)
 		assert.equal(prices[0].maxPrice, null)
 		assert.equal(prices[0].isDeleted, false)
-		const moved = await db.headerNavbarLink.findUniqueOrThrow({ where: { id: childId } })
-		assert.equal(moved.parentLinkId, null)
-		assert.equal(moved.order, 10000000)
-		const master = await db.master.findFirstOrThrow({ where: { name } })
-		assert.match(master.imageName, /^[a-f0-9-]{36}\.webp$/)
-		const file = await fetch(api + 'static/masters/' + master.imageName, { redirect: 'error' })
-		assert.equal(file.status, 200)
-		assert.equal(file.headers.get('content-type'), 'image/webp')
 		assert.equal(await db.authSession.count({ where: { userId: user.id } }), 0)
 		process.stdout.write('Database, file download and session revocation passed\n')
 	}
 } finally {
 	const pair = breedId ? await db.breed.findUnique({ where: { id: breedId } }) : null
-	const masters = await db.master.findMany({ where: { name } })
 	await db.$transaction([
 		db.user.delete({ where: { id: user.id } }),
 		...(breedId ? [db.breed.delete({ where: { id: breedId } })] : []),
-		...(childId ? [db.headerNavbarLink.delete({ where: { id: childId } })] : []),
-		...(groupId ? [db.headerNavbarLink.delete({ where: { id: groupId } })] : []),
-		...masters.map(item => db.master.delete({ where: { id: item.id } })),
 	])
-	for (const { imageName } of masters) {
-		if (/^[a-f0-9-]{36}\.webp$/.test(imageName))
-			unlinkSync(new URL('static/masters/' + imageName, server))
-	}
 	for (const image of [pair?.beforeImage, pair?.afterImage]) {
 		if (image && /^[a-f0-9-]{36}[.]webp$/.test(image))
 			unlinkSync(new URL('static/breeds/' + image, server))

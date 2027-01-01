@@ -11,12 +11,6 @@ const permissions = {
 	'breed': 'breedPost',
 	'price': 'pricePost',
 	'procedure': 'procedurePost',
-	'review': 'reviewPost',
-	'vacancy': 'vacancyPost',
-	'master': 'masterPost',
-	'value': 'valuePost',
-	'main-slider': 'mainSliderPost',
-	'header-navbar-link': 'headerNavbarLinkPost',
 } as const satisfies Record<Item['type'], Role>
 
 type NewItem<T> = T extends { data: infer D extends { language: string } }
@@ -34,10 +28,6 @@ export function AddItem(props: Props) {
 		switch (props.type) {
 			case 'breed': return open({ ...props, data: { ...props.data, language } })
 			case 'procedure': return open({ ...props, data: { ...props.data, language } })
-			case 'vacancy': return open({ ...props, data: { ...props.data, language } })
-			case 'master': return open({ ...props, data: { ...props.data, language } })
-			case 'value': return open({ ...props, data: { ...props.data, language } })
-			case 'header-navbar-link': return open({ ...props, data: { ...props.data, language } })
 			default: open(props)
 		}
 	}

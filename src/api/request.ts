@@ -7,10 +7,7 @@ import { SERVER_URL } from './url'
 import { send } from './transport'
 import { httpError, type ApiResult } from './result'
 
-export const resources = [
-	'breeds', 'constants', 'files', 'header-navbar-links', 'main-slider',
-	'masters', 'prices', 'procedures', 'vacancies', 'values', 'reviews',
-] as const
+export const resources = ['breeds','constants','files','prices','procedures'] as const
 export type Resource = (typeof resources)[number]
 type Query = Record<string, string | number | boolean | undefined>
 type Scope = 'public' | 'catalog' | 'private' | 'anonymous'
