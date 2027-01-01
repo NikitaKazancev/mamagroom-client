@@ -38,6 +38,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await dialog.getByRole('button', { name: 'Войти', exact: true }).click()
 	await expect(button('Выйти')).toBeAttached()
 
+	await expect(page.locator('.panel-heading')).toHaveText('Породы и цены')
 	const header = page.locator('.panel-header')
 	const openSite = header.getByRole('link', {name: 'Открыть сайт'})
 	await expect(openSite).toHaveAttribute('href', '/ru')
@@ -120,6 +121,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.goto('/en/admin?tab=procedures')
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('All services')
 		await expect(button('New service')).toBeVisible()
+		await expect(page.locator('.panel-heading')).toHaveText('All services')
 	})
 	await test.step('full access has no redundant disclosure', async () => {
 		await page.goto('/ru/admin?tab=users')

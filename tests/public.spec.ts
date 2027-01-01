@@ -8,6 +8,7 @@ test.beforeEach(async ({ context }) => {
 
 test('guest can open and dismiss login without keeping credentials', async ({ page }) => {
 	await page.goto('/ru/admin', { waitUntil: 'domcontentloaded' })
+	await expect(page.locator('.panel-heading')).toHaveText('Рады видеть!')
 	const login = page.locator('.panel-card button.primary')
 	const password = page.locator('input[name=password]')
 	const close = page.getByRole('button', { name: 'Закрыть', exact: true })

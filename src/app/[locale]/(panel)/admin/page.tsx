@@ -118,7 +118,6 @@ export default async function Panel({
 			</header>
 			<main className={user ? 'panel-body' : 'panel-body welcome'}>
 				<div className='panel-heading'>
-					<p>{ru ? 'МамагруМ · Управление салоном' : 'MamagrooM · Salon dashboard'}</p>
 					<h1>{user && active ? active[1] : ru ? 'Рады видеть!' : 'Welcome!'}</h1>
 				</div>
 				{!user ? (

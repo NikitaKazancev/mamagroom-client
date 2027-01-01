@@ -243,12 +243,6 @@ body.panel {
 .panel-heading {
 	margin: 28px 0 24px;
 }
-.panel-heading p {
-	font-size: 14px;
-	color: #506960;
-	margin-bottom: 6px;
-	font-weight: 550;
-}
 .panel-heading h1 {
 	font-size: clamp(30px, 3.8vw, 48px);
 	font-weight: 700;
