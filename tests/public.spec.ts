@@ -287,3 +287,35 @@ for (const locale of ['ru', 'en'])
 		await group.first().click()
 		await expect(page.locator('#picked h3')).toHaveText(ru ? 'Кошка' : 'Cat')
 	})
+
+for (const locale of ['ru', 'en'])
+	test(locale + ' compares each imported breed without downloading the whole gallery initially', async ({page}) => {
+		await page.goto('/' + locale)
+		await page.locator('[data-decline]').click()
+		const picker = page.locator('#workBreed')
+		const ids = await picker.locator('option').evaluateAll(options =>
+			options.map(option => (option as HTMLOptionElement).value)
+		)
+		expect(new Set(ids).size).toBe(ids.length)
+		expect(await page.evaluate(() => performance.getEntriesByType('resource')
+			.filter(r => r.name.includes('/studio/breeds/')).length)).toBeLessThanOrEqual(2)
+		await picker.scrollIntoViewIfNeeded()
+		for (const id of ids.filter(key => /^(mg|demo)-/.test(key))) {
+			await picker.selectOption(id)
+			const images = page.locator('.compare img')
+			await expect(images).toHaveCount(2)
+			const paths = await images.evaluateAll(nodes => Promise.all(nodes.map(async node => {
+				const image = node as HTMLImageElement
+				image.loading = 'eager'
+				await image.decode()
+				return image.getAttribute('src')
+			})))
+			expect(paths[0]).not.toEqual(paths[1])
+			if (paths.some(path => path?.startsWith('/studio/'))) {
+				await expect(page.locator('.credit')).toContainText(locale === 'ru' ? 'ИИ' : 'AI')
+				if (id.startsWith('mg-')) {
+					for (const path of paths) expect(path).toContain('/studio/breeds/' + id.split('-')[2] + '-')
+				}
+			}
+		}
+	})

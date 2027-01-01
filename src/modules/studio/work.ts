@@ -1,5 +1,7 @@
 import type { Breed } from '@/api/breed/breed.api'
 
+import { illustrationFor } from './illustrations'
+
 const extra: Record<string, string[]> = {
 	malt: ['Мальтипу', 'Maltipoo'],
 	york: ['Йоркширский терьер', 'Yorkshire Terrier'],
@@ -51,12 +53,13 @@ export function workFor(b: Breed) {
 			ai: false,
 		}
 	const slug = b.id.slice(('demo-' + b.language + '-').length)
-	if (
+	const illustration = illustrationFor(b)
+	const demo =
 		b.id === 'demo-' + b.language + '-' + slug &&
 		Object.hasOwn(extra, slug) &&
 		extra[slug][b.language === 'ru' ? 0 : 1] === b.name
-	) {
-		const base = '/studio/' + slug
+	if (illustration || demo) {
+		const base = '/studio/' + (illustration ?? slug)
 		return {
 			before: base + '-before.webp',
 			after: base + '-after.webp',
