@@ -166,6 +166,63 @@ for (const locale of ['ru', 'en'])
 		await expect(page.locator('#after')).toHaveAttribute('src', /\/studio\/spitz-after\.webp$/)
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
+test('photo comparison follows the visible handle, taps and keyboard', async ({ page, isMobile, browserName }) => {
+	await page.goto('/ru')
+	await page.locator('[data-decline]').click()
+	const photo = page.locator('.compare')
+	const slider = photo.getByRole('slider')
+	await expect(slider).toHaveValue('50')
+	await photo.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+	const box = (await photo.boundingBox())!
+	const grip = (await photo.locator('.grip .i').boundingBox())!
+	const x = (fraction: number) => box.x + box.width * fraction
+	const y = grip.y + grip.height / 2
+	const at = async (percent: number) => {
+		await expect(slider).toHaveValue(String(percent), { timeout: 3000 })
+		const line = (await photo.locator('.grip').boundingBox())!
+		expect(Math.abs(line.x + line.width / 2 - x(percent / 100))).toBeLessThan(1)
+	}
+	if (isMobile && browserName === 'chromium') {
+		const session = await page.context().newCDPSession(page)
+		const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', left: number, top: number) =>
+			session.send('Input.dispatchTouchEvent', {
+				type, touchPoints: type === 'touchEnd' ? [] : [{ x: left, y: top }],
+			})
+		await touch('touchStart', x(0.5), y)
+		await touch('touchMove', x(0.65), y - 2)
+		await touch('touchMove', x(0.9), y - 4)
+		await at(90)
+		await touch('touchEnd', x(0.9), y - 4)
+		const initialScroll = await page.evaluate(() => scrollY)
+		await touch('touchStart', x(0.3), y)
+		for (let delta = 20; delta <= 120; delta += 20) await touch('touchMove', x(0.3), y - delta)
+		await touch('touchEnd', x(0.3), y - 120)
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(initialScroll)
+		await at(90)
+		await session.detach()
+	} else {
+		await page.mouse.move(x(0.5), y)
+		await page.mouse.down()
+		await page.mouse.move(x(0.9), y - 4, { steps: 6 })
+		await page.mouse.up()
+		await at(90)
+	}
+	await photo.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+	const tap = { position: { x: box.width * 0.1, y: box.height * 0.25 } }
+	if (isMobile) await photo.tap(tap)
+	else {
+		await photo.click(tap)
+		await expect(slider).toBeFocused()
+	}
+	await at(10)
+	await slider.press('ArrowRight')
+	await at(11)
+	await slider.press('End')
+	await at(100)
+	await slider.press('Home')
+	await at(0)
+})
+
 test('analytics requires a choice and consent can be withdrawn', async ({ page }) => {
 	const requests: string[] = []
 	page.on('request', request => {

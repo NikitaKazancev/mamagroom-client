@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { useState, type CSSProperties } from 'react'
 import type { Breed } from '@/api/breed/breed.api'
+import { PhotoSlider } from '@/ui/photo-slider/photo-slider'
 import { Icon } from './icon'
 
 import { workFor } from './work'
@@ -36,13 +37,10 @@ export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }
 							<div className='grip'>
 								<Icon name='compare' />
 							</div>
-							<input
-								type='range'
-								min='0'
-								max='100'
+							<PhotoSlider
 								value={pos}
-								onChange={e => setPos(Number(e.target.value))}
-								aria-label={
+								onChange={setPos}
+								label={
 									breed.name + (ru ? ' · сравнить до и после ухода' : ' · compare before and after')
 								}
 							/>

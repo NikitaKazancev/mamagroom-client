@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from 'react'
 import Image from 'next/image'
 import type { Breed } from '@/api/breed/breed.api'
 import { workFor } from '@/modules/studio/work'
+import { PhotoSlider } from '@/ui/photo-slider/photo-slider'
 import styles from './work-preview.module.scss'
 
 export function WorkPreview({ breed }: { breed: Breed }) {
@@ -46,13 +47,10 @@ export function WorkPreview({ breed }: { breed: Breed }) {
 				<b>{before}</b>
 				<b>{after}</b>
 				<span aria-hidden>↔</span>
-				<input
-					type='range'
-					min='0'
-					max='100'
+				<PhotoSlider
 					value={position}
-					onChange={event => setPosition(event.currentTarget.valueAsNumber)}
-					aria-label={
+					onChange={setPosition}
+					label={
 						breed.name + (ru ? ' · сравнить до и после ухода' : ' · compare before and after')
 					}
 				/>

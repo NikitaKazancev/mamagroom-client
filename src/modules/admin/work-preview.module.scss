@@ -59,17 +59,6 @@
 			background: white;
 			z-index: -1;
 		}
-		input[type='range'] {
-			position: absolute;
-			inset: 0;
-			margin: 0;
-			padding: 0;
-			width: 100%;
-			height: 100%;
-			opacity: 0;
-			cursor: ew-resize;
-			touch-action: pan-y;
-		}
 		&:has(input:focus-visible) {
 			outline: 3px solid #d7835c;
 			outline-offset: 3px;

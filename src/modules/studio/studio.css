@@ -766,7 +766,6 @@ small {
 	border-radius: 42px;
 }
 .compare img,
-.compare input,
 .grip {
 	position: absolute;
 	inset: 0;
@@ -791,11 +790,6 @@ small {
 .compare span + span {
 	left: auto;
 	right: 24px;
-}
-.compare input {
-	opacity: 0;
-	cursor: ew-resize;
-	touch-action: pan-y;
 }
 .compare:focus-within {
 	outline: 4px solid var(--green);

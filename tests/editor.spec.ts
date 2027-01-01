@@ -350,6 +350,10 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 			await img.evaluate(el => (el as HTMLImageElement).decode())
 		await example.getByRole('slider').press('ArrowRight')
 		await expect(example.getByRole('slider')).toHaveValue('51')
+		const photos = example.locator('div').first()
+		const bounds = (await photos.boundingBox())!
+		await photos.click({ position: { x: bounds.width / 4, y: bounds.height / 4 } })
+		await expect(example.getByRole('slider')).toHaveValue('25')
 		await expect(page.locator('#clear-work')).toHaveCount(0)
 		await expect(page.locator('[name=workTitle]')).toHaveValue('')
 		await page.goto('/ru/admin?tab=texts')
