@@ -26,11 +26,11 @@ export async function mutate(
 	const result = await send(apiUrl(path), {
 		method, token, body, timeout: body instanceof FormData ? 20000 : 15000,
 	})
-	if (!result.ok && (result.kind !== 'http' || result.status >= 500)) {
+	if (tags.length && !result.ok && (result.kind !== 'http' || result.status >= 500)) {
 		// A lost response cannot tell us whether the transaction committed. Never replay a write.
 		await expireTags(tags).catch(() => false)
 	}
-	if (result.ok && !await expireTags(tags)) return { ...result, cacheIncomplete: true }
+	if (tags.length && result.ok && !await expireTags(tags)) return { ...result, cacheIncomplete: true }
 	return result
 }
 

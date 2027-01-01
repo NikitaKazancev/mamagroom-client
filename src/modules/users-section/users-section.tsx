@@ -1,34 +1,13 @@
 import { userApi } from '@/api/user/user.api'
-import { Layout } from '@/ui/layout/layout'
-import { SectionTitle } from '@/ui/section-title/section-title'
-import { Section } from '@/ui/section/section'
-import { Table } from '../table/table'
-import styles from './users-section.module.scss'
-import { getRoles } from '@/context/viewer.server'
+import { getRoles, getSession } from '@/context/viewer.server'
 import { notFound } from 'next/navigation'
-
-export const UsersSection = async () => {
+import { Accounts } from './accounts'
+export async function UsersSection() {
+	const actor = await getSession()
 	const roles = await getRoles()
-	if (!roles.userGet) notFound()
-
+	if (!actor || !roles.userGet) notFound()
 	const users = await userApi.findMany({
-		isDeleted:
-			roles.userDelete || roles.userPut || roles.userPost
-				? undefined
-				: false,
+		isDeleted: roles.userDelete || roles.userPut || roles.userPost ? undefined : false,
 	})
-
-	return (
-		<Section className={styles.main}>
-			<Layout>
-				<SectionTitle text='пользователи' color='blue' />
-				<Table
-					data={users}
-					columns={['name', 'email', 'createdAt', 'updatedAt', 'isDeleted', 'roles']}
-					className={styles.table}
-					translations={undefined}
-				/>
-			</Layout>
-		</Section>
-	)
+	return <Accounts actorId={actor.id} roles={roles} users={users} />
 }

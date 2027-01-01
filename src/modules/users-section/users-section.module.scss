@@ -1,7 +1,153 @@
 .main {
-	@apply pt-28 !important;
-
-	.table {
-		@apply mt-6;
+	button:not(:global(.primary)) {
+		padding: 8px 10px;
+		border-radius: 12px;
+		font-weight: 600;
+		background: #eff5f0;
+		color: #195953;
+		margin: 2px;
+		cursor: pointer;
+	}
+	button:not(:disabled):hover {
+		box-shadow: 0 0 0 2px #87b6ab;
+	}
+	table {
+		width: 100%;
+		margin-top: 20px;
+		text-align: left;
+		overflow-wrap: anywhere;
+		table-layout: fixed;
+	}
+	th,
+	td {
+		padding: 14px 5px;
+		border-bottom: 1px solid #e8ebe6;
+	}
+	th {
+		font-size: 13px;
+		color: #516c68;
+	}
+	th:first-child {
+		width: 33%;
+	}
+	th:nth-child(3) {
+		width: 14%;
+	}
+	td {
+		font-size: 14px;
+	}
+	ul {
+		font-size: 13px;
+		padding: 8px;
+	}
+	input:not([type='checkbox']) {
+		width: 100%;
+		background: #fbfaf7;
+		border: 1px solid #bccfc9;
+		border-radius: 14px;
+		padding: 12px;
+		font: inherit;
+		color: #123e40;
+	}
+}
+.sheet {
+	color: #183e40;
+	position: fixed;
+	inset: 0 0 0 auto;
+	margin: 0;
+	width: min(530px, 100%);
+	height: 100dvh;
+	max-height: none;
+	max-width: none;
+	background: white;
+	overscroll-behavior: contain;
+	&::backdrop {
+		background: #102e32a6;
+	}
+	form {
+		display: grid;
+		gap: 18px;
+		padding: 24px;
+	}
+	h2 {
+		margin: 0;
+	}
+	label,
+	legend {
+		font-size: 14px;
+		font-weight: 600;
+	}
+	input {
+		margin-top: 5px;
+	}
+	fieldset label {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px;
+		background: #f7f6f1;
+		border-radius: 10px;
+		font-weight: 500;
+	}
+	fieldset {
+		display: grid;
+		gap: 5px;
+	}
+	fieldset label:first-of-type {
+		background: #dceee7;
+	}
+	fieldset input {
+		margin: 0;
+		width: 20px;
+		height: 20px;
+		accent-color: #146664;
+	}
+	fieldset label:has(:disabled) {
+		opacity: 0.6;
+	}
+	legend {
+		padding-bottom: 8px;
+	}
+	p {
+		font-size: 14px;
+	}
+	[role='alert'] {
+		color: #8f2d30;
+	}
+	footer {
+		position: sticky;
+		bottom: 0;
+		background: white;
+		display: flex;
+		justify-content: flex-end;
+		gap: 12px;
+		padding: 12px 0;
+	}
+}
+@media (max-width: 850px) {
+	.main table,
+	.main tbody,
+	.main tr,
+	.main td {
+		display: block;
+		width: 100%;
+	}
+	.main thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.main tr {
+		padding: 12px 0;
+		border-top: 1px solid #e8ebe6;
+	}
+	.main td {
+		border: none;
+		padding: 3px 0;
+	}
+	.sheet form {
+		padding: 16px;
 	}
 }

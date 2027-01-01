@@ -16,6 +16,7 @@ const { PrismaPg } = requireServer('@prisma/adapter-pg')
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url.href }) })
 const name = 'e2e-' + crypto.randomUUID()
 const email = name + '@example.test'
+const helperEmail = 'guest-' + email
 const password = crypto.randomUUID()
 const api = 'http://localhost:8080/api/'
 const headers = { 'Content-Type': 'application/json' }
@@ -39,6 +40,19 @@ try {
 	const { token } = await request('auth/login', 'POST', { email, password }, 201)
 	headers.Authorization = 'Bearer ' + token
 	assert.equal((await request('auth/me')).id, user.id)
+	const helper = await request('users', 'POST', { email: helperEmail, password, roles: [] }, 201)
+	const endpoint = 'users/' + helper.id
+	const version = { expectedUpdatedAt: helper.updatedAt }
+	const renamed = await request(endpoint, 'PUT', { name: 'Temporary', ...version })
+	await request(endpoint, 'PUT', { name: 'Conflict', ...version }, 409)
+	await request(
+		endpoint + '?expectedUpdatedAt=' + encodeURIComponent(helper.updatedAt),
+		'DELETE',
+		undefined,
+		409
+	)
+	assert.equal((await request(endpoint)).name, renamed.name)
+	await db.user.delete({ where: { id: helper.id } })
 	const language = 'ru'
 	breedId = (await request('breeds', 'POST', { name, language, type: 'smallDog' }, 201)).id
 	const procedures = await request('procedures?language=ru&isDeleted=false')
@@ -91,6 +105,7 @@ try {
 	const pair = breedId ? await db.breed.findUnique({ where: { id: breedId } }) : null
 	await db.$transaction([
 		db.user.delete({ where: { id: user.id } }),
+		db.user.deleteMany({ where: { email: helperEmail } }),
 		...(breedId ? [db.breed.delete({ where: { id: breedId } })] : []),
 	])
 	for (const image of [pair?.beforeImage, pair?.afterImage]) {
