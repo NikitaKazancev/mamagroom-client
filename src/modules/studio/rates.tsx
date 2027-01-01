@@ -47,18 +47,18 @@ export function Rates({
 					const grouped = labels.size > 1
 					const cards = choices.map(p => {
 						const duration = minutesToHours(p.time, locale)
-						const weight = weightLabel(p, locale)
+						const weight = weightKey(p) ? weightLabel(p, locale) : ''
 						const amount = priceLabel(p, locale)
 						return (
 							<button
 								key={p.id}
 								className='tariff'
 								aria-describedby={grouped ? 'service-' + i : undefined}
-								onClick={() => book([breed.name, name, weight + ' · ' + duration, amount].join('\n'))}
+								onClick={() => book([breed.name, name, [weight, duration].filter(Boolean).join(' · '), amount].join('\n'))}
 							>
 								<span className='terms'>
-									<strong>{grouped ? weight : name}</strong>
-									<span><Icon name='time' /> {duration}{!grouped && ' · ' + weight}</span>
+									<strong>{grouped && weight ? weight : name}</strong>
+									<span><Icon name='time' /> {duration}{!grouped && weight && ' · ' + weight}</span>
 								</span>
 								<b>{amount}</b>
 								<Icon name='up' />
