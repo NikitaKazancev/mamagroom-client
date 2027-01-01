@@ -12,7 +12,11 @@ export function SignIn({ title }: { title: string }) {
 		<button
 			disabled={!ready}
 			className='primary'
-			onClick={() => open({ type: 'auth', formTitle: title })}
+			onClick={event => {
+				// Give the dialog a return target even when a click doesn't focus the button.
+				event.currentTarget.focus({ preventScroll: true })
+				open({ type: 'auth', formTitle: title })
+			}}
 		>
 			{title}
 		</button>

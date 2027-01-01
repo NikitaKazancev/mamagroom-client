@@ -46,7 +46,15 @@
 			@apply ml-auto;
 		}
 		a {
-			@apply flex items-center justify-center rounded-full w-10 h-10 bg-black;
+			@apply flex items-center justify-center rounded-full w-10 h-10;
+			background: var(--mint, #e5f1eb);
+			color: var(--pine, #144749);
+			border: 1px solid #b6cfc3;
+
+			&:hover,
+			&:focus-visible {
+				border-color: var(--sea, #17635f);
+			}
 		}
 	}
 

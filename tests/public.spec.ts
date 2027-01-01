@@ -30,6 +30,23 @@ test('guest can open and dismiss login without keeping credentials', async ({ pa
 	await expect(password).toHaveCount(0)
 })
 
+test('OAuth providers have legible buttons in both locales', async ({ page }) => {
+	for (const locale of ['ru', 'en']) {
+		await page.goto('/' + locale + '/admin', { waitUntil: 'domcontentloaded' })
+		await page.locator('.panel-card button.primary').click()
+		const dialog = page.getByRole('dialog')
+		for (const provider of ['yandex', 'google', 'github']) {
+			const link = dialog.locator(`a[href$="/auth/${provider}"]`)
+			await expect(link).toBeVisible()
+			await expect(link).toHaveAccessibleName(locale === 'ru' ? /^Войти через / : /^Sign in with /)
+			await expect(link).toHaveCSS('background-color', 'rgb(229, 241, 235)', { timeout: 3000 })
+			await expect(link.locator('svg')).toHaveCSS('fill', 'rgb(20, 71, 73)')
+		}
+		await page.keyboard.press('Escape')
+		await expect(dialog).toHaveCount(0)
+	}
+})
+
 test('localized 404 page links back to the same locale', async ({ page }) => {
 	for (const locale of ['ru', 'en']) {
 		const response = await page.goto('/' + locale + '/route-test-missing')
