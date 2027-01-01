@@ -151,3 +151,27 @@
 		padding: 16px;
 	}
 }
+
+.badge {
+	display: inline-block;
+	padding: 7px 10px;
+	border-radius: 12px;
+	background: #f7f3eb;
+	font-weight: 550;
+}
+.main .actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.main .actions button:not(:global(.primary)) {
+	margin: 0;
+	min-height: 40px;
+}
+.main .actions button[aria-label^='Отключить'] {
+	background: #fcf1ec;
+	color: #894239;
+}
+.main td {
+	vertical-align: top;
+}

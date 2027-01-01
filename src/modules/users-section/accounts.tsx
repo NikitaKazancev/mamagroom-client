@@ -28,6 +28,7 @@ function Editor({
 	const [selected, setSelected] = useState<Role[]>(user?.roles ?? [])
 	const [error, setError] = useState('')
 	const [saving, setSaving] = useState(false)
+	const partial = useRef<Role[]>([])
 	const full = selected.includes('fullAccess')
 	useEffect(() => {
 		const el = dialog.current!
@@ -127,9 +128,10 @@ function Editor({
 											checked={selected.includes(k)}
 											disabled={full && k !== 'fullAccess'}
 											onChange={event => {
-												if (k === 'fullAccess')
-													setSelected(event.target.checked ? ['fullAccess'] : [])
-												else
+												if (k === 'fullAccess') {
+													if (event.target.checked) partial.current = selected
+													setSelected(event.target.checked ? ['fullAccess'] : partial.current)
+												} else
 													setSelected(
 														event.target.checked ? [...selected, k] : selected.filter(v => v !== k)
 													)
@@ -203,7 +205,7 @@ export function Accounts({ users, roles, actorId }: Props) {
 					<tr>
 						<th>Сотрудник</th>
 						<th>Права</th>
-						<th>Удален</th>
+						<th>Статус</th>
 						<th>Действия</th>
 					</tr>
 				</thead>
@@ -222,44 +224,51 @@ export function Accounts({ users, roles, actorId }: Props) {
 									{u.email}
 								</td>
 								<td>
-									<button
-										aria-expanded={expanded === u.id}
-										aria-label={'Права • ' + u.email}
-										onClick={() => expand(expanded === u.id ? '' : u.id)}
-									>
-										{u.roles.includes('fullAccess')
-											? 'Полный доступ'
-											: u.roles.length
-												? 'Права · ' + u.roles.length
-												: 'Без прав'}{' '}
-										{expanded === u.id ? '−' : '+'}
-									</button>
-									{expanded === u.id && (
-										<ul>
-											{u.roles.map(key => (
-												<li key={key}>{RoleName[key]}</li>
-											))}
-										</ul>
+									{u.roles.includes('fullAccess') || !u.roles.length ? (
+										<span className={styles.badge}>
+											{u.roles.length ? 'Полный доступ' : 'Без прав'}
+										</span>
+									) : (
+										<>
+											<button
+												aria-expanded={expanded === u.id}
+												aria-label={'Права • ' + u.email}
+												onClick={() => expand(expanded === u.id ? '' : u.id)}
+											>
+												Права · {u.roles.length} {expanded === u.id ? '−' : '+'}
+											</button>
+											{expanded === u.id && (
+												<ul>
+													{u.roles.map(key => (
+														<li key={key}>{RoleName[key]}</li>
+													))}
+												</ul>
+											)}
+										</>
 									)}
 								</td>
 								<td>{u.isDeleted ? 'Отключён' : 'Активен'}</td>
 								<td>
-									{allowed && roles.userPut && (
-										<button
-											aria-label={(u.isDeleted ? 'Восстановить' : 'Изменить') + ' • ' + u.email}
-											onClick={() => select({ action: u.isDeleted ? 'restore' : 'edit', user: u })}
-										>
-											{u.isDeleted ? 'Восстановить' : 'Изменить'}
-										</button>
-									)}
-									{allowed && !own && roles.userDelete && !u.isDeleted && (
-										<button
-											aria-label={'Отключить • ' + u.email}
-											onClick={() => select({ action: 'remove', user: u })}
-										>
-											Отключить
-										</button>
-									)}
+									<div className={styles.actions}>
+										{allowed && roles.userPut && (
+											<button
+												aria-label={(u.isDeleted ? 'Восстановить' : 'Изменить') + ' • ' + u.email}
+												onClick={() =>
+													select({ action: u.isDeleted ? 'restore' : 'edit', user: u })
+												}
+											>
+												{u.isDeleted ? 'Восстановить' : 'Изменить'}
+											</button>
+										)}
+										{allowed && !own && roles.userDelete && !u.isDeleted && (
+											<button
+												aria-label={'Отключить • ' + u.email}
+												onClick={() => select({ action: 'remove', user: u })}
+											>
+												Отключить
+											</button>
+										)}
+									</div>
 								</td>
 							</tr>
 						)

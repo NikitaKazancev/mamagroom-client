@@ -44,16 +44,13 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await expect(refresh).toHaveAttribute('aria-busy', 'false')
 	await expect(refresh.getByRole('alert')).toHaveCount(0)
 
-	await test.step('inspect current roles with the keyboard', async () => {
+	await test.step('full access has no redundant disclosure', async () => {
 		await page.goto('/ru/admin?tab=users')
-		await expect(page.getByRole('columnheader', { name: 'Удален' })).toBeVisible()
-		const roles = button('Права • ' + email)
-		await roles.press('Enter')
-		await expect(roles).toHaveAttribute('aria-expanded', 'true')
-		await roles.press('Space')
-		await expect(roles).toHaveAttribute('aria-expanded', 'false')
+		await expect(page.getByRole('columnheader', { name: 'Статус' })).toBeVisible()
+		const row = page.locator('tr').filter({ hasText: email })
+		await expect(row.getByText('Полный доступ', { exact: true })).toHaveCount(1)
+		await expect(row.locator('[aria-expanded]')).toHaveCount(0)
 	})
-
 	await test.step('manage a disposable staff account', async () => {
 		const contact = 'guest-' + email
 		await button('Добавить сотрудника').click()
@@ -69,13 +66,29 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(editPrice).not.toBeChecked()
 		await expect(editPrice).toBeDisabled()
 		await unlimited.uncheck()
-		await editPrice.check()
+		await expect(editPrice).toBeChecked()
 		await save()
+		const roles = button('Права • ' + contact)
+		await roles.press('Enter')
+		await expect(roles).toHaveAttribute('aria-expanded', 'true')
+		await expect(page.locator('td li').filter({ hasText: 'Изменить цену' })).toBeVisible()
+		await roles.press('Space')
+		await expect(roles).toHaveAttribute('aria-expanded', 'false')
 		await button('Изменить • ' + contact).click()
 		await expect(editPrice).toBeChecked()
+		await editPrice.uncheck()
 		await field('name').fill('Новый сотрудник')
 		await save()
 		await expect(page.getByText('Новый сотрудник', { exact: true })).toBeVisible()
+		await expect(roles).toHaveCount(0)
+		await expect(
+			page.locator('tr').filter({ hasText: contact }).getByText('Без прав', { exact: true })
+		).toBeVisible()
+		const first = (await button('Изменить • ' + contact).boundingBox())!
+		const second = (await button('Отключить • ' + contact).boundingBox())!
+		expect(
+			Math.max(second.x - first.x - first.width, second.y - first.y - first.height)
+		).toBeGreaterThanOrEqual(10)
 		await button('Отключить • ' + contact).click()
 		await dialog.getByRole('button', { name: 'Отключить' }).click()
 		await button('Восстановить • ' + contact).click()
