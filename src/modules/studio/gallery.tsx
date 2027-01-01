@@ -3,6 +3,16 @@ import { useState, type CSSProperties } from 'react'
 import type { Breed } from '@/api/breed/breed.api'
 import { Icon } from './icon'
 
+const extra: Record<string, string[]> = {
+	malt: ['Мальтипу', 'Maltipoo'],
+	york: ['Йоркширский терьер', 'Yorkshire Terrier'],
+	bichon: ['Бишон фризе', 'Bichon Frise'],
+	poodle: ['Той-пудель', 'Toy Poodle'],
+	brit: ['Британская', 'British Shorthair'],
+	scot: ['Шотландская', 'Scottish Fold'],
+	siberian: ['Сибирская', 'Siberian'],
+	short: ['Домашняя короткошёрстная', 'Domestic Shorthair'],
+}
 const examples = {
 	smallDog: [
 		'Шпиц',
@@ -43,6 +53,24 @@ export function workFor(b: Breed) {
 			text: b.workText,
 			ai: false,
 		}
+	const slug = b.id.slice(('demo-' + b.language + '-').length)
+	if (
+		b.id === 'demo-' + b.language + '-' + slug &&
+		Object.hasOwn(extra, slug) &&
+		extra[slug][b.language === 'ru' ? 0 : 1] === b.name
+	) {
+		const base = '/studio/' + slug
+		return {
+			before: base + '-before.webp',
+			after: base + '-after.webp',
+			title: b.name,
+			text:
+				b.language === 'ru'
+					? 'Пример того, как может выглядеть шерсть после ухода.'
+					: 'An example of how the coat may look after grooming.',
+			ai: true,
+		}
+	}
 	const row = examples[b.type],
 		ru = b.language === 'ru'
 	if (b.id !== 'demo-' + b.language + '-' + b.type || b.name !== row[ru ? 0 : 1]) return null

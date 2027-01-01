@@ -12,6 +12,7 @@ import type { Copy } from './content'
 import { Header, Hero, Logo } from './hero'
 import { Comparison, workFor } from './gallery'
 import { Booking, type Visit } from './booking'
+import { preferred } from './preferred'
 import { Rates } from './rates'
 import { Icon, Wave } from './icon'
 
@@ -58,10 +59,7 @@ export function Studio({
 	}
 	function switchPet(c: boolean) {
 		setCat(c)
-		choose(
-			breeds.find(b => b.type === (c ? 'cat' : 'smallDog')) ??
-				breeds.find(b => (b.type === 'cat') === c)
-		)
+		choose(preferred(breeds, c))
 	}
 	function book() {
 		setVisit({ mode: 'book' })

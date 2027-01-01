@@ -7,6 +7,7 @@ import { priceApi } from '@/api/price/price.api'
 import { constantApi } from '@/api/constant/constant.api'
 import { AcceptCookiePopUpServer } from '@/modules/accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { studioCopy } from '@/modules/studio/content'
+import { preferred } from '@/modules/studio/preferred'
 import { Studio } from '@/modules/studio/studio'
 import { Symbols } from '@/modules/studio/icon'
 import { jsonLd } from '@/utils/json-ld'
@@ -75,10 +76,7 @@ export default async function Home({
 		],
 	}
 	const initial =
-		breeds.find(b => b.id === query.breed) ??
-		breeds.find(b => b.type === (query.pet === 'cats' ? 'cat' : 'smallDog')) ??
-		breeds.find(b => b.type !== 'cat') ??
-		breeds[0]
+		breeds.find(b => b.id === query.breed) ?? preferred(breeds, query.pet === 'cats') ?? breeds[0]
 	return (
 		<>
 			<script type='application/ld+json' dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
