@@ -104,6 +104,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		const row = page.locator('tr').filter({ hasText: email })
 		await expect(row.getByText('Полный доступ', { exact: true })).toHaveCount(1)
 		await expect(row.locator('[aria-expanded]')).toHaveCount(0)
+		await expect(button('Отключить • ' + email)).toHaveCount(0)
 	})
 	await test.step('manage a disposable staff account', async () => {
 		const contact = 'guest-' + email
@@ -145,13 +146,21 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(
 			page.locator('tr').filter({ hasText: contact }).getByText('Без прав', { exact: true })
 		).toBeVisible()
-		const first = (await button('Изменить • ' + contact).boundingBox())!
-		const second = (await button('Отключить • ' + contact).boundingBox())!
+		for (const label of ['Отключить', 'Изменить']) {
+			const action = button(label + ' • ' + contact)
+			await expect(action.locator('svg')).toBeVisible()
+			await expect(action).toHaveAttribute('title', label)
+			await expect(action).toHaveCSS('width', '40px')
+			await expect(action).toHaveCSS('height', '40px')
+		}
+		const first = (await button('Отключить • ' + contact).boundingBox())!
+		const second = (await button('Изменить • ' + contact).boundingBox())!
 		expect(
 			Math.max(second.x - first.x - first.width, second.y - first.y - first.height)
 		).toBeGreaterThanOrEqual(10)
 		await button('Отключить • ' + contact).click()
 		await dialog.getByRole('button', { name: 'Отключить' }).click()
+		await expect(button('Восстановить • ' + contact).locator('svg')).toBeVisible()
 		await button('Восстановить • ' + contact).click()
 		await dialog.getByRole('button', { name: 'Восстановить' }).click()
 		await expect(button('Изменить • ' + contact)).toBeVisible()

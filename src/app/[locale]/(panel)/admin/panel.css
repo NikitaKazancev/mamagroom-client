@@ -330,6 +330,10 @@ body.panel {
 	width: 20px;
 	height: 20px;
 }
+.panel-card [data-editor][data-account-actions] {
+	gap: 12px;
+}
+.panel-card [data-editor] button[data-destructive],
 .panel-card [data-editor] button[title='Скрыть'] {
 	background: #fbefeb;
 	color: #92463a;

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { PiPencilSimpleBold, PiTrashBold, PiArrowUUpLeftBold } from 'react-icons/pi'
 import { useRouter } from 'next/navigation'
 import { changeAccount } from '@/api/user/user.server'
 import { RoleName, type User, type Role } from '@/api/user/user.types'
@@ -257,23 +258,30 @@ export function Accounts({ users, roles, actorId }: Props) {
 								</td>
 								<td>{u.isDeleted ? 'Отключён' : 'Активен'}</td>
 								<td>
-									<div className={styles.actions}>
+									<div data-editor data-account-actions>
+										{allowed && !own && roles.userDelete && !u.isDeleted && (
+											<button
+												type='button'
+												title='Отключить'
+												data-destructive
+												aria-haspopup='dialog'
+												aria-label={'Отключить • ' + u.email}
+												onClick={() => select({ action: 'remove', user: u })}
+											>
+												<PiTrashBold aria-hidden />
+											</button>
+										)}
 										{allowed && roles.userPut && (
 											<button
+												type='button'
+												title={u.isDeleted ? 'Восстановить' : 'Изменить'}
+												aria-haspopup='dialog'
 												aria-label={(u.isDeleted ? 'Восстановить' : 'Изменить') + ' • ' + u.email}
 												onClick={() =>
 													select({ action: u.isDeleted ? 'restore' : 'edit', user: u })
 												}
 											>
-												{u.isDeleted ? 'Восстановить' : 'Изменить'}
-											</button>
-										)}
-										{allowed && !own && roles.userDelete && !u.isDeleted && (
-											<button
-												aria-label={'Отключить • ' + u.email}
-												onClick={() => select({ action: 'remove', user: u })}
-											>
-												Отключить
+												{u.isDeleted ? <PiArrowUUpLeftBold aria-hidden /> : <PiPencilSimpleBold aria-hidden />}
 											</button>
 										)}
 									</div>
