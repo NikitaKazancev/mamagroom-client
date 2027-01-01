@@ -1,6 +1,8 @@
 'use client'
 
 import Script from 'next/script'
+import Cookies from 'js-cookie'
+import { COOKIES } from '@/utils/cookies/cookies.general'
 import { useEffect } from 'react'
 import { publishedCounter } from './counter'
 
@@ -17,11 +19,17 @@ const clicks = [
 	['header button.btn,main button.btn', 'booking_open'],
 ] as const
 
+export function stopAnalytics() {
+	if (!('__studioMeter' in window)) return
+	Reflect.set(window, 'disableYaCounter' + counterId, true)
+	location.reload()
+}
+
 export function YandexMetrika() {
 	useEffect(() => {
 		if (!counterId) return
 		function track(event: MouseEvent) {
-			if (!(event.target instanceof Element)) return
+			if (!(event.target instanceof Element) || Cookies.get(COOKIES.analyticsChoice) !== 'yes') return
 			const target = event.target
 			const goal = clicks.find(([selector]) => target.closest(selector))?.[1]
 			const analytics = window as Window & {
@@ -40,7 +48,7 @@ export function YandexMetrika() {
 			dangerouslySetInnerHTML={{
 				__html: `
  (function(w,d,id){
- if(w.__studioMeter)return;
+ if(w.__studioMeter || !d.cookie.split(';').some(c=>c.trim()==='${COOKIES.analyticsChoice}=yes'))return;
  w.__studioMeter=true;
  w.ym=w.ym||function(){(w.ym.a=w.ym.a||[]).push(arguments)};
  w.ym.l=Date.now();

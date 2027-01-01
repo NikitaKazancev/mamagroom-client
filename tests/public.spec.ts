@@ -344,3 +344,51 @@ test('header controls fit at narrow and intermediate widths', async ({page, isMo
 		}
 	}
 })
+
+test('declining cookies sends no analytics on real network or after navigation', async ({ context, page }) => {
+	// No network stubs for this scenario. Observe all off-site requests, including beacons.
+	await context.unroute('https://mc.yandex.ru/**')
+	const external: string[] = []
+	context.on('request', request => {
+		const url = new URL(request.url())
+		if (/^https?:$/.test(url.protocol) && !['localhost', '127.0.0.1', 'mamagroom.ru'].includes(url.hostname))
+			external.push(url.origin + url.pathname)
+	})
+	await page.goto('/ru')
+	await expect(page.locator('[data-decline]')).toBeVisible()
+	await expect(page.locator('#yandex-metrika')).toHaveCount(0)
+	await page.locator('[data-decline]').click()
+	await expect(page.locator('[data-decline]')).toHaveCount(0)
+	expect((await context.cookies()).find(c => c.name === 'analyticsChoice')?.value).toBe('no')
+	await page.locator('header .btn').click()
+	await page.keyboard.press('Escape')
+	await page.locator('.tariff').first().click()
+	await page.keyboard.press('Escape')
+	await page.locator('#seeWork').click()
+	await page.reload()
+	await page.locator('header a[hreflang=en]').click()
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+	await expect(page.locator('[data-cookie-settings]')).toBeVisible()
+	await expect(page.locator('[data-decline]')).toHaveCount(0)
+	await expect(page.locator('#yandex-metrika')).toHaveCount(0)
+	expect(await page.evaluate(() => 'ym' in window)).toBe(false)
+	await page.goto('about:blank')
+	expect((await context.cookies()).filter(c => c.name.startsWith('_ym'))).toEqual([])
+	expect(external).toEqual([])
+})
+
+test('withdrawing analytics consent stops previously opened tabs', async ({ context, page }) => {
+	await page.goto('/ru')
+	await page.locator('[data-accept]').click()
+	await expect(page.locator('#yandex-metrika')).toHaveCount(1)
+	const second = await context.newPage()
+	await second.goto('/en')
+	await expect(second.locator('#yandex-metrika')).toHaveCount(1)
+	await second.locator('[data-cookie-settings]').click()
+	await Promise.all([second.waitForEvent('domcontentloaded'), second.locator('[data-decline]').click()])
+	await expect(second.locator('[data-cookie-settings]')).toBeVisible()
+	await expect.poll(() => page.evaluate(() => 'ym' in window).catch(() => true), {timeout: 5000}).toBe(false)
+	await expect(page.locator('[data-cookie-settings]')).toBeVisible()
+	await expect(page.locator('#yandex-metrika')).toHaveCount(0)
+	await second.close()
+})

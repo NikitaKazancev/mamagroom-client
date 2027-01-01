@@ -2,18 +2,30 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import Cookies from 'js-cookie'
-import { YandexMetrika } from '@/components/yandex/metrics/yandex-metrics'
+import { YandexMetrika, stopAnalytics } from '@/components/yandex/metrics/yandex-metrics'
 import { setCookie } from '@/utils/cookies/cookies-client.api'
 import { COOKIES } from '@/utils/cookies/cookies.general'
 
 type Choice = 'yes' | 'no'
 type Props = { message: string; settings: string; accept: string; decline: string }
 
+const channelName = 'mamagroom-analytics'
+
 function subscribe(notify: () => void) {
-	window.addEventListener('focus', notify)
+	// Unmounting next/script alone leaves the third-party counter running.
+	const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(channelName) : null
+	function sync() {
+		if (preference() !== 'yes') stopAnalytics()
+		notify()
+	}
+	channel?.addEventListener('message', sync)
+	window.addEventListener('pageshow', sync)
+	window.addEventListener('focus', sync)
 	window.addEventListener('analytics-change', notify)
 	return () => {
-		window.removeEventListener('focus', notify)
+		channel?.close()
+		window.removeEventListener('pageshow', sync)
+		window.removeEventListener('focus', sync)
 		window.removeEventListener('analytics-change', notify)
 	}
 }
@@ -32,10 +44,18 @@ export function AcceptCookiePopUp({ message, accept, decline, settings }: Props)
 
 	function choose(value: Choice) {
 		void setCookie(COOKIES.analyticsChoice, value)
-		setSessionChoice(value)
+		// If cookies are blocked, never start tracking on an unpersisted choice.
+		setSessionChoice('no')
 		window.dispatchEvent(new Event('analytics-change'))
 		setOpen(false)
-		if (choice === 'yes' && value === 'no') location.reload()
+		if (value === 'no') {
+			if (typeof BroadcastChannel === 'function') {
+				const channel = new BroadcastChannel(channelName)
+				channel.postMessage('revoked')
+				channel.close()
+			}
+			stopAnalytics()
+		}
 	}
 
 	return (
