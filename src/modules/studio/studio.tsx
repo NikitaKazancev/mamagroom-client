@@ -50,7 +50,7 @@ export function Studio({
 	const work = current && workFor(current)
 	const term = normalize(query)
 	const generalLabel = ru ? 'Общие варианты' : 'General options'
-	const general = ['12999962', '11795366', '5408617', '5490475'].flatMap(key =>
+	const general = ['12999962', '11795366', '5408617'].flatMap(key =>
 		breeds.filter(b => b.id === 'mg-ru-' + key)
 	)
 	const specific = breeds.filter(b => !general.includes(b))
