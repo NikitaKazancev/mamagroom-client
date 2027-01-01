@@ -57,9 +57,9 @@
 		"cleanRating": "Cleanliness"
 	},
 	"Cookies": {
-		"message": "Allow Yandex Metrica to use cookies to analyse site visits? The site also works without analytics.",
-		"accept": "Allow",
-		"decline": "Decline",
+		"message": "May we use cookies to measure visits and improve our site?",
+		"accept": "Allow cookies",
+		"decline": "Essential only",
 		"settings": "Cookie settings"
 	},
 	"Error": {

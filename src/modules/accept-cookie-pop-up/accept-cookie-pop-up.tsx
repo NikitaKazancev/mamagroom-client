@@ -45,27 +45,24 @@ export function AcceptCookiePopUp({ message, accept, decline, settings }: Props)
 				{settings}
 			</button>
 			{(open || !choice) && (
-				<div role='alert' className='cookie-notice'>
+				<section aria-label={settings} className='cookie-notice'>
 					<p>{message}</p>
-					<div className='flex justify-evenly flex-wrap gap-2 mt-3'>
+					<div>
 						<button
 							type='button'
-							className='border rounded-lg p-2'
+							aria-label={decline}
+							title={decline}
+							className={open ? 'essential' : 'dismiss'}
 							data-decline
 							onClick={() => choose('no')}
 						>
-							{decline}
+							{open ? decline : <span aria-hidden>×</span>}
 						</button>
-						<button
-							type='button'
-							className='border rounded-lg p-2'
-							data-accept
-							onClick={() => choose('yes')}
-						>
+						<button type='button' data-accept onClick={() => choose('yes')}>
 							{accept}
 						</button>
 					</div>
-				</div>
+				</section>
 			)}
 		</>
 	)

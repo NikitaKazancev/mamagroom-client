@@ -1822,6 +1822,16 @@ aside,
 	border-radius: 30px;
 	font-weight: 650;
 }
+.cookie-notice p { padding-right: 28px; }
+.cookie-notice .dismiss {
+ position:absolute; top:5px;right:5px;
+ display:grid;place-items:center;
+ width:40px;height:40px;padding:0;
+ background:transparent;
+}
+.cookie-notice .dismiss span { font-size: 24px; line-height:1; }
+.cookie-notice .dismiss:hover {background:var(--milk)}
+.cookie-notice .dismiss + button {flex:none; padding-inline:24px}
 .cookie-notice [data-accept] {
 	background: var(--green);
 	color: white;
