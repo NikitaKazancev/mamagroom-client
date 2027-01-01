@@ -48,7 +48,7 @@ async function startReplicas(replicas) {
 	const peers = replicas.map(r => '127.0.0.1:' + r.port).join(',')
 	const secret = randomBytes(32).toString('hex')
 	for (const r of replicas) {
-		r.child = fork('.next/standalone/server.js', [], {
+		r.child = fork(process.env.TEST_STANDALONE || '.next/standalone/server.js', [], {
 			execArgv: ['--require', './tests/cache-clock.cjs'],
 			env: {
 				...process.env, HOSTNAME: '127.0.0.1', PORT: String(r.port),
@@ -131,13 +131,13 @@ export async function verifyCache({ email, password, data, price, request, heade
 		await page.getByRole('dialog').getByRole('button',{name:'Войти',exact:true}).click()
  await button('Выйти').waitFor()
  await page.goto(primary+panel)
-		await page.locator('.data-row').filter({hasText:'98765432'}).waitFor()
- await page.locator('.data-row').filter({hasText:'2101'}).waitFor()
+		await page.locator('.data-row').filter({hasText:/98\s*765\s*432/}).waitFor()
+ await page.locator('.data-row').filter({hasText:/2\s*101/}).waitFor()
  await check(10)
 		assert.equal(await button('Обновить кэш').count(), 0)
 		log('Editor bypasses cache, hidden row stays private')
 
-		await page.locator('.data-row').filter({hasText:'2101'}).getByRole('button',{name:/^Изменение цены/}).click()
+		await page.locator('.data-row').filter({hasText:/2\s*101/}).getByRole('button',{name:/^Изменение цены/}).click()
 		await page.locator('input[name=price]').fill('2102')
 		await button('Сохранить').click()
 		await page.getByRole('dialog').waitFor({ state: 'detached' })
@@ -170,7 +170,7 @@ export async function verifyCache({ email, password, data, price, request, heade
 		const exit = once(last, 'exit')
 		last.kill()
 		await exit
-		await page.locator('.data-row').filter({hasText:'2103'}).getByRole('button',{name:/^Изменение цены/}).click()
+		await page.locator('.data-row').filter({hasText:/2\s*103/}).getByRole('button',{name:/^Изменение цены/}).click()
 		await page.locator('input[name=price]').fill('2104')
 		await button('Сохранить').click()
 		await page.getByText('Сохранено. Часть сайта обновится позже.', { exact: false }).first().waitFor()

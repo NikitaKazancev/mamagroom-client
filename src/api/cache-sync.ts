@@ -1,5 +1,6 @@
 import 'server-only'
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import { lookup } from 'node:dns/promises'
 import { updateTag } from 'next/cache'
 import { resources, type Resource } from './request'
@@ -35,7 +36,8 @@ async function broadcast(tags: readonly Resource[], peers: string) {
 		'x-cache-tags': message,
 		'x-cache-signature': signature(key, message).toString('hex'),
 	}
-	const targets = new Set((await Promise.all(peers.split(',').map(addresses))).flat())
+	const resolved = await Promise.allSettled(peers.split(',').map(addresses))
+	const targets = new Set(resolved.flatMap(result => result.status === 'fulfilled' ? result.value : []))
 	const results = await Promise.allSettled([...targets].map(async url => {
 		const response = await fetch(url, {
 			method: 'POST', headers, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(2000),
@@ -43,7 +45,8 @@ async function broadcast(tags: readonly Resource[], peers: string) {
 		await response.body?.cancel()
 		return response.status === 204
 	}))
-	return targets.size >= Number(process.env.CACHE_REPLICAS || 1) &&
+	return resolved.every(r => r.status === 'fulfilled') && targets.size > 0 &&
+		targets.size >= Number(process.env.CACHE_REPLICAS || 1) &&
 		results.every(result => result.status === 'fulfilled' && result.value)
 }
 
@@ -54,8 +57,14 @@ export async function expireTags(tags: readonly Resource[]) {
 	if (!peers) return true
 	let timer: ReturnType<typeof setTimeout> | undefined
 	try {
-		const timeout = new Promise<false>(resolve => { timer = setTimeout(() => resolve(false), 3000) })
-		const complete = await Promise.race([broadcast(tags, peers), timeout]).catch(() => false)
+		const timeout = new Promise<false>(resolve => { timer = setTimeout(() => resolve(false), 5000) })
+		const notify = async () => {
+			if (await broadcast(tags, peers)) return true
+			await delay(200)
+			// A rolling release may have changed the ready endpoints. Resolve them again.
+			return broadcast(tags, peers)
+		}
+		const complete = await Promise.race([notify(), timeout]).catch(() => false)
 		if (!complete) process.stderr.write('Client cache refresh incomplete: ' + tags.join(',') + '\n')
 		return complete
 	} finally {
