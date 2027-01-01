@@ -155,6 +155,10 @@ for (const locale of ['ru', 'en'])
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
 test('analytics requires a choice and consent can be withdrawn', async ({ page }) => {
+	const requests: string[] = []
+	page.on('request', request => {
+		if (request.url().startsWith('https://mc.yandex.ru/')) requests.push(request.url())
+	})
 	await page.goto('/en', { waitUntil: 'domcontentloaded' })
 	const script = page.locator('#yandex-metrika')
 	await expect(script).toHaveCount(0)
@@ -163,24 +167,65 @@ test('analytics requires a choice and consent can be withdrawn', async ({ page }
 	await expect(page.locator('[data-cookie-settings]')).toBeVisible()
 	await expect(page.locator('[data-decline]')).toHaveCount(0)
 	await expect(script).toHaveCount(0)
+	expect(requests).toEqual([])
 	await page.locator('[data-cookie-settings]').click()
 	await page.locator('[data-accept]').click()
 	const enabled = new URL(page.url()).hostname === 'localhost' || Boolean(counterId)
 	await expect(script).toHaveCount(enabled ? 1 : 0)
 	if (enabled) {
+		const production = new URL(page.url()).hostname === 'mamagroom.ru'
+		if (production) {
+			await expect.poll(() => requests).toEqual([
+				'https://mc.yandex.ru/metrika/tag.js?id=' + counterId,
+			])
+		} else expect(requests).toEqual([])
+		// Exercise real links without leaving the site or opening phone and messaging apps.
+		await page.evaluate(() => {
+			document.addEventListener('click', event => {
+				if (event.target instanceof Element && event.target.closest('a')) event.preventDefault()
+			}, true)
+		})
 		await page.locator('header button.btn').click()
+		await page.locator('#go').click()
+		await page.keyboard.press('Escape')
+		await page.locator('#missing').click()
+		await page.keyboard.press('Escape')
+		await page.locator('.tariff').first().click()
+		await page.keyboard.press('Escape')
+		await page.locator('#seeWork').click()
+		for (const href of ['tel:', 'https://t.me/', 'https://wa.me/', 'https://yandex.ru/maps/']) {
+			await page.locator('a[href^="' + href + '"]:visible').last().click()
+		}
 		const queue = await page.evaluate(() => {
 			const w = window as Window & { ym?: { a?: unknown[][] } }
 			return w.ym?.a?.map(call => Array.from(call).slice(0, 3))
 		})
 		expect(queue?.filter(item => item[1] === 'init')).toHaveLength(1)
-		expect(queue?.filter(item => item[1] === 'reachGoal')).toEqual([
-			[counterId || 1, 'reachGoal', 'booking_open'],
-		])
-		await page.keyboard.press('Escape')
+		const goals = [
+			'booking_open', 'dikidi_click', 'missing_breed', 'price_select', 'before_after',
+			'phone_click', 'telegram_click', 'whatsapp_click', 'map_click',
+		]
+		expect(queue?.filter(item => item[1] === 'reachGoal')).toEqual(
+			goals.map(goal => [counterId || 1, 'reachGoal', goal])
+		)
 	}
 
+	// Even a visitor who opted in must not load analytics in the staff dashboard.
+	requests.length = 0
+	await page.goto('/ru/admin')
+	await expect(page.locator('.panel-card button.primary')).toBeVisible()
+	await expect(script).toHaveCount(0)
+	expect(requests).toEqual([])
+	await page.goto('/ru')
+	await expect(page.locator('[data-cookie-settings]')).toBeVisible()
+	await expect(script).toHaveCount(enabled ? 1 : 0)
+	if (enabled && new URL(page.url()).hostname === 'mamagroom.ru') {
+		await expect.poll(() => requests.length).toBe(1)
+	}
+	requests.length = 0
 	await page.locator('[data-cookie-settings]').click()
 	await Promise.all([page.waitForEvent('domcontentloaded'), page.locator('[data-decline]').click()])
+	await expect(page.locator('[data-cookie-settings]')).toBeVisible()
 	await expect(script).toHaveCount(0)
+	expect(requests).toEqual([])
 })
