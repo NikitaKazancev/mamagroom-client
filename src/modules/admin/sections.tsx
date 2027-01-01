@@ -3,12 +3,11 @@ import { breedApi } from '@/api/breed/breed.api'
 import { priceApi } from '@/api/price/price.api'
 import { procedureApi } from '@/api/procedure/procedure.api'
 import { constantApi } from '@/api/constant/constant.api'
-import { CONSTANT_NAMES } from '@/api/constant/constant.types'
+import { TextGroups } from './texts'
 import { getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
 import { AddItem } from '@/modules/settings/add/add-item'
 import type { Language } from '@/i18n/types'
-import { copyKeys, studioCopy } from '@/modules/studio/content'
 import { workFor } from '@/modules/studio/work'
 import { WorkForm } from './work-form'
 import { Picker } from './picker'
@@ -153,64 +152,8 @@ export async function Catalog({
 }
 
 export async function Texts() {
-	const rows = await constantApi.studioTranslations()
-	const roles = await getRoles()
-	const ru = studioCopy('ru', {})
-	const en = studioCopy('en', {})
-	const labels = [
-		'Заголовок',
-		'Вторая строка',
-		'Вступление',
-		'О визите',
-		'Описание визита',
-		'Адрес',
-		'График',
-		'Вопрос 1',
-		'Ответ 1',
-		'Вопрос 2',
-		'Ответ 2',
-		'Вопрос 3',
-		'Ответ 3',
-		'Вопрос 4',
-		'Ответ 4',
-	]
-	return (
-		<section className='panel-card'>
-			<h2>
-				Главная страница
-			</h2>
-			{copyKeys.map((key, i) => {
-				const row = rows.find(item => item.name === CONSTANT_NAMES[key])
-				const create = !row
-				const value = row?.value ?? ru[key]
-				const valueEn = row?.valueEn ?? en[key]
-				return (
-					<div key={key} className='data-row'>
-						<div>
-							<strong>{labels[i]}</strong>
-							<p>{value}</p>
-							<p lang='en' className='translation'>{valueEn}</p>
-						</div>
-						{(create ? roles.constantPost : roles.constantPut) && (
-							<Settings
-								type='constant_long'
-								formTitle={labels[i]}
-								title={labels[i]}
-								data={{
-									create,
-									updatedAt: row?.updatedAt,
-									type: 'studio',
-									name: CONSTANT_NAMES[key],
-									value,
-									valueEn,
-								}}
-							/>
-						)}
-					</div>
-				)
-			})}
-		</section>
-	)
+	const [rows, roles] = await Promise.all([constantApi.studioTranslations(), getRoles()])
+	return <TextGroups rows={rows} canCreate={roles.constantPost} canEdit={roles.constantPut} />
 }
 
 export async function Services({ language }: { language: Language }) {

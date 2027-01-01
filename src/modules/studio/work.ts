@@ -47,10 +47,6 @@ export function workFor(b: Breed) {
 			before: base + '-before.webp',
 			after: base + '-after.webp',
 			title: b.name,
-			text:
-				b.language === 'ru'
-					? 'Подберём уход с учётом состояния шерсти и ваших пожеланий.'
-					: 'We’ll tailor the groom to your pet’s coat and your preferences.',
 			example: true,
 		}
 	}

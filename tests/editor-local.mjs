@@ -98,7 +98,8 @@ try {
 			.png()
 			.toBuffer()
 		const canCreateText = !await db.constant.count({ where: { type: 'studio', name: 'intro' } })
-		const fixture = { canCreateText, email, password, breedId, name, image: png.toString('base64') }
+		const canCreateNav = !await db.constant.count({ where: { type: 'studio', name: 'nav-contacts' } })
+		const fixture = { canCreateText, canCreateNav, email, password, breedId, name, image: png.toString('base64') }
 		const result = spawnSync(
 			process.execPath,
 			[
@@ -127,6 +128,8 @@ try {
 		db.user.delete({ where: { id: user.id } }),
 		db.user.deleteMany({ where: { email: helperEmail } }),
 		db.procedure.deleteMany({ where: { name: 'Услуга ' + name } }),
+		db.constant.deleteMany({ where: { type: 'studio', name: 'nav-contacts', value: 'Связь ' + name.slice(-6),
+			valueEn: 'Call ' + name.slice(-6) } }),
 		db.constant.deleteMany({ where: { type: 'studio', name: 'intro', value: 'Салон ' + name,
 			valueEn: { startsWith: 'Salon ' + name } } }),
 		...(breedId ? [db.breed.delete({ where: { id: breedId } })] : []),

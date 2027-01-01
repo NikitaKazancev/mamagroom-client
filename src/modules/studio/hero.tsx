@@ -27,7 +27,7 @@ export function Phone() {
 	)
 }
 
-function Pet({ cat, swap, ru }: { cat: boolean; swap: () => void; ru: boolean }) {
+function Pet({ cat, swap, ru, copy }: { copy: Copy; cat: boolean; swap: () => void; ru: boolean }) {
 	const [pet, setPet] = useState<{ n: number; x: number; y: number }>()
 	const count = useRef(0)
 	useEffect(() => {
@@ -45,21 +45,13 @@ function Pet({ cat, swap, ru }: { cat: boolean; swap: () => void; ru: boolean })
 		})
 	}
 	const words = cat
-		? ru
-			? ['Мур-р-р!', 'Ещё чуть-чуть!', 'Мяу!']
-			: ['Purr!', 'Just there!', 'Meow!']
-		: ru
-			? ['Гав! Ещё!', 'Вот тут, да!', 'Люблю тебя!']
-			: ['Woof!', 'Right there!', 'Love you!']
+		? [copy.catOne, copy.catTwo, copy.catThree]
+		: [copy.dogOne, copy.dogTwo, copy.dogThree]
 	const message = pet
 		? words[pet.n % 3]
 		: cat
-			? ru
-				? 'Почеши ушко!'
-				: 'My ears!'
-			: ru
-				? 'Погладь меня!'
-				: 'Pet me!'
+			? copy.catHello
+			: copy.dogHello
 	return (
 		<div className={'stage' + (cat ? ' cat' : '')}>
 			<svg className='flower' viewBox='0 0 600 560' aria-hidden='true'>
@@ -127,7 +119,7 @@ function Pet({ cat, swap, ru }: { cat: boolean; swap: () => void; ru: boolean })
 			<button id='swap' onClick={swap}>
 				<Image src={cat ? '/studio/dog.webp' : '/studio/cat.webp'} width={42} height={42} alt='' />
 				<span>
-					{cat ? (ru ? 'Позвать пёсика' : 'Call the dog') : ru ? 'Позвать котика' : 'Call the cat'}
+					{cat ? copy.callDog : copy.callCat}
 				</span>
 				<Icon name='arrow' />
 			</button>
@@ -157,7 +149,7 @@ function Pet({ cat, swap, ru }: { cat: boolean; swap: () => void; ru: boolean })
 	)
 }
 
-export function Header({ ru, book, breed }: { breed?: string; ru: boolean; book: () => void }) {
+export function Header({ ru, book, breed, copy }: { copy: Copy; breed?: string; ru: boolean; book: () => void }) {
 	const [open, setOpen] = useState(false)
 	const nav = useRef<HTMLElement>(null),
 		burger = useRef<HTMLButtonElement>(null)
@@ -191,16 +183,14 @@ export function Header({ ru, book, breed }: { breed?: string; ru: boolean; book:
 					{['price', 'works', 'care', 'contacts'].map((id, i) => (
 						<a key={id} href={'#' + id} onClick={() => setOpen(false)}>
 							{
-								(ru
-									? ['Услуги и цены', 'До и после', 'О салоне', 'Контакты']
-									: ['Services & prices', 'Before & after', 'Our salon', 'Contact'])[i]
+								[copy.navPrices, copy.navGallery, copy.navAbout, copy.navContacts][i]
 							}
 						</a>
 					))}
 				</nav>
 				<Phone />
 				<button className='btn small' onClick={book}>
-					{ru ? 'Записаться' : 'Book now'} <Icon name='up' />
+					{copy.book} <Icon name='up' />
 				</button>
 				<Link
 					className='language'
@@ -282,14 +272,14 @@ export function Hero({
 					<p>{copy.intro}</p>
 					<div className='actions'>
 						<button className='btn' onClick={book}>
-							<Icon name='paw' /> {ru ? 'Записаться' : 'Book now'}
+							<Icon name='paw' /> {copy.book}
 						</button>
 						<a className='btn outline' href='#price'>
-							{ru ? 'Узнать цену' : 'See prices'} <Icon name='down' />
+							{copy.seePrices} <Icon name='down' />
 						</a>
 					</div>
 				</div>
-				<Pet key={String(cat)} cat={cat} ru={ru} swap={swap} />
+				<Pet copy={copy} key={String(cat)} cat={cat} ru={ru} swap={swap} />
 			</div>
 			<Wave />
 		</section>

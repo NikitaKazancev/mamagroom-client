@@ -1,10 +1,11 @@
+import type { Copy } from './content'
 import { useRef, useState, useEffect } from 'react'
 import { LINKS } from '@/constants/links.constants'
 import { Icon } from './icon'
 
 export type Visit = { mode: 'ask' | 'book' | 'selection'; text?: string }
 
-export function Booking({ visit, ru, close }: { visit: Visit; ru: boolean; close: () => void }) {
+export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; ru: boolean; close: () => void }) {
 	const ref = useRef<HTMLDialogElement>(null)
 	const [copied, setCopied] = useState('')
 	useEffect(() => {
@@ -14,13 +15,9 @@ export function Booking({ visit, ru, close }: { visit: Visit; ru: boolean; close
 	const description =
 		visit.text ??
 		(ask
-			? ru
-				? 'Напишите нам породу или пришлите фото питомца. Расскажите, какой уход нужен, и мы поможем сориентироваться в цене.'
-				: 'Send us a photo or the name of the breed and tell us what care you need.'
-			: ru
-				? 'Выберите удобное время в сервисе записи или напишите в салон.'
-				: 'Pick a time in our booking service or message us.')
-	async function copy() {
+			? copy.askNote
+			: copy.bookingNote)
+	async function copyMessage() {
 		try {
 			await navigator.clipboard.writeText(description)
 			setCopied(ru ? 'Выбор скопирован' : 'Copied')
@@ -56,41 +53,33 @@ export function Booking({ visit, ru, close }: { visit: Visit; ru: boolean; close
 			>
 				<Icon name='cross' />
 			</button>
-			<div className='scribble'>{ru ? 'МамагруМ · Мытищи' : 'MamagrooM · Mytishchi'}</div>
+			<div className='scribble'>{copy.bookingBrand}</div>
 			<h2 id='visitTitle'>
 				{ask
-					? ru
-						? 'Уточнить цену'
-						: 'Ask for a quote'
+					? copy.askTitle
 					: visit.text
-						? ru
-							? 'Ваш выбор'
-							: 'Your choice'
-						: ru
-							? 'Записаться'
-							: 'Book a visit'}
+						? copy.selection
+						: copy.bookingTitle}
 			</h2>
 			<div id='summary'>
 				<p>{description}</p>
 				{visit.text && (
-					<button className='link' onClick={copy}>
+					<button className='link' onClick={copyMessage}>
 						<Icon name='copy' />{' '}
-						{copied || (ru ? 'Скопировать для сообщения' : 'Copy for a message')}
+						{copied || copy.copySelection}
 					</button>
 				)}
 			</div>
 			{!ask && (
 				<a id='go' className='btn' target='_blank' rel='noopener' href={LINKS.dikidi.book}>
-					{ru ? 'Перейти в DIKIDI' : 'Book on DIKIDI'} <Icon name='up' />
+					{copy.bookingLink} <Icon name='up' />
 				</a>
 			)}
 			<a className='btn outline' href={LINKS.foreign.telegram} target='_blank' rel='noopener'>
-				{ru ? 'Спросить в Telegram' : 'Ask on Telegram'} <Icon name='up' />
+				{copy.telegram} <Icon name='up' />
 			</a>
 			<small>
-				{ru
-					? 'Выбор не передаётся автоматически. Подтвердите запись в сервисе или у администратора.'
-					: 'Your selection is not sent automatically. Confirm your visit with us or in the booking service.'}
+				{copy.bookingWarning}
 			</small>
 		</dialog>
 	)

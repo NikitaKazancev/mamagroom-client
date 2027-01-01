@@ -50,7 +50,7 @@ export function Studio({
 	const [cat, setCat] = useState(current?.type === 'cat')
 	const work = current && workFor(current)
 	const term = normalize(query)
-	const generalLabel = ru ? 'Общие варианты' : 'General options'
+	const generalLabel = copy.general
 	const general = ['12999962', '11795366', '5408617'].flatMap(key =>
 		breeds.filter(b => b.id === 'mg-ru-' + key)
 	)
@@ -65,8 +65,8 @@ export function Studio({
 	const suggested = found.filter(b => general.includes(b))
 	const groups = [
 		[generalLabel, general],
-		[ru ? 'Собаки' : 'Dogs', specific.filter(b => b.type !== 'cat')],
-		[ru ? 'Кошки' : 'Cats', specific.filter(b => b.type === 'cat')],
+		[copy.dogs, specific.filter(b => b.type !== 'cat')],
+		[copy.cats, specific.filter(b => b.type === 'cat')],
 	] as const
 	function choice(b: Breed) {
 		return (
@@ -75,7 +75,7 @@ export function Studio({
 			</button>
 		)
 	}
-	const label = ru ? 'Порода' : 'Breed'
+	const label = copy.breed
 	function choose(b?: Breed) {
 		setId(b?.id)
 		search('')
@@ -91,26 +91,24 @@ export function Studio({
 	}
 	const ask = (
 		<button id='missing' className='link' onClick={() => setVisit({ mode: 'ask' })}>
-			{ru ? 'Не нашли породу?' : 'Breed missing?'}
+			{copy.missing}
 		</button>
 	)
 	const bookButton = (
 		<button className='btn' onClick={book}>
-			<Icon name='paw' /> {ru ? 'Записаться' : 'Book now'}
+			<Icon name='paw' /> {copy.book}
 		</button>
 	)
 	return (
 		<>
-			<Header breed={current?.id} ru={ru} book={book} />
+			<Header copy={copy} breed={current?.id} ru={ru} book={book} />
 			<main>
 				<Hero ru={ru} cat={cat} swap={() => switchPet(!cat)} book={book} copy={copy} />
 				<section id='price'>
 					<div className='wrap'>
-						<h2 className='center'>{ru ? 'Услуги и цены' : 'Services & prices'}</h2>
+						<h2 className='center'>{copy.pricesTitle}</h2>
 						<p className='subtitle'>
-							{ru
-								? 'Выберите породу, чтобы увидеть цены и фото до и после ухода.'
-								: 'Choose a breed to see prices and before and after photos.'}
+							{copy.pricesIntro}
 						</p>
 						{warn && (
 							<p role='status' className='center'>
@@ -129,7 +127,7 @@ export function Studio({
 						) : (
 							<div className='finder'>
 								<aside>
-									<h3>{ru ? 'Кто у вас?' : 'Who’s visiting?'}</h3>
+									<h3>{copy.who}</h3>
 									<div id='species'>
 										{['dog', 'cat'].map((pet, i) => (
 											<button
@@ -138,7 +136,7 @@ export function Studio({
 												aria-pressed={cat === !!i}
 												onClick={() => switchPet(!!i)}
 											>
-												<Icon name={pet} /> {(ru ? ['Собака', 'Кошка'] : ['Dog', 'Cat'])[i]}
+												<Icon name={pet} /> {[copy.dog, copy.cat][i]}
 											</button>
 										))}
 									</div>
@@ -148,7 +146,7 @@ export function Studio({
 										<input
 											type='search'
 											id='breed'
-											placeholder={ru ? 'Начните вводить' : 'Search breeds'}
+											placeholder={copy.search}
 											autoComplete='off'
 											value={query}
 											onChange={e => search(e.target.value)}
@@ -167,7 +165,7 @@ export function Studio({
 										{found.filter(b => term || !suggested.includes(b)).map(choice)}
 										{!found.length && (
 											<p role='status'>
-												{ru ? 'Такой породы пока нет в списке.' : 'No matching breeds.'}
+												{copy.noMatch}
 											</p>
 										)}
 									</div>
@@ -183,11 +181,12 @@ export function Studio({
 												<div>
 													<h3>{current.name}</h3>
 													<a href='#works' id='seeWork'>
-														{ru ? 'До и после ↓' : 'Before & after ↓'}
+														{copy.linkGallery}
 													</a>
 												</div>
 											</div>
 											<Rates
+												copy={copy}
 												key={current.id}
 												breed={current}
 												prices={prices.filter(p => p.breedId === current.id)}
@@ -197,12 +196,8 @@ export function Studio({
 									) : (
 										<p role='status' id='searchInfo'>
 											{found.length
-												? ru
-													? 'Выберите породу из подсказок, чтобы увидеть цены.'
-													: 'Choose a breed to see prices.'
-												: ru
-													? 'Попробуйте другое название или уточните цену в салоне.'
-													: 'Try another name or ask us for a quote.'}
+												? copy.chooseSuggestion
+												: copy.tryAgain}
 										</p>
 									)}
 								</article>
@@ -213,11 +208,11 @@ export function Studio({
 				</section>
 				<section id='works' className='wrap work' aria-labelledby='workTitle'>
 					<div className='work-head'>
-						<h2 id='workTitle'>{ru ? 'До и после' : 'Before & after'}</h2>
+						<h2 id='workTitle'>{copy.galleryTitle}</h2>
 						{!!breeds.length && (
 							<div className='choose'>
 								<Select id='workBreed' title={label} value={current?.id ?? null} hint='breedHint'
-									empty={ru ? 'Выберите породу' : 'Choose a breed'}
+									empty={copy.chooseBreed}
 									options={groups.flatMap(([group, items]) =>
 										items.map(b => ({ group, name: b.name, value: b.id })))}
 									onChange={(value, el) => {
@@ -233,12 +228,10 @@ export function Studio({
 						)}
 					</div>
 					{current && !failed ? (
-						<Comparison key={current.id} breed={current} clear={() => search('')} />
+						<Comparison copy={copy} key={current.id} breed={current} clear={() => search('')} />
 					) : (
 						<p>
-							{ru
-								? 'Для сравнения выберите породу с фотографиями.'
-								: 'Select a breed with photos to compare.'}
+							{copy.pickPhotos}
 						</p>
 					)}
 				</section>
@@ -264,9 +257,9 @@ export function Studio({
 				<section id='faq' className='wrap split faq'>
 					<div>
 						<h2>
-							{ru ? 'Первый раз' : 'Your first'}
+							{copy.faqStart}
 							<br />
-							{ru ? 'у нас?' : 'visit?'}
+							{copy.faqEnd}
 						</h2>
 						{bookButton}
 					</div>
@@ -289,17 +282,17 @@ export function Studio({
 					<div className='foot'>
 						<div>
 							<Logo light />
-							<p>{ru ? 'Груминг-салон для собак и кошек' : 'Grooming for dogs and cats'}</p>
+							<p>{copy.tagline}</p>
 						</div>
 						<div>
-							<h3>{ru ? 'Ждём вас' : 'Visit us'}</h3>
+							<h3>{copy.welcome}</h3>
 							<a href={LINKS.yandex.map} target='_blank' rel='noopener'>
 								{copy.address} <Icon name='up' />
 							</a>
 							<p>{copy.hours}</p>
 						</div>
 						<div>
-							<h3>{ru ? 'Связаться с нами' : 'Get in touch'}</h3>
+							<h3>{copy.contactTitle}</h3>
 							<a href={'tel:' + LINKS.foreign.phone}>+7 916 484-27-27</a>
 							<p>
 								<a href={LINKS.foreign.telegram} target='_blank' rel='noopener'>
@@ -315,14 +308,14 @@ export function Studio({
 					<div className='legal'>
 						<span>© МамагруМ</span>
 						<Link href={'/' + locale + '/admin'} prefetch={false}>
-							{ru ? 'Сотрудникам' : 'Staff'}
+							{copy.staff}
 						</Link>
 						{children}
-						<a href='#home'>{ru ? 'Наверх ↑' : 'Back to top ↑'}</a>
+						<a href='#home'>{copy.top}</a>
 					</div>
 				</div>
 			</footer>
-			{visit && <Booking visit={visit} ru={ru} close={() => setVisit(undefined)} />}
+			{visit && <Booking copy={copy} visit={visit} ru={ru} close={() => setVisit(undefined)} />}
 		</>
 	)
 }

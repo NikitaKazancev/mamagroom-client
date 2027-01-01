@@ -1,3 +1,4 @@
+import type { Copy } from './content'
 import Image from 'next/image'
 import { useState, type CSSProperties } from 'react'
 import type { Breed } from '@/api/breed/breed.api'
@@ -6,13 +7,13 @@ import { Icon } from './icon'
 
 import { exampleSplit, workFor } from './work'
 
-export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }) {
+export function Comparison({ breed, clear, copy }: { copy: Copy; breed: Breed; clear: () => void }) {
 	const ru = breed.language === 'ru',
 		pair = workFor(breed)
 	const [pos, setPos] = useState(pair?.example ? exampleSplit : 50)
 	const [error, setError] = useState(false)
-	const before = ru ? 'До' : 'Before',
-		after = ru ? 'После' : 'After'
+	const before = copy.before,
+		after = copy.after
 	return (
 		<>
 			<figure>
@@ -47,12 +48,8 @@ export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }
 						</div>
 						<figcaption>
 							{pair.example
-								? ru
-									? 'Визуализация возможного результата. Двигайте ползунок для сравнения.'
-									: 'Illustrative grooming example. Drag the slider to compare.'
-								: ru
-									? 'Подвигайте ползунок, чтобы сравнить фото'
-									: 'Drag to compare the photos'}
+								? copy.exampleNote
+								: copy.slide}
 						</figcaption>
 					</>
 				) : (
@@ -63,9 +60,7 @@ export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }
 								? ru
 									? 'Фото временно недоступны'
 									: 'Photos unavailable'
-								: ru
-									? 'Фото этой породы пока нет'
-									: 'No photos of this breed yet'}
+								: copy.noPhotos}
 						</p>
 					</div>
 				)}
@@ -73,13 +68,13 @@ export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }
 			<div className='story'>
 				<div aria-live='polite' aria-atomic='true'>
 					<h3 id='subject'>{pair?.title ?? breed.name}</h3>
-					<p id='technique'>{pair?.text}</p>
+					<p id='technique'>{pair?.text ?? (pair?.example ? copy.exampleText : undefined)}</p>
 				</div>
 				<a href='#picked' onClick={clear} id='backRates' className='btn outline'>
-					{ru ? 'К ценам' : 'See prices'} <Icon name='up' />
+					{copy.backPrices} <Icon name='up' />
 				</a>
 				<small id='breedHint'>
-					{ru ? 'В прайсе выбрана та же порода.' : 'The price list uses the same breed.'}
+					{copy.sameBreed}
 				</small>
 			</div>
 		</>

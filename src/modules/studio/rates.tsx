@@ -1,3 +1,4 @@
+import type { Copy } from './content'
 import { Select } from '@/ui/select/select'
 import { useState } from 'react'
 import type { Price } from '@/api/price/price.api'
@@ -7,10 +8,12 @@ import { priceLabel, weightKey, weightLabel } from './tariff'
 import { Icon } from './icon'
 
 export function Rates({
+	copy,
 	breed,
 	prices,
 	book,
 }: {
+	copy: Copy
 	breed: Breed
 	prices: Price[]
 	book: (text: string) => void
@@ -22,14 +25,14 @@ export function Rates({
 	const rows = prices.filter(p => !mass || !weightKey(p) || mass === weightKey(p))
 	const groups = Array.from(new Set(rows.map(p => p.procedureId)))
 	if (!prices.length)
-		return <p>{ru ? 'Стоимость уточняйте в салоне.' : 'Please ask us for a quote.'}</p>
+		return <p>{copy.noPrices}</p>
 	return (
 		<>
 			{options.size > 0 && (
 				<div className='filters'>
-					<Select id='weight' title={ru ? 'Вес питомца' : 'Pet weight'} value={mass} onChange={setMass}
+					<Select id='weight' title={copy.weight} value={mass} onChange={setMass}
 						options={[
-							{ name: ru ? 'Все варианты' : 'All options', value: '' },
+							{ name: copy.allWeights, value: '' },
 							...Array.from(options.values())
 								.sort((a, b) => (a.weight ?? 0) - (b.weight ?? 0) || (a.maxWeight ?? 0) - (b.maxWeight ?? 0))
 								.map(p => ({ name: weightLabel(p, locale), value: weightKey(p) })),
@@ -68,7 +71,7 @@ export function Rates({
 						<details key={id} open={i === 0}>
 							<summary id={'service-' + i}>
 								{name}
-								<b>{ru ? 'Варианты' : 'Options'}</b>
+								<b>{copy.options}</b>
 								<Icon name='chev' />
 							</summary>
 							{cards}
@@ -79,9 +82,7 @@ export function Rates({
 			<small>
 				{prices.some(p => p.id.startsWith('demo-')) &&
 					(ru ? 'Демонстрационные тарифы. ' : 'Sample prices. ')}
-				{ru
-					? 'Указано минимальное время визита. Точную стоимость уточнит мастер перед началом ухода.'
-					: 'Times shown are minimum visit lengths. Your groomer will confirm the cost before starting.'}
+				{copy.ratesNote}
 			</small>
 		</>
 	)
