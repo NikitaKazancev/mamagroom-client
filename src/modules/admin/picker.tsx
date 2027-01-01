@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { PiCat, PiDog } from 'react-icons/pi'
 import { useState } from 'react'
 import { useLocale } from 'next-intl'
@@ -19,14 +20,16 @@ export function Picker({
 		<div className='picker'>
 			<input
 				type='search'
-				aria-label='Поиск породы'
+				aria-label={locale === 'ru' ? 'Поиск породы' : 'Search breeds'}
 				placeholder={locale === 'ru' ? 'Найти породу' : 'Search breeds'}
 				value={search}
 				onChange={event => filter(event.target.value)}
 			/>
 			<div>
 				{found.map(b => (
-					<a
+					<Link
+						scroll={false}
+						prefetch={false}
 						key={b.id}
 						href={
 							'/' +
@@ -41,7 +44,7 @@ export function Picker({
 						{b.type === 'cat' ? <PiCat aria-hidden /> : <PiDog aria-hidden />}
 						{b.name}
 						{b.isDeleted ? ' · ×' : ''}
-					</a>
+					</Link>
 				))}
 			</div>
 			{!found.length && <p>{locale === 'ru' ? 'Нет совпадений' : 'No results'}</p>}

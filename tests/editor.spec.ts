@@ -134,6 +134,32 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(button('Изменить • ' + contact)).toBeVisible()
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
+	await test.step('changing breeds preserves search, document and both scroll positions', async () => {
+		for (const tab of ['catalog', 'photos']) {
+			await page.goto('/ru/admin?tab=' + tab + '&breed=demo-ru-malt')
+			const list = page.locator('.picker>div')
+			await expect(list).toBeVisible()
+			await page.evaluate(() => document.fonts.ready)
+			const last = list.locator('a').last()
+			await last.scrollIntoViewIfNeeded()
+			const state = () =>
+				list.evaluate(el => [performance.timeOrigin, el.scrollTop, Math.round(scrollY)])
+			const before = await state()
+			expect(before[1]).toBeGreaterThan(0)
+			await last.click()
+			await expect(last).toHaveAttribute('aria-current', 'true')
+			await expect.poll(state).toEqual(before)
+			const search = page.locator('.picker input')
+			await search.fill('мальт')
+			const malt = list.getByText('Мальтипу', { exact: true })
+			await malt.click()
+			await expect(malt).toHaveAttribute('aria-current', 'true')
+			await expect(search).toHaveValue('мальт')
+		}
+		await page.getByRole('link', { name: 'Породы и цены' }).click()
+		await expect(page.locator('.panel-heading h1')).toHaveText('Породы и цены')
+		await expect(page.locator('.picker a[aria-current]')).toHaveText('Мальтипу')
+	})
 	await test.step('decimal time and weight, zero price, validation and double submit', async () => {
 		await page.goto('/ru/admin?breed=' + breedId)
 		await expect(page.locator('.picker')).toBeVisible()

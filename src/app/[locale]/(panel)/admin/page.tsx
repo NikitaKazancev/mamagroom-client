@@ -75,7 +75,13 @@ export default async function Panel({
 							<Link
 								prefetch={false}
 								key={key}
-								href={path + '?tab=' + key}
+								href={{
+									pathname: path,
+									query: {
+										tab: key,
+										...(breed && (key === 'catalog' || key === 'photos') ? { breed } : {}),
+									},
+								}}
 								aria-current={key === active[0] ? 'page' : undefined}
 							>
 								{icons[key]}
@@ -89,7 +95,10 @@ export default async function Panel({
 			<main className={user ? 'panel-body' : 'panel-body welcome'}>
 				<div className='panel-tools'>
 					<Link href='/'>{ru ? 'Открыть сайт' : 'View site'} ↗</Link>
-					<Link locale={ru ? 'en' : 'ru'} href='/admin'>
+					<Link
+						locale={ru ? 'en' : 'ru'}
+						href={active ? { pathname: path, query: { tab: active[0] } } : path}
+					>
 						{ru ? 'EN' : 'RU'}
 					</Link>
 					{user && (

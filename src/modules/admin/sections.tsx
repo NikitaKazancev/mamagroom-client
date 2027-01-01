@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { breedApi } from '@/api/breed/breed.api'
 import { priceApi } from '@/api/price/price.api'
 import { procedureApi } from '@/api/procedure/procedure.api'
@@ -123,13 +124,14 @@ export async function Catalog({
 								))}
 								{!prices.length && <p>{ru ? 'Пока нет цен' : 'No prices yet'}</p>}
 								{roles.breedPut && !breed.isDeleted && (
-									<a
+									<Link
+										prefetch={false}
 										href={
 											'/' + language + '/admin?tab=photos&breed=' + encodeURIComponent(breed.id)
 										}
 									>
 										{ru ? 'Фото до и после' : 'Before & after'} →
-									</a>
+									</Link>
 								)}
 							</>
 						)}
