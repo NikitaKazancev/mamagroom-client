@@ -8,6 +8,9 @@ const priceSchema = entity.extend({
 	procedureId: z.string(),
 	price: z.number(),
 	maxPrice: z.number().nullable(),
+	priceFrom: z.boolean().optional(),
+	billingMinutes: z.number().nullable().optional(),
+	maxWeight: z.number().nullable().optional(),
 	weight: z.number().nullable(),
 	time: z.number(),
 	description: z.string().nullable(),
@@ -30,6 +33,9 @@ export type PriceDto = {
 	time?: number
 	price: number
 	maxPrice?: number | null
+	priceFrom?: boolean
+	billingMinutes?: number | null
+	maxWeight?: number | null
 	description?: string | null
 	isDeleted?: boolean
 }

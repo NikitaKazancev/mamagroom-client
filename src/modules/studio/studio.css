@@ -554,6 +554,10 @@ select {
 	font-weight: 500;
 }
 #choices {
+	max-height: 300px;
+	overflow-y: auto;
+	scroll-padding: 6px;
+	padding: 4px;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 7px;
@@ -609,9 +613,12 @@ select {
 	font-size: 15px;
 	color: var(--dim);
 }
+#picked + #result {
+	margin-top: 24px;
+}
 .filters {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: 1fr;
 	gap: 14px;
 	margin: 26px 0;
 }
@@ -675,6 +682,7 @@ details p {
 }
 .tariff b {
 	margin-left: auto;
+	overflow-wrap: anywhere;
 	text-align: right;
 	font-size: 18px;
 	white-space: nowrap;
@@ -1368,6 +1376,8 @@ dialog .btn {
 		gap: 6px;
 	}
 	.rates summary b {
+		white-space: normal;
+		text-align: right;
 		font-size: 14px;
 	}
 	.rates summary .i {

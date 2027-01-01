@@ -28,7 +28,7 @@ export const Prices = async ({
 	const showWeight =
 		roles.pricePut ||
 		roles.priceDelete ||
-		prices.some(row => row.weight != null)
+		prices.some(row => row.weight != null || row.maxWeight != null)
 	return (
 		<>
 			<div id='prices' className={styles.identifier}></div>

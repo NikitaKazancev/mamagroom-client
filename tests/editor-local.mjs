@@ -58,10 +58,17 @@ try {
 	const procedures = await request('procedures?language=ru&isDeleted=false')
 	const data = { breedId, procedureId: procedures[0].id, time: 30.5, weight: 1.5, price: 10 }
 	await request('prices', 'POST', { ...data, maxPrice: 1 }, 400)
-	const price = await request('prices', 'POST', { ...data, maxPrice: 25 }, 201)
+	await request('prices', 'POST', { ...data, maxWeight: 1 }, 400)
+	await request('prices', 'POST', { ...data, billingMinutes: -1 }, 400)
+	const price = await request('prices', 'POST', { ...data, priceFrom: true, billingMinutes: 60, maxWeight: 6 }, 201)
+	assert.equal(price.priceFrom, true)
+	assert.equal(price.billingMinutes, 60)
+	assert.equal(price.maxWeight, 6)
 	assert.equal(price.weight, 1.5)
-	const updated = await request('prices/' + price.id, 'PUT', { ...data, maxPrice: null })
-	assert.equal(updated.maxPrice, null)
+	const updated = await request('prices/' + price.id, 'PUT', { ...data, priceFrom: false, maxWeight: null, billingMinutes: null })
+	assert.equal(updated.priceFrom, false)
+	assert.equal(updated.billingMinutes, null)
+	assert.equal(updated.maxWeight, null)
 	if (process.argv.includes('--cache')) {
 		const { verifyCache } = await import('./cache-local.mjs')
 		await verifyCache({ email, password, data, price, request, headers })
@@ -70,7 +77,7 @@ try {
 		const logout = await fetch(api + 'auth/logout', { method: 'POST', headers, redirect: 'error' })
 		assert(logout.ok)
 		process.stdout.write(
-			'Local HTTP login, decimal price, invalid maximum and clearing maximum passed\n'
+			'Local HTTP login, weight limits, minimum price and billing period passed\n'
 		)
 
 		const png = await requireServer('sharp')({

@@ -28,7 +28,7 @@ type Props = {
 	missing: boolean
 	children: ReactNode
 }
-const normalize = (value: string) => value.toLowerCase().trim().replaceAll('ё', 'е')
+const normalize = (value: string) => value.toLowerCase().trim().replaceAll('ё', 'е').replace(/[\s-]+/g, '')
 export function Studio({
 	locale,
 	copy,
@@ -48,9 +48,14 @@ export function Studio({
 	const current = breeds.find(b => b.id === id)
 	const [cat, setCat] = useState(current?.type === 'cat')
 	const work = current && workFor(current)
+	const term = normalize(query)
 	const found = breeds.filter(
-		b => (b.type === 'cat') === cat && normalize(b.name).includes(normalize(query))
+		b => (b.type === 'cat') === cat && normalize(b.name).includes(term)
 	)
+	if (term) {
+		const rank = (b: Breed) => normalize(b.name).indexOf(term)
+		found.sort((a, b) => rank(a) - rank(b))
+	}
 	const label = ru ? 'Порода' : 'Breed'
 	function choose(b?: Breed) {
 		setId(b?.id)
@@ -133,7 +138,7 @@ export function Studio({
 											}}
 										/>
 									</div>
-									<div id='choices' role='group' aria-label={label}>
+									<div key={String(cat) + term} id='choices' role='group' aria-label={label}>
 										{found.map(b => (
 											<button
 												key={b.id}

@@ -4,6 +4,7 @@ import { Price } from '@/api/price/price.api'
 import { Procedure } from '@/api/procedure/procedure.api'
 import { roleName, User } from '@/api/user/user.types'
 import { SettingsPrice } from '@/components/settings/prices/prices-link'
+import { priceLabel, weightLabel } from '@/modules/studio/tariff'
 import { minutesToHours } from '@/utils/duration'
 import { useLocale } from 'next-intl'
 import { formatDate } from '@/utils/functions'
@@ -101,24 +102,12 @@ export const Table = ({
 			value = formatDate(item[column], locale)
 		} else if (column === 'procedure' && itIsPrice(item)) {
 			value = item.procedure.name
-			const description = item.description?.trim() || item.procedure.description
-			if (description) {
-				value = (
-					<details className={styles.description}>
-						<summary>{value}</summary>
-						<p>{description}</p>
-					</details>
-				)
-			}
 		} else if (column === 'weight' && itIsPrice(item)) {
-			value = item.weight ?? '—'
+			value = weightLabel(item, locale)
 		} else if (column === 'time' && itIsPrice(item)) {
 			value = minutesToHours(item.time, locale)
 		} else if (column === 'price' && itIsPrice(item)) {
-			value =
-				item.maxPrice == null
-					? item.price
-					: item.price + ' — ' + item.maxPrice
+			value = priceLabel(item, locale)
 		} else if (typeof itemData === 'boolean') {
 			value = itemData ? 'Да' : 'Нет'
 		} else if (column === 'roles' && itIsUser(item)) {

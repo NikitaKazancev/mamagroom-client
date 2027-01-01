@@ -12,6 +12,7 @@ import { copyKeys, studioCopy } from '@/modules/studio/content'
 import { workFor } from '@/modules/studio/work'
 import { WorkForm } from './work-form'
 import { Picker } from './picker'
+import { weightLabel, priceLabel } from '@/modules/studio/tariff'
 import { minutesToHours } from '@/utils/duration'
 
 export async function Catalog({
@@ -36,7 +37,7 @@ export async function Catalog({
 			: undefined) ??
 		breeds.find(b => !b.isDeleted) ??
 		breeds[0]
-	const [items, prices] = photos
+	const [items, rates] = photos
 		? [[], []]
 		: await Promise.all([
 				procedureApi.findMany({
@@ -51,6 +52,7 @@ export async function Catalog({
 					: [],
 			])
 	const procedures = items.filter(p => !p.isDeleted)
+	const prices = rates.filter(p => !(p.isDeleted && p.id.startsWith('demo-') && p.procedure.isDeleted))
 	return (
 		<div className='columns'>
 			<section className='panel-card'>
@@ -122,15 +124,8 @@ export async function Catalog({
 										<div>
 											<strong>{p.procedure.name}</strong>
 											<p>
-												{p.weight == null
-													? ru
-														? 'Любой вес'
-														: 'Any weight'
-													: p.weight + (ru ? ' кг' : ' kg')}{' '}
-												· {minutesToHours(p.time, language)} · {p.price}
-												{p.maxPrice != null ? '–' + p.maxPrice : ''} ₽
+												{weightLabel(p, language)} · {minutesToHours(p.time, language)} · {priceLabel(p, language)}
 											</p>
-											{p.description}
 										</div>
 										<Settings
 											type='price'
@@ -238,10 +233,11 @@ export async function Texts({ language }: { language: Language }) {
 export async function Services({ language }: { language: Language }) {
 	const ru = language === 'ru'
 	const roles = await getRoles()
-	const items = await procedureApi.findMany({
+	const all = await procedureApi.findMany({
 		language,
 		isDeleted: roles.procedurePut || roles.procedureDelete ? undefined : false,
 	})
+	const items = all.filter(item => !(item.isDeleted && item.id.startsWith('demo-')))
 	return (
 		<section className='panel-card'>
 			<h2>
@@ -256,7 +252,6 @@ export async function Services({ language }: { language: Language }) {
 				<div key={item.id} className='data-row'>
 					<div>
 						{item.name}
-						<p>{item.description}</p>
 					</div>
 					<Settings
 						type='procedure'

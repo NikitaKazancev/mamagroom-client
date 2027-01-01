@@ -10,8 +10,10 @@ function priceFields(form: FormData, data: PriceDto) {
 		time: form.get('time'),
 		weight: form.get('weight') || null,
 		price: form.get('price'),
-		maxPrice: form.get('maxPrice') || null,
-		description: form.get('description'),
+		maxWeight: form.get('maxWeight') || null,
+		priceFrom: form.get('priceFrom') === 'true',
+		billingMinutes: form.get('billingMinutes') || null,
+		maxPrice: null,
 	}
 }
 

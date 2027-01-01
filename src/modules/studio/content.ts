@@ -20,9 +20,9 @@ const defaults = {
 		questionThree: 'Сколько времени займёт груминг?',
 		answerThree:
 			'Время указано для каждого варианта в разделе услуг. Плотная шерсть, колтуны и перерывы могут увеличить длительность визита.',
-		questionFour: 'Почему иногда указан диапазон цен?',
+		questionFour: 'Что означает «от» в прайсе?',
 		answerFour:
-			'Даже у одной породы длина и густота шерсти бывают разными. В таких случаях показываем обе границы стоимости. Итог обсуждаем до начала процедур.',
+			'Это минимальная цена. Стоимость зависит от мастера и состояния шерсти. Если указана ставка за час или другой период, итог зависит от времени работы. Обсудим его до начала ухода.',
 	},
 	en: {
 		title: 'Grooming',
@@ -42,9 +42,9 @@ const defaults = {
 		questionThree: 'How long will it take?',
 		answerThree:
 			'Each option lists the expected time. A thick coat, tangles or breaks can make a visit longer.',
-		questionFour: 'Why do some services have a price range?',
+		questionFour: 'What does “from” mean in the price list?',
 		answerFour:
-			'Even within a breed, coat length and density vary. We show the range and agree on the final price before we start.',
+			'This is the minimum price. The groomer and coat condition can affect the cost. For timed rates, the total depends on the time spent. We will discuss it with you before grooming.',
 	},
 }
 export type CopyKey = keyof typeof defaults.ru

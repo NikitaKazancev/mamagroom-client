@@ -1,6 +1,7 @@
 import type { Price } from '@/api/price/price.api'
 import type { Breed } from '@/api/breed/breed.api'
 import type { Language } from '@/i18n/types'
+import { weightLabel, isMinimum } from './tariff'
 import { LINKS } from '@/constants/links.constants'
 import { studioCopy, type Copy } from './content'
 
@@ -21,13 +22,13 @@ export function studioGraph(
 	const items = prices
 		.filter(
 			p =>
-				![p.breedId, p.procedureId, p.id].some(id => id.startsWith('demo-')) && names.has(p.breedId)
+				![p.procedureId, p.id].some(id => id.startsWith('demo-')) && names.has(p.breedId)
 		)
 		.map(p => {
 			const name = [
 				p.procedure.name,
 				names.get(p.breedId),
-				p.weight == null ? '' : p.weight + (ru ? ' кг' : ' kg'),
+				p.weight == null && p.maxWeight == null ? '' : weightLabel(p, locale),
 				p.time + (ru ? ' мин' : ' min'),
 			]
 				.filter(Boolean)
@@ -35,19 +36,23 @@ export function studioGraph(
 			return {
 				'@type': 'Offer',
 				name,
-				url: url + '?breed=' + encodeURIComponent(p.breedId) + '#price',
+				url: url + (p.breedId.startsWith('demo-') ? '' : '?breed=' + encodeURIComponent(p.breedId)) + '#price',
 				priceSpecification: {
-					'@type': 'PriceSpecification',
+					'@type': p.billingMinutes ? 'UnitPriceSpecification' : 'PriceSpecification',
 					priceCurrency: 'RUB',
-					...(p.maxPrice == null
-						? { price: p.price }
-						: { minPrice: p.price, maxPrice: p.maxPrice }),
+					...(isMinimum(p) ? { minPrice: p.price } : { price: p.price }),
+					...(p.billingMinutes && {
+						referenceQuantity: {
+							'@type': 'QuantitativeValue',
+							value: p.billingMinutes,
+							unitCode: 'MIN',
+						},
+					}),
 				},
 				itemOffered: {
 					'@type': 'Service',
 					name,
 					serviceType: p.procedure.name,
-					description: p.description ?? undefined,
 					provider: { '@id': business },
 				},
 			}
