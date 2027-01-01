@@ -84,7 +84,7 @@ export async function generateMetadata({
 		},
 		verification: {
 			google: 'H36KGQNSmi2SdKelkImPwdO69JOYLUcSvNfabDWJ9wU',
-			yandex: 'adefe41fd50ead4c',
+			yandex: 'ef849d48d2f20c16',
 		},
 		manifest: '/manifest.json',
 		category: t('category'),

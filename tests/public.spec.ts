@@ -71,6 +71,10 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	await expect(page).toHaveURL('/ru#care')
 	await page.locator('.faq summary').last().click()
 	await expect(page.locator('.faq details').last().locator('p')).toBeVisible()
+	await expect(page.locator('head meta[name="yandex-verification"]')).toHaveAttribute(
+		'content',
+		'ef849d48d2f20c16'
+	)
 	await page.locator('#pet').click()
 	await expect(page.locator('#bubble')).toContainText('Гав')
 	await page.locator('#swap').click()

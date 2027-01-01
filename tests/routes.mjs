@@ -61,6 +61,10 @@ test('each studio translation has a working, self-canonical URL', async () => {
 			[...html.matchAll(/<meta property="og:url" content="([^"]+)"/g)].map(m => m[1]),
 			[url]
 		)
+		assert.match(
+			html.split('</head>')[0],
+			/<meta name="yandex-verification" content="ef849d48d2f20c16"/
+		)
 		const schemas = [
 			...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g),
 		].flatMap(m => JSON.parse(m[1])['@graph'])
