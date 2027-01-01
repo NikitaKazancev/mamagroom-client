@@ -209,6 +209,7 @@ export function Studio({
 							</div>
 						)}
 					</div>
+					<Wave />
 				</section>
 				<section id='works' className='wrap work' aria-labelledby='workTitle'>
 					<div className='work-head'>
@@ -257,6 +258,7 @@ export function Studio({
 					)}
 				</section>
 				<section id='care'>
+					<Wave />
 					<div className='wrap salon'>
 						<div>
 							<h2>{copy.visitTitle}</h2>
@@ -272,6 +274,7 @@ export function Studio({
 							height={620}
 						/>
 					</div>
+					<Wave />
 				</section>
 				<section id='faq' className='wrap split faq'>
 					<div>

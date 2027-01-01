@@ -68,6 +68,11 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 		await expect(burger).toBeFocused()
 		await burger.click()
 	}
+	await expect(page.locator('svg.wave')).toHaveCount(5)
+	for (const wave of await page.locator('svg.wave').all()) {
+		await expect(wave).toHaveCSS('pointer-events', 'none')
+		expect(await wave.evaluate(node => Math.abs(node.getBoundingClientRect().width - document.documentElement.clientWidth))).toBeLessThan(2)
+	}
 	await page.locator('#nav a[href="#care"]').click()
 	await expect(page).toHaveURL('/ru#care')
 	await page.locator('.faq summary').last().click()
