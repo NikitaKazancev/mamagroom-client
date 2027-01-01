@@ -1,4 +1,5 @@
 'use client'
+import { PiCat, PiDog } from 'react-icons/pi'
 import { useState } from 'react'
 import { useLocale } from 'next-intl'
 import type { Breed } from '@/api/breed/breed.api'
@@ -37,6 +38,7 @@ export function Picker({
 						}
 						aria-current={b.id === selected ? 'true' : undefined}
 					>
+						{b.type === 'cat' ? <PiCat aria-hidden /> : <PiDog aria-hidden />}
 						{b.name}
 						{b.isDeleted ? ' · ×' : ''}
 					</a>

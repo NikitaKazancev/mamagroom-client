@@ -29,6 +29,11 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await dialog.getByRole('button', { name: 'Войти', exact: true }).click()
 	await expect(button('Выйти')).toBeAttached()
 
+	if (await page.locator('.companion').isVisible()) {
+		await page.locator('.companion').click()
+		await expect(page.locator('.companion')).toContainText('Гав')
+	}
+	await expect(page.locator('nav a[aria-current]')).toHaveText('Породы и цены')
 	const refresh = button('Обновить кэш')
 	await expect(refresh).toHaveText('Обновить кэш')
 	await refresh.click()
@@ -76,7 +81,15 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	})
 	await test.step('decimal time and weight, zero price, validation and double submit', async () => {
 		await page.goto('/ru/admin?breed=' + breedId)
+		await expect(page.locator('.picker')).toBeVisible()
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+		if (process.env.PANEL_PREVIEW)
+			await page.screenshot({ path: '../.local-run/admin-' + page.viewportSize()?.width + '.png' })
 		await button('Добавить цену').click()
+		if (process.env.PANEL_PREVIEW) {
+			await expect(dialog).toBeVisible()
+			await page.screenshot({ path: '../.local-run/form-' + page.viewportSize()?.width + '.png' })
+		}
 		await field('procedureId').selectOption({ index: 1 })
 		await expect(dialog).toBeInViewport()
 		expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)

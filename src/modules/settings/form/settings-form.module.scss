@@ -19,26 +19,112 @@
 
 	.header {
 		@apply flex justify-between items-center gap-3;
-		h2 { @apply text-2xl font-semibold; }
-		button { @apply flex items-center justify-center w-10 h-10 shrink-0; }
+		h2 {
+			@apply text-2xl font-semibold;
+		}
+		button {
+			@apply flex items-center justify-center w-10 h-10 shrink-0;
+		}
 	}
 
 	.fields {
 		@apply flex flex-col gap-2 min-w-0;
-		> * { min-width: 0; }
-		input, textarea, select { min-width: 0; max-width: 100%; }
+		> * {
+			min-width: 0;
+		}
+		input,
+		textarea,
+		select {
+			min-width: 0;
+			max-width: 100%;
+		}
 	}
 
 	.buttons {
 		@apply flex items-center mt-4 gap-2 flex-wrap;
-		button { @apply ml-auto; }
-		a { @apply flex items-center justify-center rounded-full w-10 h-10 bg-black; }
+		button {
+			@apply ml-auto;
+		}
+		a {
+			@apply flex items-center justify-center rounded-full w-10 h-10 bg-black;
+		}
 	}
 
-	.error { @apply mt-3 text-red-800; }
-	:disabled { cursor: wait; }
+	.error {
+		@apply mt-3 text-red-800;
+	}
+	:disabled {
+		cursor: wait;
+	}
 }
 
 @media (max-width: 400px) {
-	.main { padding: .75rem; }
+	.main {
+		padding: 0.75rem;
+	}
+}
+
+.wrapper {
+	justify-content: flex-end;
+	padding: 0;
+	background: #102e32a6;
+}
+.wrapper .main {
+	width: min(100%, 520px);
+	height: 100dvh;
+	max-height: none;
+	padding: clamp(16px, 4vw, 36px);
+	border-radius: 24px 0 0 24px;
+	color: #163f41;
+	background: #fff;
+}
+.main .header {
+	margin-bottom: 20px;
+}
+.main .header button {
+	background: #ebf3ee;
+	border-radius: 50%;
+}
+.main .fields {
+	gap: 14px;
+}
+.main .fields :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+	background: #faf9f5;
+	border: 1px solid #b6cfc3;
+	border-radius: 13px;
+	font-size: 16px;
+	padding: 12px;
+	color: #173c3f;
+}
+.main .fields label {
+	font-size: 14px;
+	font-weight: 600;
+	color: #2c5552;
+}
+.main .buttons {
+	position: sticky;
+	bottom: 0;
+	background: #fff;
+	padding: 12px 0;
+}
+.main .buttons button {
+	background: #17635f;
+	border-radius: 30px;
+	color: white;
+	font:
+		600 16px Onest,
+		Arial,
+		sans-serif;
+	padding: 13px 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.wrapper .main {
+		animation: slide 0.17s ease-out;
+	}
+	@keyframes slide {
+		from {
+			transform: translateX(26px);
+			opacity: 0.5;
+		}
+	}
 }

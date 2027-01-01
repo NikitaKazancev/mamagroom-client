@@ -1,5 +1,7 @@
 import { getRoles, getSession } from '@/context/viewer.server'
 import { readRouteParams } from '@/i18n/route-params'
+import { PiPawPrintFill, PiImagesBold, PiTextTBold, PiUsersThreeBold } from 'react-icons/pi'
+import { Companion } from '@/modules/admin/companion'
 import { Logo } from '@/ui/logo/logo'
 import { ReloadCache } from '@/components/reload-cache/reload-cache'
 import { Logout } from '@/components/logout/logout'
@@ -43,24 +45,50 @@ export default async function Panel({
 	] as const
 	const allowed = tabs.filter(row => row[2])
 	const active = allowed.find(row => row[0] === tab) ?? allowed[0]
+	const icons = {
+		catalog: <PiPawPrintFill />,
+		photos: <PiImagesBold />,
+		texts: <PiTextTBold />,
+		users: <PiUsersThreeBold />,
+	}
 	const path = '/' + locale + '/admin'
 	return (
 		<>
 			<header className='panel-bar'>
-				<Logo theme='dark' />
-				<Link href='/'>{ru ? 'Открыть сайт' : 'View site'} ↗</Link>
-				<Link locale={ru ? 'en' : 'ru'} href='/admin'>
-					{ru ? 'EN' : 'RU'}
-				</Link>
-				{user && (
-					<div>
-						{user.roles.length > 0 && <ReloadCache theme='light' />}
-						<Logout />
-					</div>
+				<Logo theme='light' />
+				{user && active && (
+					<nav aria-label={ru ? 'Разделы' : 'Sections'}>
+						{allowed.map(([key, title]) => (
+							<a
+								key={key}
+								href={path + '?tab=' + key}
+								aria-current={key === active[0] ? 'page' : undefined}
+							>
+								{icons[key]}
+								{title}
+							</a>
+						))}
+					</nav>
 				)}
+				<Companion ru={ru} />
 			</header>
-			<main className='panel-body'>
-				<h1>{ru ? 'Управление салоном' : 'Salon dashboard'}</h1>
+			<main className={user ? 'panel-body' : 'panel-body welcome'}>
+				<div className='panel-tools'>
+					<Link href='/'>{ru ? 'Открыть сайт' : 'View site'} ↗</Link>
+					<Link locale={ru ? 'en' : 'ru'} href='/admin'>
+						{ru ? 'EN' : 'RU'}
+					</Link>
+					{user && (
+						<div>
+							{user.roles.length > 0 && <ReloadCache theme='light' />}
+							<Logout />
+						</div>
+					)}
+				</div>
+				<div className='panel-heading'>
+					<p>{ru ? 'МамагруМ · Управление салоном' : 'MamagrooM · Salon dashboard'}</p>
+					<h1>{user && active ? active[1] : ru ? 'Рады видеть!' : 'Welcome!'}</h1>
+				</div>
 				{!user ? (
 					<section className='panel-card'>
 						{!session.ok && session.status !== 401 ? (
@@ -87,17 +115,6 @@ export default async function Panel({
 					</p>
 				) : (
 					<>
-						<nav aria-label={ru ? 'Разделы' : 'Sections'}>
-							{allowed.map(([key, title]) => (
-								<a
-									key={key}
-									href={path + '?tab=' + key}
-									aria-current={key === active[0] ? 'page' : undefined}
-								>
-									{title}
-								</a>
-							))}
-						</nav>
 						{active[0] === 'users' ? (
 							<UsersSection />
 						) : active[0] === 'texts' ? (

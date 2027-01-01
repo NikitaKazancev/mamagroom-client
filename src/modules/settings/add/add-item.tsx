@@ -8,9 +8,9 @@ import classNames from 'classnames'
 import styles from './add-item.module.scss'
 
 const permissions = {
-	'breed': 'breedPost',
-	'price': 'pricePost',
-	'procedure': 'procedurePost',
+	breed: 'breedPost',
+	price: 'pricePost',
+	procedure: 'procedurePost',
 } as const satisfies Record<Item['type'], Role>
 
 type NewItem<T> = T extends { data: infer D extends { language: string } }
@@ -26,22 +26,26 @@ export function AddItem(props: Props) {
 
 	function show() {
 		switch (props.type) {
-			case 'breed': return open({ ...props, data: { ...props.data, language } })
-			case 'procedure': return open({ ...props, data: { ...props.data, language } })
-			default: open(props)
+			case 'breed':
+				return open({ ...props, data: { ...props.data, language } })
+			case 'procedure':
+				return open({ ...props, data: { ...props.data, language } })
+			default:
+				open(props)
 		}
 	}
 
 	return (
 		<button
 			type='button'
+			data-add
 			data-editor
 			aria-haspopup='dialog'
 			aria-label={props.formTitle}
 			className={classNames(styles.add, props.className, styles[props.theme ?? 'dark'])}
 			onClick={show}
 		>
-			+
+			+ {props.formTitle}
 		</button>
 	)
 }

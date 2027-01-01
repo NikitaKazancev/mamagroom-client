@@ -7,9 +7,7 @@ import { deleteBreed, recoverBreed } from '@/api/breed/breed.server'
 import { deletePrice, recoverPrice } from '@/api/price/price.server'
 import { deleteProcedure, recoverProcedure } from '@/api/procedure/procedure.server'
 import { useRouter } from '@/i18n/routing'
-import { CheckIcon } from '@/ui/icons/check/check'
-import { ExitIcon } from '@/ui/icons/exit/exit'
-import { SettingsIcon } from '@/ui/icons/settings/settings'
+import { PiPencilSimpleBold, PiTrashBold, PiArrowUUpLeftBold } from 'react-icons/pi'
 import myToast from '@/utils/dynamics/toast'
 import classNames from 'classnames'
 import { useOpenEditor } from './editor-provider'
@@ -23,28 +21,30 @@ function actions(item: Item, roles: Roles) {
 	switch (item.type) {
 		case 'breed':
 			return {
-				edit: roles.breedPut, remove: roles.breedDelete && deleteBreed,
+				edit: roles.breedPut,
+				remove: roles.breedDelete && deleteBreed,
 				recover: () => recoverBreed(item.data),
 			}
 		case 'price':
 			return {
-				edit: roles.pricePut, remove: roles.priceDelete && deletePrice,
+				edit: roles.pricePut,
+				remove: roles.priceDelete && deletePrice,
 				recover: () => recoverPrice(item.data),
 			}
 		case 'procedure':
 			return {
-				edit: roles.procedurePut, remove: roles.procedureDelete && deleteProcedure,
+				edit: roles.procedurePut,
+				remove: roles.procedureDelete && deleteProcedure,
 				recover: () => recoverProcedure(item.data),
 			}
-
 	}
 }
 
 type Props = Editor & { iconClassname?: string; theme?: 'light' | 'dark'; isDeleted?: boolean }
 
 export function Settings(props: Props) {
-	const { iconClassname, theme, isDeleted } = props
-	const formTitle=props.formTitle
+	const { iconClassname, isDeleted } = props
+	const formTitle = props.formTitle
 	const { roles } = useViewer()
 	const open = useOpenEditor()
 	const router = useRouter()
@@ -52,16 +52,29 @@ export function Settings(props: Props) {
 	const [pending, setPending] = useState(false)
 	const busy = useRef(false)
 	const editButton = (
-		<button type='button' data-editor aria-haspopup='dialog' aria-label={formTitle}
-			disabled={pending} onClick={() => open(props)}>
-			<SettingsIcon theme={theme} />
+		<button
+			type='button'
+			data-editor
+			aria-haspopup='dialog'
+			title={formTitle}
+			aria-label={formTitle}
+			disabled={pending}
+			onClick={() => open(props)}
+		>
+			<PiPencilSimpleBold aria-hidden />
 		</button>
 	)
 
 	if (props.type === 'auth' || props.type === 'file' || 'title' in props) {
 		return (
-			<button type='button' data-editor aria-haspopup='dialog' aria-label={formTitle} onClick={() => open(props)}>
-				<SettingsIcon className={classNames(styles.wrapper, iconClassname)} theme={theme} />
+			<button
+				type='button'
+				data-editor
+				aria-haspopup='dialog'
+				aria-label={formTitle}
+				onClick={() => open(props)}
+			>
+				<PiPencilSimpleBold aria-hidden />
 			</button>
 		)
 	}
@@ -79,13 +92,20 @@ export function Settings(props: Props) {
 			setNotice('')
 			const result = await change().catch(() => null)
 			if (!result?.ok) {
-				const error = result ? failureMessage(result, 'Проверьте поля и обновите страницу.')
+				const error = result
+					? failureMessage(result, 'Проверьте поля и обновите страницу.')
 					: 'Не удалось получить ответ сервера.'
 				setNotice(error)
 				return
 			}
-			const message = result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : isDeleted ? 'Восстановлено' : 'Помечено на удаление'
-			void myToast().then(toast => toast.success(message)).catch(() => setNotice(message))
+			const message = result.cacheIncomplete
+				? 'Изменения сохранены. Обновите кэш ещё раз через минуту.'
+				: isDeleted
+					? 'Восстановлено'
+					: 'Помечено на удаление'
+			void myToast()
+				.then(toast => toast.success(message))
+				.catch(() => setNotice(message))
 			router.refresh()
 		} finally {
 			busy.current = false
@@ -95,12 +115,23 @@ export function Settings(props: Props) {
 
 	return (
 		<div data-editor className={classNames(styles.wrapper, iconClassname)}>
-			{notice && <span role='alert' className='bg-white text-black'>{notice}</span>}
+			{notice && (
+				<span role='alert' className='bg-white text-black'>
+					{notice}
+				</span>
+			)}
 			{isDeleted && <span className={styles.hiddenStatus}>Скрыто</span>}
 			{change && (
-				<button type='button' disabled={pending} onClick={update}
-					aria-label={(isDeleted ? 'Восстановить • ' : 'Удалить • ') + formTitle.replace(/^Изменение /i, '')}>
-					{isDeleted ? <CheckIcon theme={theme} /> : <ExitIcon theme={theme} />}
+				<button
+					type='button'
+					title={isDeleted ? 'Восстановить' : 'Скрыть'}
+					disabled={pending}
+					onClick={update}
+					aria-label={
+						(isDeleted ? 'Восстановить • ' : 'Удалить • ') + formTitle.replace(/^Изменение /i, '')
+					}
+				>
+					{isDeleted ? <PiArrowUUpLeftBold aria-hidden /> : <PiTrashBold aria-hidden />}
 				</button>
 			)}
 			{!isDeleted && edit && editButton}
