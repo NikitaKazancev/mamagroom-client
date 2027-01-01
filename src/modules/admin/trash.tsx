@@ -13,7 +13,7 @@ export function Trash({ ru }: { ru: boolean }) {
 	const labels = {
 		breed: ru ? 'Породы' : 'Breeds',
 		procedure: ru ? 'Процедуры' : 'Services',
-		price: ru ? 'Цены' : 'Prices',
+		price: ru ? 'Помеченные цены' : 'Marked prices',
 		user: ru ? 'Пользователи' : 'Users',
 		dependentPrices: ru ? 'Связанные активные цены' : 'Dependent active prices',
 		sessions: ru ? 'Сессии пользователей' : 'User sessions',
@@ -50,8 +50,8 @@ export function Trash({ ru }: { ru: boolean }) {
 		<section className='panel-card trash' aria-busy={pending}>
 			<h2>{ru ? 'Окончательное удаление' : 'Permanent deletion'}</h2>
 			<p>{ru
-				? 'Проверка охватывает весь сайт. Вместе с помеченными породами и процедурами удалятся связанные цены, вместе с пользователями — их сессии.'
-				: 'This covers the entire site. Removing marked breeds and services also removes their prices. Deleted users lose their sessions.'}</p>
+				? 'В корзине учитываются записи всего сайта. Каждый перевод цены считается отдельно. Вместе с помеченными породами и процедурами удалятся связанные цены, вместе с пользователями — их сессии.'
+				: 'Trash covers the entire site. Each translation of a price counts separately. Removing marked breeds and services also removes their prices. Deleted users lose their sessions.'}</p>
 			<button className='primary' disabled={pending} onClick={review}>
 				{ru ? 'Проверить корзину' : 'Review trash'}
 			</button>
@@ -61,6 +61,13 @@ export function Trash({ ru }: { ru: boolean }) {
 						<div key={key}><dt>{labels[key]}</dt><dd>{snapshot.counts[key]}</dd></div>
 					))}
 				</dl>
+			)}
+			{snapshot && (
+				<p data-price-impact>
+					{ru
+						? `Активных цен будет удалено: ${snapshot.counts.dependentPrices}. Остальные активные цены сохранятся.`
+						: `Active prices to be removed: ${snapshot.counts.dependentPrices}. All other active prices will be kept.`}
+				</p>
 			)}
 			{total === 0 && <p>{ru ? 'Корзина пуста.' : 'Trash is empty.'}</p>}
 			{!!total && (

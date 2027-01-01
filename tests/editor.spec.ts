@@ -76,6 +76,9 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(page.locator('.trash .danger')).toHaveCount(0)
 		await button('Проверить корзину').click()
 		await expect(page.locator('.trash dd')).toHaveCount(6)
+		await expect(page.locator('.trash dt')).toContainText(['Помеченные цены', 'Связанные активные цены'])
+		const impact = await page.locator('.trash dl div').filter({ hasText: 'Связанные активные цены' }).locator('dd').innerText()
+		await expect(page.locator('[data-price-impact]')).toContainText('Активных цен будет удалено: ' + impact + '.')
 		if (await page.locator('.trash .danger').count()) {
 			await expect(page.locator('.trash .danger')).toBeDisabled()
 			await page.locator('.trash input').check()
