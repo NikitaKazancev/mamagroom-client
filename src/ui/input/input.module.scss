@@ -8,14 +8,6 @@
 	}
 
 	input {
-		@apply py-2 px-3 border-secondary-700 rounded-md;
-		border-width: 2px;
-		border-style: solid;
-
-		&:focus {
-			outline: none;
-		}
-
 		&[type='number'] {
 			padding-right: 5rem;
 			-moz-appearance: textfield;
@@ -61,23 +53,11 @@
 			height: 18px;
 		}
 	}
-	&.white {
-		input {
-			@apply bg-white;
-		}
-	}
-	&.main {
-		input {
-			@apply bg-main-25;
-		}
-	}
+
 }
 
 .fileContainer {
 	@apply flex flex-col gap-1 mt-2;
-	input::file-selector-button {
-		@apply cursor-pointer rounded-md border-0 p-2 mr-2 bg-secondary-700 text-white;
-	}
 }
 
 @media screen and (max-width: 430px) {

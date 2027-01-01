@@ -372,13 +372,6 @@ body.panel {
 .work-editor input,
 .work-editor textarea {
 	display: block;
-	width: 100%;
-	border: 1px solid #cad7ce;
-	padding: 12px 14px;
-	border-radius: 14px;
-	min-width: 0;
-	font: inherit;
-	background: #fcfbf8;
 	margin: 6px 0 16px;
 }
 .picker > div {
@@ -425,18 +418,6 @@ body.panel {
  background: #f7e9d4;
  border-radius: 7px;
  font-size: 11px;
-}
-.work-editor input[type='file'] {
-	font-size: 13px;
-	padding: 18px 10px;
-	border: 1px dashed #88aba1;
-}
-.work-editor input::file-selector-button {
-	background: var(--mint);
-	padding: 8px;
-	border-radius: 9px;
-	margin-right: 8px;
-	cursor: pointer;
 }
 #clear-work {
 	margin-left: 12px;

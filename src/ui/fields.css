@@ -1,0 +1,42 @@
+/* Keep ranges, checkboxes, hidden form values and third-party widgets independent. */
+body :is(input, textarea, button[role='combobox']):not([type='range'], [type='checkbox'], [type='radio'], [type='hidden'], [aria-hidden]) {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: 50px;
+	padding: 11px 16px;
+	border: 1px solid #aac4b8;
+	border-radius: 14px;
+	background: #fffefa;
+	color: #173f41;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: normal;
+	transition: border-color .15s, box-shadow .15s;
+	&:enabled:hover {
+		border-color: #5b9987;
+	}
+	&:is(:focus, [aria-expanded='true']) {
+		border-color: #196459;
+		box-shadow: 0 0 0 3px #dcece4;
+		outline: 2px solid transparent;
+	}
+}
+body :is(input, textarea)::placeholder {color: #607875; opacity: 1}
+body textarea:not([aria-hidden]) {min-height: 128px; resize: vertical}
+body input[type='file']:not([aria-hidden]) {
+	padding: 7px 10px;
+	border-style: dashed;
+	font-size: 14px;
+}
+body input[type='file']::file-selector-button {
+	color: #174943;
+	background: #e6f3eb;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 9px;
+	margin-right: 8px;
+	cursor: pointer;
+}

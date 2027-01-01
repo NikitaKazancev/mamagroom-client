@@ -12,7 +12,7 @@
 	overscroll-behavior: contain;
 	box-shadow: 0 12px 50px #0003;
 
-	:focus-visible {
+	:focus-visible:where(:not(input, textarea, [role='combobox'])) {
 		outline: 3px solid #185a72 !important;
 		outline-offset: 2px;
 	}
@@ -109,14 +109,6 @@
 }
 .main .fields {
 	gap: 14px;
-}
-.main .fields :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
-	background: #faf9f5;
-	border: 1px solid #b6cfc3;
-	border-radius: 13px;
-	font-size: 16px;
-	padding: 12px;
-	color: #173c3f;
 }
 .main .fields label {
 	font-size: 14px;

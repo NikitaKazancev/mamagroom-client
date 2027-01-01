@@ -8,10 +8,9 @@ import styles from './input.module.scss'
 type Props = ComponentPropsWithoutRef<'input'> & {
 	name: string
 	title: string
-	theme?: 'white' | 'main'
 }
 
-export function Input({ title, theme = 'white', type = 'text', className, ...props }: Props) {
+export function Input({ title, type = 'text', className, ...props }: Props) {
 	const id = useId()
 	const input = useRef<HTMLInputElement>(null)
 	if (type === 'file') {
@@ -34,7 +33,7 @@ export function Input({ title, theme = 'white', type = 'text', className, ...pro
 	}
 
 	return (
-		<div className={classNames(styles.container, styles[theme])}>
+		<div className={styles.container}>
 			<label htmlFor={id}>{title}</label>
 			<div className={styles.field}>
 				<input

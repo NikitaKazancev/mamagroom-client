@@ -1,4 +1,5 @@
 import '@/modules/studio/studio.css'
+import '@/ui/fields.css'
 import { studioCopy } from '@/modules/studio/content'
 import { optionalBlock } from '@/api/optional'
 import { readRouteParams } from '@/i18n/route-params'

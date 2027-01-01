@@ -253,10 +253,15 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.keyboard.press('Escape')
 		await expect(page.getByRole('listbox')).toHaveCount(0)
 		await expect(procedure).toBeFocused()
-		await procedure.press('Enter')
+		await procedure.click()
 		await page.getByRole('option', { name: 'Услуга ' + name, exact: true }).click()
 		await expect(dialog).toBeInViewport()
 		expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+		const appearance = (el: HTMLElement) => {
+			const style = getComputedStyle(el)
+			return [style.borderRadius, style.fontSize, style.backgroundColor, style.minHeight]
+		}
+		expect(await procedure.evaluate(appearance)).toEqual(await field('price').evaluate(appearance))
 		const bounds = await field('price').boundingBox()
 		for (const name of ['Уменьшить — Цена', 'Увеличить — Цена']) {
 			const icon = await button(name).locator('svg').boundingBox()

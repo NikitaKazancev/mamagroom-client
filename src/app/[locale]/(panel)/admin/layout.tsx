@@ -6,6 +6,7 @@ import { EditorProvider } from '@/modules/settings/editor-provider'
 import { MyToaster } from '@/ui/toaster/my-toaster'
 import '../../(site)/globals.scss'
 import './panel.css'
+import '@/ui/fields.css'
 
 export const metadata = { title: 'МамагруМ · Управление', robots: { index: false, follow: false } }
 export default async function PanelLayout({

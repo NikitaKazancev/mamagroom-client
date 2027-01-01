@@ -111,7 +111,6 @@ export const BreedsClient = ({
 						title={`${translations.search}:`}
 						value={search}
 						onChange={event => setSearch(event.target.value)}
-						theme='main'
 						placeholder={translations.searchPlaceholder}
 					/>
 				</div>
