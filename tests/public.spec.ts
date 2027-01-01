@@ -1,3 +1,4 @@
+import { publishedCounter as counterId } from '../src/components/yandex/metrics/counter'
 import { expect, test } from '@playwright/test'
 
 // Run only guest navigation on production. Never use a personal Chrome profile.
@@ -160,7 +161,21 @@ test('analytics requires a choice and consent can be withdrawn', async ({ page }
 	await expect(script).toHaveCount(0)
 	await page.locator('[data-cookie-settings]').click()
 	await page.locator('[data-accept]').click()
-	await expect(script).toHaveCount(1)
+	const enabled = new URL(page.url()).hostname === 'localhost' || Boolean(counterId)
+	await expect(script).toHaveCount(enabled ? 1 : 0)
+	if (enabled) {
+		await page.locator('header button.btn').click()
+		const queue = await page.evaluate(() => {
+			const w = window as Window & { ym?: { a?: unknown[][] } }
+			return w.ym?.a?.map(call => Array.from(call).slice(0, 3))
+		})
+		expect(queue?.filter(item => item[1] === 'init')).toHaveLength(1)
+		expect(queue?.filter(item => item[1] === 'reachGoal')).toEqual([
+			[counterId || 1, 'reachGoal', 'booking_open'],
+		])
+		await page.keyboard.press('Escape')
+	}
+
 	await page.locator('[data-cookie-settings]').click()
 	await Promise.all([page.waitForEvent('domcontentloaded'), page.locator('[data-decline]').click()])
 	await expect(script).toHaveCount(0)
