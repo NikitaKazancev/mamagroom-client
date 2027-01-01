@@ -392,3 +392,30 @@ test('withdrawing analytics consent stops previously opened tabs', async ({ cont
 	await expect(page.locator('#yandex-metrika')).toHaveCount(0)
 	await second.close()
 })
+
+test('FAQ expands downward while the heading and first question stay put', async ({page}) => {
+	for (const language of ['ru', 'en']) {
+		await page.goto('/' + language)
+		if (language === 'ru') await page.locator('[data-decline]').click()
+		await page.evaluate(() => document.fonts.ready)
+		const section = page.locator('#faq')
+		const first = section.locator('details').first()
+		const last = section.locator('details').last()
+		await section.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+		expect.soft(await first.evaluate(el => getComputedStyle(el).borderTopWidth)).toBe('0px')
+		expect(await section.locator('details').nth(1).evaluate(el => parseFloat(getComputedStyle(el).borderTopWidth))).toBeGreaterThan(0)
+		const positions = () => section.evaluate(el => {
+			const y = (target: Element) => Math.round(target.getBoundingClientRect().top + scrollY)
+			return [y(el.querySelector('h2')!), y(el.querySelector('summary')!)]
+		})
+		const initial = await positions()
+		const height = (await section.boundingBox())!.height
+		await last.locator('summary').click()
+		await expect(last.locator('p')).toBeVisible()
+		expect((await section.boundingBox())!.height).toBeGreaterThan(height)
+		expect(await positions()).toEqual(initial)
+		await last.locator('summary').press('Enter')
+		await expect(last.locator('p')).toBeHidden()
+		expect(await positions()).toEqual(initial)
+	}
+})

@@ -831,10 +831,17 @@ small {
 	padding: clamp(88px, 8vw, 130px) 0;
 }
 .faq {
+	align-items: start;
 	grid-template-columns: 35% 1fr;
 }
 .faq details {
 	border-color: #c9d2cb;
+}
+.faq details:first-child {
+	border-top: none;
+}
+.faq details:first-child summary {
+	padding-top: 0;
 }
 .faq summary {
 	font-size: 21px;
