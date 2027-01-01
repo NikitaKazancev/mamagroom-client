@@ -117,7 +117,7 @@ export function SettingsForm({
 				router.refresh()
 				close()
 			})
-			void myToast().then(toast => toast.success(result.cacheIncomplete ? 'Изменения сохранены. Обновите кэш ещё раз через минуту.' : success)).catch(() => undefined)
+			void myToast().then(toast => toast.success(result.cacheIncomplete ? 'Сохранено. Часть сайта обновится позже. Повторно сохранять не нужно.' : success)).catch(() => undefined)
 		} catch {
 			setError(en ? 'No response. Check the result before retrying.' : 'Нет ответа сервера. Проверьте изменения перед повторной отправкой.')
 		} finally {

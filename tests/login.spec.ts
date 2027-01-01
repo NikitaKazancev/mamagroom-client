@@ -24,15 +24,7 @@ test('session survives reload and ends on logout', async ({ page, baseURL, isMob
 	const fullAccess = process.env.E2E_LOCAL_FULL_ACCESS === '1'
 	await expect(page.getByRole('link', { name: 'Корзина' })).toHaveCount(fullAccess ? 1 : 0)
 	const canReadUsers = fullAccess || process.env.E2E_LOCAL_USER_GET === '1'
-	const refresh = page.getByRole('button', { name: 'Обновить кэш' })
-	await expect(refresh).toHaveCount(canReadUsers ? 1 : 0)
-	if (canReadUsers) {
-		const action = page.waitForResponse(response => response.request().method() === 'POST' && response.url() === baseURL + '/ru/admin')
-		await refresh.locator('svg').click()
-		expect((await action).ok()).toBe(true)
-		await expect(refresh).toBeEnabled()
-		await expect(page.getByRole('alert').filter({ hasText: 'Ошибка' })).toHaveCount(0)
-	}
+	await expect(page.getByRole('button', { name: 'Обновить кэш' })).toHaveCount(0)
 	const users = await page.goto('/ru/admin?tab=users')
 	expect(users?.status()).toBe(200)
 	if (canReadUsers) {

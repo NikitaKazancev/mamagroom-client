@@ -11,7 +11,6 @@ import {
 import { Companion } from '@/modules/admin/companion'
 import { Logo } from '@/ui/logo/logo'
 import { Trash } from '@/modules/admin/trash'
-import { ReloadCache } from '@/components/reload-cache/reload-cache'
 import { Logout } from '@/components/logout/logout'
 import { SignIn } from '@/modules/admin/sign-in'
 import { Catalog, Services, Texts } from '@/modules/admin/sections'
@@ -107,7 +106,6 @@ export default async function Panel({
 					</Link>
 					{user && (
 						<div>
-							{user.roles.length > 0 && <ReloadCache theme='light' />}
 							<Logout />
 						</div>
 					)}

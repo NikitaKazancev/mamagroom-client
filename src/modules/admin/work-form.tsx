@@ -63,7 +63,7 @@ export function WorkForm({ breed }: { breed: Breed }) {
 			const result = await saveWork(breed.id, breed.updatedAt, clear ? null : data)
 			if (!result.ok) return setMessage(failureMessage(result, 'Проверьте поля и изображения.'))
 			if (result.cacheIncomplete)
-				window.alert(ru ? 'Данные сохранены. Обновите кэш.' : 'Saved. Refresh cache.')
+				window.alert(ru ? 'Сохранено. Часть сайта обновится позже.' : 'Saved. Some pages may take longer to update.')
 			router.refresh()
 		} catch {
 			setMessage(ru ? 'Проверьте результат перед повтором.' : 'Check the result before retrying.')

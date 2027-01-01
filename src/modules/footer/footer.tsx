@@ -1,7 +1,6 @@
 import { salon } from '@/constants/salon'
 import { AcceptCookiePopUpServer } from '../accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { Logout } from '@/components/logout/logout'
-import { ReloadCache } from '@/components/reload-cache/reload-cache'
 import { YandexMap } from '@/components/yandex/map/yandex-map'
 import { LINKS } from '@/constants/links.constants'
 import { getSession } from '@/context/viewer.server'
@@ -67,7 +66,6 @@ export const Footer = async () => {
 			<div className={styles.actions}>
 				{session ? (
 					<>
-						{session.roles.length > 0 && <ReloadCache theme='light' />}
 						<Logout />
 					</>
 				) : (

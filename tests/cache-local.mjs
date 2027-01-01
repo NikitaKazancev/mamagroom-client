@@ -134,11 +134,8 @@ export async function verifyCache({ email, password, data, price, request, heade
 		await page.locator('.data-row').filter({hasText:'98765432'}).waitFor()
  await page.locator('.data-row').filter({hasText:'2101'}).waitFor()
  await check(10)
-		const refresh = page.waitForResponse(r => r.request().method() === 'POST' && r.url() === primary + panel)
-		await button('Обновить кэш').click()
-		assert((await refresh).ok())
-		await check(2101)
-		log('Editor bypasses cache, hidden row stays private, manual refresh reached 3/3')
+		assert.equal(await button('Обновить кэш').count(), 0)
+		log('Editor bypasses cache, hidden row stays private')
 
 		await page.locator('.data-row').filter({hasText:'2101'}).getByRole('button',{name:/^Изменение цены/}).click()
 		await page.locator('input[name=price]').fill('2102')
@@ -167,14 +164,18 @@ export async function verifyCache({ email, password, data, price, request, heade
 		assert(replicas[0].invalidOnce, 'invalid 200 fixture did not run')
 		log('Malformed guest 200 recovered on the same URL and adjacent replica')
 
-		// A partial manual refresh must be visible to the editor.
+		// Only the notification may be retried if another pod is offline.
+		await page.reload()
 		const last = replicas[2].child
 		const exit = once(last, 'exit')
 		last.kill()
 		await exit
-		await button('Обновить кэш').click()
-		await page.getByRole('alert').filter({ hasText: 'Ошибка обновления кэша' }).waitFor()
-		log('Offline peer reported to editor')
+		await page.locator('.data-row').filter({hasText:'2103'}).getByRole('button',{name:/^Изменение цены/}).click()
+		await page.locator('input[name=price]').fill('2104')
+		await button('Сохранить').click()
+		await page.getByText('Сохранено. Часть сайта обновится позже.', { exact: false }).first().waitFor()
+		assert.equal((await request('prices/' + price.id)).price, 2104)
+		log('Offline peer reported to editor, price saved')
 	} finally {
 		await browser?.close()
 		for (const r of replicas) {

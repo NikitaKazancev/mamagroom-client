@@ -99,7 +99,7 @@ export function Settings(props: Props) {
 				return
 			}
 			const message = result.cacheIncomplete
-				? 'Изменения сохранены. Обновите кэш ещё раз через минуту.'
+				? 'Сохранено. Часть сайта обновится позже. Повторно сохранять не нужно.'
 				: isDeleted
 					? 'Восстановлено'
 					: 'Помечено на удаление'

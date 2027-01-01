@@ -69,11 +69,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 			.toBe(0)
 	}
 	await expect(page.locator('nav a[aria-current]')).toHaveText('Породы и цены')
-	const refresh = button('Обновить кэш')
-	await expect(refresh).toHaveText('Обновить кэш')
-	await refresh.click()
-	await expect(refresh).toHaveAttribute('aria-busy', 'false')
-	await expect(refresh.getByRole('alert')).toHaveCount(0)
+	await expect(button('Обновить кэш')).toHaveCount(0)
 
 	await test.step('review global trash without deleting any records', async () => {
 		await page.getByRole('link', { name: 'Корзина' }).click()
@@ -323,8 +319,6 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.keyboard.press('Escape')
 	})
 	// The fixture is removed directly from PostgreSQL after this test.
-	await refresh.click()
-	await expect(refresh).toHaveAttribute('aria-busy', 'false')
 	await button('Выйти').click()
 	await expect(button('Войти')).toBeAttached()
 	expect(browserErrors).toBe(0)
