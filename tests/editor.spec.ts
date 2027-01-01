@@ -32,6 +32,10 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	if (await page.locator('.companion').isVisible()) {
 		await page.locator('.companion').click()
 		await expect(page.locator('.companion')).toContainText('Гав')
+		await expect(page.locator('.companion svg')).toHaveCount(6)
+		await expect
+			.poll(() => page.locator('.panel-bar').evaluate(el => el.scrollHeight - el.clientHeight))
+			.toBe(0)
 	}
 	await expect(page.locator('nav a[aria-current]')).toHaveText('Породы и цены')
 	const refresh = button('Обновить кэш')

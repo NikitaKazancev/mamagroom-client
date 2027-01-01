@@ -84,13 +84,15 @@ body.panel {
 	color: #163f41;
 }
 .companion {
+	position: relative;
+	flex-shrink: 0;
 	margin: auto auto 0;
 	padding-top: 36px;
 	display: grid;
 	justify-items: center;
 	max-width: 100%;
 }
-.companion span {
+.companion > span {
 	padding: 9px 16px;
 	background: #d6eae1;
 	border-radius: 24px 24px 24px 4px;
@@ -100,9 +102,70 @@ body.panel {
 	transform: rotate(-4deg);
 	margin-bottom: 7px;
 }
-.companion img {
-	margin-bottom: -6px;
+.companion {
+	padding-bottom: 10px;
 }
+.companion img {
+	transform-origin: center 85%;
+}
+.companion i {
+	position: absolute;
+	inset: 0 -8px;
+	pointer-events: none;
+	overflow: clip;
+}
+.companion i svg {
+	position: absolute;
+	bottom: 32%;
+	left: 44%;
+	width: 22px;
+	height: 22px;
+	fill: #ffabb2;
+	animation: hearts 0.85s both ease-out;
+	animation-delay: var(--delay);
+}
+@keyframes hearts {
+	from {
+		opacity: 0;
+		transform: scale(0.3);
+	}
+	24% {
+		opacity: 1;
+	}
+	to {
+		transform: translate(var(--dx), -100px) rotate(24deg);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.companion i svg {
+		animation: none;
+		left: calc(44% + var(--dx));
+		bottom: 50%;
+	}
+}
+@media (min-width: 931px) and (max-height: 660px) {
+	.companion {
+		padding-top: 10px;
+	}
+	.panel-bar > a {
+		margin-bottom: 12px;
+	}
+	.companion img {
+		width: 85px;
+		height: 85px;
+	}
+	.panel-bar nav a {
+		min-height: 42px;
+		padding-block: 8px;
+	}
+}
+@media (min-width: 931px) and (max-height: 490px) {
+	.companion {
+		display: none;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.companion:hover img {
 		transform: rotate(6deg);
