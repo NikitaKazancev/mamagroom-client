@@ -95,6 +95,13 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await test.step('manage a disposable staff account', async () => {
 		const contact = 'guest-' + email
 		await button('Добавить сотрудника').click()
+		const lastRole = dialog.locator('fieldset label').last()
+		await lastRole.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+		const bottomRole = (await lastRole.boundingBox())!
+		expect(bottomRole.y + bottomRole.height).toBeLessThanOrEqual(
+			(await dialog.locator('footer').boundingBox())!.y + 1
+		)
+		await expect(button('Сохранить')).toBeInViewport({ ratio: 1 })
 		await field('email').fill(contact)
 		await field('password').fill('short')
 		await button('Сохранить').click()
@@ -212,6 +219,21 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await button(/^Изменение цены/).click()
 		await expect(field('weight')).toHaveValue('1.5')
 		await expect(field('time')).toHaveValue('30.5')
+		const viewport = page.viewportSize()!
+		await page.setViewportSize({ width: viewport.width, height: 560 })
+		const description = dialog.locator('textarea')
+		await description.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+		await expect(description).toBeInViewport({ ratio: 1 })
+		const footer = button('Сохранить').locator('..')
+		const actions = (await footer.boundingBox())!
+		const rect = (await description.boundingBox())!
+		expect(rect.y + rect.height).toBeLessThanOrEqual(actions.y + 1)
+		await description.focus()
+		await page.keyboard.press('Tab')
+		await expect(button('Сохранить')).toBeFocused()
+		await field('weight').scrollIntoViewIfNeeded()
+		await expect(button('Сохранить')).toBeInViewport({ ratio: 1 })
+		await page.setViewportSize(viewport)
 		await field('maxPrice').clear()
 		await save()
 		await expect(page.locator('.columns')).not.toContainText('0–50')

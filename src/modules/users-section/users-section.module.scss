@@ -65,9 +65,20 @@
 		background: #102e32a6;
 	}
 	form {
-		display: grid;
+		display: flex;
+		flex-direction: column;
+		max-height: 100dvh;
 		gap: 18px;
 		padding: 24px;
+	}
+	.formContent {
+		display: grid;
+		gap: 18px;
+		padding: 6px;
+		margin: -6px;
+		scroll-padding: 6px;
+		overflow: auto;
+		overscroll-behavior: contain;
 	}
 	h2 {
 		margin: 0;
@@ -115,9 +126,7 @@
 		color: #8f2d30;
 	}
 	footer {
-		position: sticky;
-		bottom: 0;
-		background: white;
+		flex: none;
 		display: flex;
 		justify-content: flex-end;
 		gap: 12px;

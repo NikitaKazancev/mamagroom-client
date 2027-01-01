@@ -27,6 +27,10 @@ function Editor({
 	const router = useRouter()
 	const [selected, setSelected] = useState<Role[]>(user?.roles ?? [])
 	const [error, setError] = useState('')
+	const alert = useRef<HTMLParagraphElement>(null)
+	useEffect(() => {
+		if (error) alert.current?.focus()
+	}, [error])
 	const [saving, setSaving] = useState(false)
 	const partial = useRef<Role[]>([])
 	const full = selected.includes('fullAccess')
@@ -78,85 +82,89 @@ function Editor({
 			}}
 		>
 			<form onSubmit={submit}>
-				<h2 id='account-title'>
-					{
+				<div className={styles.formContent}>
+					<h2 id='account-title'>
 						{
-							create: 'Новый сотрудник',
-							edit: 'Изменить профиль',
-							remove: 'Отключить доступ?',
-							restore: 'Восстановить доступ?',
-						}[action]
-					}
-				</h2>
-				{form ? (
-					<>
-						<label>
-							Имя
-							<input name='name' autoComplete='off' maxLength={150} defaultValue={user?.name} />
-						</label>
-						<label>
-							Электронная почта
-							<input
-								type='email'
-								name='email'
-								required
-								autoComplete='off'
-								defaultValue={user?.email}
-							/>
-						</label>
-						<label>
-							{user ? 'Новый пароль · оставьте пустым, чтобы сохранить' : 'Пароль'}
-							<input
-								type='password'
-								autoComplete='new-password'
-								name='password'
-								required={!user}
-								minLength={12}
-								maxLength={256}
-								placeholder='Не меньше 12 символов'
-							/>
-						</label>
-						<fieldset>
-							<legend>Права доступа</legend>
-							{roleKeys
-								.filter(k => roles[k])
-								.map(k => (
-									<label key={k}>
-										<input
-											type='checkbox'
-											value={k}
-											checked={selected.includes(k)}
-											disabled={full && k !== 'fullAccess'}
-											onChange={event => {
-												if (k === 'fullAccess') {
-													if (event.target.checked) partial.current = selected
-													setSelected(event.target.checked ? ['fullAccess'] : partial.current)
-												} else
-													setSelected(
-														event.target.checked ? [...selected, k] : selected.filter(v => v !== k)
-													)
-											}}
-										/>
-										{RoleName[k]}
-									</label>
-								))}
-						</fieldset>
+							{
+								create: 'Новый сотрудник',
+								edit: 'Изменить профиль',
+								remove: 'Отключить доступ?',
+								restore: 'Восстановить доступ?',
+							}[action]
+						}
+					</h2>
+					{form ? (
+						<>
+							<label>
+								Имя
+								<input name='name' autoComplete='off' maxLength={150} defaultValue={user?.name} />
+							</label>
+							<label>
+								Электронная почта
+								<input
+									type='email'
+									name='email'
+									required
+									autoComplete='off'
+									defaultValue={user?.email}
+								/>
+							</label>
+							<label>
+								{user ? 'Новый пароль · оставьте пустым, чтобы сохранить' : 'Пароль'}
+								<input
+									type='password'
+									autoComplete='new-password'
+									name='password'
+									required={!user}
+									minLength={12}
+									maxLength={256}
+									placeholder='Не меньше 12 символов'
+								/>
+							</label>
+							<fieldset>
+								<legend>Права доступа</legend>
+								{roleKeys
+									.filter(k => roles[k])
+									.map(k => (
+										<label key={k}>
+											<input
+												type='checkbox'
+												value={k}
+												checked={selected.includes(k)}
+												disabled={full && k !== 'fullAccess'}
+												onChange={event => {
+													if (k === 'fullAccess') {
+														if (event.target.checked) partial.current = selected
+														setSelected(event.target.checked ? ['fullAccess'] : partial.current)
+													} else
+														setSelected(
+															event.target.checked
+																? [...selected, k]
+																: selected.filter(v => v !== k)
+														)
+												}}
+											/>
+											{RoleName[k]}
+										</label>
+									))}
+							</fieldset>
+							<p>
+								{full
+									? 'Одна роль открывает все разделы и действия.'
+									: 'Без прав сотрудник не сможет изменять сайт.'}{' '}
+								{user && 'Смена почты, пароля или прав завершит сеансы сотрудника.'}
+							</p>
+						</>
+					) : (
 						<p>
-							{full
-								? 'Одна роль открывает все разделы и действия.'
-								: 'Без прав сотрудник не сможет изменять сайт.'}{' '}
-							{user && 'Смена почты, пароля или прав завершит сеансы сотрудника.'}
+							{user.email} ·{' '}
+							{action === 'remove'
+								? 'Будут завершены все сеансы. Учётную запись можно восстановить.'
+								: 'Сотрудник снова сможет войти с прежними правами.'}
 						</p>
-					</>
-				) : (
-					<p>
-						{user.email} ·{' '}
-						{action === 'remove'
-							? 'Будут завершены все сеансы. Учётную запись можно восстановить.'
-							: 'Сотрудник снова сможет войти с прежними правами.'}
-					</p>
-				)}
-				{error && <p role='alert'>{error}</p>}
+					)}
+					{error && <p role='alert' ref={alert} tabIndex={-1}>{error}</p>}
+				</div>
 				<footer>
 					<button type='button' disabled={saving} onClick={close}>
 						Отмена

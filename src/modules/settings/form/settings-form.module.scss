@@ -70,6 +70,8 @@
 	background: #102e32a6;
 }
 .wrapper .main {
+	display: flex;
+	flex-direction: column;
 	width: min(100%, 520px);
 	height: 100dvh;
 	max-height: none;
@@ -80,6 +82,18 @@
 }
 .main .header {
 	margin-bottom: 20px;
+}
+.main form {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+.content {
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: 6px;
+	margin: -6px;
+	scroll-padding: 6px;
 }
 .main .header button {
 	background: #ebf3ee;
@@ -102,9 +116,7 @@
 	color: #2c5552;
 }
 .main .buttons {
-	position: sticky;
-	bottom: 0;
-	background: #fff;
+	flex: none;
 	padding: 12px 0;
 }
 .main .buttons button {

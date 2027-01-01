@@ -157,8 +157,10 @@ export function SettingsForm({
 					</button>
 				</div>
 				<form onSubmit={submit} aria-busy={pending}>
-					<fieldset disabled={pending} className={styles.fields}>{children}</fieldset>
-					{error && <p ref={message} tabIndex={-1} className={styles.error} role='alert'>{error}</p>}
+					<div className={styles.content}>
+						<fieldset disabled={pending} className={styles.fields}>{children}</fieldset>
+						{error && <p ref={message} tabIndex={-1} className={styles.error} role='alert'>{error}</p>}
+					</div>
 					<div className={styles.buttons}>
 						{!pending && actions}
 						<Button disabled={pending} text={pending ? (en ? 'Sending…' : 'Отправка…') : submitLabel} theme='dark' />
