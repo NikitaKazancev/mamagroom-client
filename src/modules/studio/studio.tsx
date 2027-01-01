@@ -1,5 +1,6 @@
 'use client'
 
+import { Select } from '@/ui/select/select'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
@@ -215,34 +216,19 @@ export function Studio({
 						<h2 id='workTitle'>{ru ? 'До и после' : 'Before & after'}</h2>
 						{!!breeds.length && (
 							<div className='choose'>
-								<label htmlFor='workBreed'>{label}</label>
-								<select
-									id='workBreed'
-									value={current?.id ?? ''}
-									aria-describedby='breedHint'
-									onChange={e => {
-										const el = e.currentTarget,
-											y = el.getBoundingClientRect().top
-										flushSync(() => choose(breeds.find(b => b.id === el.value)))
+								<Select id='workBreed' title={label} value={current?.id ?? null} hint='breedHint'
+									empty={ru ? 'Выберите породу' : 'Choose a breed'}
+									options={groups.flatMap(([group, items]) =>
+										items.map(b => ({ group, name: b.name, value: b.id })))}
+									onChange={(value, el) => {
+										const y = el.getBoundingClientRect().top
+										flushSync(() => choose(breeds.find(b => b.id === value)))
 										window.scrollBy({
 											top: el.getBoundingClientRect().top - y,
 											behavior: 'instant',
 										})
 									}}
-								>
-									{!current && (
-										<option value='' disabled>
-											{ru ? 'Выберите породу' : 'Choose a breed'}
-										</option>
-									)}
-									{groups.map(([title, items]) => items.length > 0 && (
-										<optgroup key={title} label={title}>
-											{items.map(b => (
-												<option key={b.id} value={b.id}>{b.name}</option>
-											))}
-										</optgroup>
-									))}
-								</select>
+								/>
 							</div>
 						)}
 					</div>

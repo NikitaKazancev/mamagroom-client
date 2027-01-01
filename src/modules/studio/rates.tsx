@@ -1,3 +1,4 @@
+import { Select } from '@/ui/select/select'
 import { useState } from 'react'
 import type { Price } from '@/api/price/price.api'
 import type { Breed } from '@/api/breed/breed.api'
@@ -26,17 +27,14 @@ export function Rates({
 		<>
 			{options.size > 0 && (
 				<div className='filters'>
-					<label>
-						{ru ? 'Вес питомца' : 'Pet weight'}
-						<select id='weight' value={mass} onChange={e => setMass(e.target.value)}>
-							<option value=''>{ru ? 'Все варианты' : 'All options'}</option>
-							{Array.from(options.values())
+					<Select id='weight' title={ru ? 'Вес питомца' : 'Pet weight'} value={mass} onChange={setMass}
+						options={[
+							{ name: ru ? 'Все варианты' : 'All options', value: '' },
+							...Array.from(options.values())
 								.sort((a, b) => (a.weight ?? 0) - (b.weight ?? 0) || (a.maxWeight ?? 0) - (b.maxWeight ?? 0))
-								.map(p => (
-									<option key={weightKey(p)} value={weightKey(p)}>{weightLabel(p, locale)}</option>
-								))}
-						</select>
-					</label>
+								.map(p => ({ name: weightLabel(p, locale), value: weightKey(p) })),
+						]}
+					/>
 				</div>
 			)}
 			<div id='result' aria-live='polite' key={mass}>

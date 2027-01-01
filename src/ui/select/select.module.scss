@@ -1,30 +1,70 @@
 .wrapper {
-	@apply relative text-lg flex flex-col;
-
-	&::after {
-		@apply absolute bottom-3 right-3 pointer-events-none text-secondary-800;
-		content: '\25BC';
-	}
-
-	label {
-		display: block;
-		margin-bottom: 5px;
-		background: transparent;
-	}
+	min-width: 0;
+	display: grid;
+	gap: 6px;
 }
-
-.select {
-	@apply relative appearance-none border-secondary-700 rounded-md py-2 px-3;
-	-webkit-appearance: none;
-	-moz-appearance: none;
-	border-width: 2px;
-	border-style: solid;
-
-	&:focus {
-		outline: none;
-	}
-
-	option:checked {
-		@apply bg-secondary-700 text-white;
-	}
+.wrapper .trigger {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	text-align: left;
+	width: 100%;
+	min-width: 0;
+	min-height: 50px;
+	padding: 11px 16px;
+	border: 1px solid #aac4b8;
+	border-radius: 14px;
+	background: #fffefa;
+	color: #173f41;
+	font: inherit;
+	font-size: 16px;
+	line-height: 1.4;
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+.arrow {display: flex; flex: none; color: #24655e}
+.trigger[data-popup-open] .arrow {transform: rotate(180deg)}
+.positioner {
+	z-index: 1100;
+	width: var(--anchor-width);
+	max-width: var(--available-width);
+}
+.popup {
+	background: #fffefa;
+	color: #173f41;
+	font-size: 16px;
+	line-height: 1.4;
+	border: 1px solid #aac4b8;
+	border-radius: 16px;
+	box-shadow: 0 10px 32px rgb(22 64 59 / 15%);
+}
+.list {
+	box-sizing: border-box;
+	max-height: min(340px, var(--available-height) - 4px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scroll-padding: 6px;
+	padding: 6px;
+}
+.heading {
+	padding: 9px 10px 4px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #526f67;
+}
+.item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-sizing: border-box;
+	min-height: 44px;
+	gap: 8px;
+	padding: 9px 10px;
+	cursor: pointer;
+	border-radius: 10px;
+	overflow-wrap: anywhere;
+	user-select: none;
+	&[data-selected] {color: #125348; font-weight: 700; background: #e6f3eb}
+	&[data-highlighted] {outline: 2px solid #21645b; outline-offset: -2px; background: #f0f6f1}
 }

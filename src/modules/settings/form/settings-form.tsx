@@ -48,7 +48,7 @@ export function SettingsForm({
 		const overflow = document.body.style.overflow
 		document.body.style.overflow = 'hidden'
 		background.forEach(node => { node.inert = true })
-		const first = root.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select')
+		const first = root.querySelector<HTMLElement>('input:not([type=hidden], [tabindex="-1"]), textarea, [role=combobox]')
 		;(first ?? root).focus()
 		return () => {
 			background.forEach(node => { node.inert = false })
@@ -144,7 +144,7 @@ export function SettingsForm({
 						first?.focus()
 					}
 				}
-				if (event.key === 'Escape' && !busy.current) {
+				if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[role=listbox]') && !busy.current) {
 					event.preventDefault()
 					close()
 				}

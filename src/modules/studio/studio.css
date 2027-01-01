@@ -72,8 +72,7 @@ body {
 	letter-spacing: -0.02em;
 }
 button,
-input,
-select {
+input {
 	font: inherit;
 	letter-spacing: inherit;
 	color: inherit;
@@ -81,14 +80,12 @@ select {
 button,
 a,
 input,
-select,
 summary {
 	-webkit-tap-highlight-color: transparent;
 }
 button,
 a,
-summary,
-select {
+summary {
 	cursor: pointer;
 }
 button {
@@ -108,7 +105,6 @@ img {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible,
 summary:focus-visible {
 	outline: 3px solid #ae3d53;
 	outline-offset: 4px;
@@ -559,8 +555,7 @@ label {
 	width: 19px;
 	color: var(--dim);
 }
-input[type='search'],
-select {
+input[type='search'] {
 	border: 1px solid #d8d6ca;
 	border-radius: 16px;
 	background: #fff;
@@ -653,12 +648,6 @@ select {
 	grid-template-columns: 1fr;
 	gap: 14px;
 	margin: 26px 0;
-}
-select {
-	display: block;
-	margin-top: 7px;
-	padding: 12px;
-	background: #fbfaf6;
 }
 details {
 	border-top: 1px solid var(--line);
@@ -1379,10 +1368,6 @@ dialog .btn {
 		min-width: 0;
 		font-size: 14px;
 	}
-	select {
-		font-size: 15px;
-		padding: 12px 6px;
-	}
 
 	#picked img {
 		height: 51px;
@@ -1570,14 +1555,6 @@ figcaption {
 	margin-top: 28px;
 	max-width: 420px;
 }
-.choose select {
-	border: 1px solid #b1bdb5;
-	padding: 12px 14px;
-	font-size: 18px;
-	background: transparent;
-	border-radius: 12px;
-	font-weight: 600;
-}
 .story {
 	align-self: start;
 	max-width: 450px;
@@ -1680,11 +1657,6 @@ footer .wave {
 	.choose label {
 		font-size: 14px;
 	}
-	.choose select {
-		padding: 11px 9px;
-		margin-top: 3px;
-		font-size: 16px;
-	}
 	.work h2 {
 		font-size: 36px;
 	}
@@ -1782,7 +1754,6 @@ h1,
 .work-head,
 .choose,
 .filters label,
-select,
 .mass,
 .foot > div,
 .story,
