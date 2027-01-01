@@ -10,7 +10,10 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	let browserErrors = 0
 	page.on('pageerror', () => browserErrors++)
 	page.on('console', message => {
-		if (message.type() === 'error' && /same key|hydration failed/i.test(message.text()))
+		if (
+			message.type() === 'error' &&
+			/same key|hydration failed|tree hydrated/i.test(message.text())
+		)
 			browserErrors++
 	})
 	const fixture = process.env.E2E_EDITOR_FIXTURE
@@ -151,7 +154,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 			await expect.poll(state).toEqual(before)
 			const search = page.locator('.picker input')
 			await search.fill('мальт')
-			const malt = list.getByText('Мальтипу', { exact: true })
+			const malt = list.getByRole('link', { name: 'Мальтипу', exact: true })
 			await malt.click()
 			await expect(malt).toHaveAttribute('aria-current', 'true')
 			await expect(search).toHaveValue('мальт')
@@ -221,6 +224,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 
 	await test.step('upload both images and see them in a guest API read', async () => {
 		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
+		await expect(page.locator('[data-preview=empty]')).toBeVisible()
 		for (const field of ['before', 'after'])
 			await page.locator('input[name=' + field + ']').setInputFiles({
 				name: field + '.png',
@@ -230,7 +234,14 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.locator('[name=workTitle]').fill('Стрижка')
 		await page.locator('[name=workText]').fill(name)
 		await button('Сохранить').click()
-		await expect(page.locator('.pair img')).toHaveCount(2)
+		const published = page.locator('[data-preview=saved]')
+		await expect(published.locator('img')).toHaveCount(2)
+		await expect(published).toContainText('Стрижка')
+		await published.locator('input').press('ArrowLeft')
+		await expect(published.locator('input')).toHaveValue('49')
+		await page.locator('[name=workTitle]').fill('Стрижка и уход')
+		await button('Сохранить').click()
+		await expect(published).toContainText('Стрижка и уход')
 		await page.reload()
 		await expect(page.locator('[name=workText]')).toHaveValue(name)
 		const data = await (
@@ -252,6 +263,15 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		)
 		await expect(page.locator('#result')).toContainText('1,5')
 		await expect(page.locator('#result')).toContainText('30,5')
+		await page.goto('/ru/admin?tab=photos&breed=demo-ru-malt')
+		const example = page.locator('[data-preview=demo]')
+		await expect(example).toContainText('ИИ-иллюстрации')
+		for (const img of await example.locator('img').all())
+			await img.evaluate(el => (el as HTMLImageElement).decode())
+		await example.getByRole('slider').press('ArrowRight')
+		await expect(example.getByRole('slider')).toHaveValue('51')
+		await expect(page.locator('#clear-work')).toHaveCount(0)
+		await expect(page.locator('[name=workTitle]')).toHaveValue('')
 		await page.goto('/ru/admin?tab=texts')
 		await button('Вступление').click()
 		await expect(field('value')).toBeVisible()

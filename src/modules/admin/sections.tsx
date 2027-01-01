@@ -9,6 +9,7 @@ import { Settings } from '@/modules/settings/settings'
 import { AddItem } from '@/modules/settings/add/add-item'
 import type { Language } from '@/i18n/types'
 import { copyKeys, studioCopy } from '@/modules/studio/content'
+import { workFor } from '@/modules/studio/work'
 import { WorkForm } from './work-form'
 import { Picker } from './picker'
 import { minutesToHours } from '@/utils/duration'
@@ -28,7 +29,13 @@ export async function Catalog({
 		language,
 		isDeleted: !photos && (roles.breedPut || roles.breedDelete) ? undefined : false,
 	})
-	const breed = breeds.find(b => b.id === selected) ?? breeds.find(b => !b.isDeleted) ?? breeds[0]
+	const breed =
+		breeds.find(b => b.id === selected) ??
+		(photos
+			? (breeds.find(b => b.beforeImage && b.afterImage) ?? breeds.find(b => workFor(b)))
+			: undefined) ??
+		breeds.find(b => !b.isDeleted) ??
+		breeds[0]
 	const [items, prices] = photos
 		? [[], []]
 		: await Promise.all([
@@ -58,7 +65,19 @@ export async function Catalog({
 					)}
 				</h2>
 				<Picker
-					breeds={breeds.map(({ id, name, isDeleted, type }) => ({ id, name, isDeleted, type }))}
+					breeds={breeds.map(b => ({
+						id: b.id,
+						name: b.name,
+						type: b.type,
+						isDeleted: b.isDeleted,
+						preview: photos
+							? b.beforeImage && b.afterImage
+								? 'saved'
+								: workFor(b)
+									? 'demo'
+									: undefined
+							: undefined,
+					}))}
 					selected={breed?.id}
 					photos={photos}
 				/>

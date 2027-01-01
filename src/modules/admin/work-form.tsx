@@ -2,7 +2,7 @@
 import { useState, useRef, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale } from 'next-intl'
-import Image from 'next/image'
+import { WorkPreview } from './work-preview'
 import type { Breed } from '@/api/breed/breed.api'
 import { saveWork } from '@/api/breed/work.server'
 import { failureMessage } from '@/api/result'
@@ -73,52 +73,59 @@ export function WorkForm({ breed }: { breed: Breed }) {
 		}
 	}
 	return (
-		<form onSubmit={submit} className='work-editor'>
-			<p>
-				{ru
-					? 'Загружайте два квадратных снимка одного питомца в одинаковом ракурсе. Для правки текста можно оставить оба поля файлов пустыми.'
-					: 'Use two square photos from the same angle. Leave both empty for text changes.'}
-			</p>
-			<fieldset disabled={pending}>
-				<div className='pair'>
-					{(['before', 'after'] as const).map((field, i) => {
-						const src = field === 'before' ? breed.beforeImage : breed.afterImage
-						return (
-							<label key={field}>
-								{(ru ? ['До', 'После'] : ['Before', 'After'])[i]}
-								{src && <Image src={src} width={320} height={320} alt='' />}
-								<input
-									type='file'
-									name={field}
-									accept='image/png,image/jpeg,image/webp'
-									required={!present}
-								/>
-							</label>
-						)
-					})}
-				</div>
-				<label>
-					{ru ? 'Название услуги' : 'Service'}
-					<input name='workTitle' defaultValue={breed.workTitle ?? ''} required maxLength={120} />
-				</label>
-				<label>
-					{ru ? 'Что сделали' : 'Description'}
-					<textarea
-						rows={4}
-						name='workText'
-						defaultValue={breed.workText ?? ''}
-						required
-						maxLength={1200}
-					/>
-				</label>
-				<button className='primary'>{pending ? '…' : ru ? 'Сохранить' : 'Save'}</button>
-				{present && (
-					<button id='clear-work' formNoValidate>
-						{ru ? 'Снять с публикации' : 'Unpublish'}
-					</button>
-				)}
-				{message && <p role='alert'>{message}</p>}
-			</fieldset>
-		</form>
+		<>
+			{' '}
+			<WorkPreview breed={breed} />{' '}
+			<form onSubmit={submit} className='work-editor'>
+				<p>
+					{!present
+						? ru
+							? 'Для публикации выберите два квадратных снимка одного питомца в одинаковом ракурсе.'
+							: 'Choose two square photos of the same pet from the same angle.'
+						: ru
+							? 'Загружайте два квадратных снимка одного питомца в одинаковом ракурсе. Для правки текста можно оставить оба поля файлов пустыми.'
+							: 'Use two square photos from the same angle. Leave both empty for text changes.'}
+				</p>
+				<fieldset disabled={pending}>
+					<div className='pair'>
+						{(['before', 'after'] as const).map((field, i) => {
+							return (
+								<label key={field}>
+									{(ru ? ['До', 'После'] : ['Before', 'After'])[i]}
+
+									<input
+										type='file'
+										name={field}
+										accept='image/png,image/jpeg,image/webp'
+										required={!present}
+									/>
+								</label>
+							)
+						})}
+					</div>
+					<label>
+						{ru ? 'Название услуги' : 'Service'}
+						<input name='workTitle' defaultValue={breed.workTitle ?? ''} required maxLength={120} />
+					</label>
+					<label>
+						{ru ? 'Что сделали' : 'Description'}
+						<textarea
+							rows={4}
+							name='workText'
+							defaultValue={breed.workText ?? ''}
+							required
+							maxLength={1200}
+						/>
+					</label>
+					<button className='primary'>{pending ? '…' : ru ? 'Сохранить' : 'Save'}</button>
+					{present && (
+						<button id='clear-work' formNoValidate>
+							{ru ? 'Снять с публикации' : 'Unpublish'}
+						</button>
+					)}
+					{message && <p role='alert'>{message}</p>}
+				</fieldset>
+			</form>
+		</>
 	)
 }
