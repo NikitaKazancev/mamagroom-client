@@ -562,6 +562,21 @@ select {
 	flex-wrap: wrap;
 	gap: 7px;
 }
+#choices .general {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	width: 100%;
+	padding: 12px;
+	border-radius: 20px;
+	background: var(--mint);
+	margin-bottom: 5px;
+}
+#choices .general strong {
+	width: 100%;
+	font-size: 14px;
+	padding-left: 5px;
+}
 #choices button,
 .link {
 	font-size: 15px;

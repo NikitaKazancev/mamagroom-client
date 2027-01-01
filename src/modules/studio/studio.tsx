@@ -49,12 +49,31 @@ export function Studio({
 	const [cat, setCat] = useState(current?.type === 'cat')
 	const work = current && workFor(current)
 	const term = normalize(query)
-	const found = breeds.filter(
+	const generalLabel = ru ? 'Общие варианты' : 'General options'
+	const generalNames = ru
+		? ['Декоративная собака', 'Средняя собака', 'Крупная собака', 'Кошка']
+		: ['Toy dog', 'Medium dog', 'Large dog', 'Cat']
+	const general = generalNames.flatMap(name => breeds.filter(b => b.name === name))
+	const specific = breeds.filter(b => !general.includes(b))
+	const found = [...general, ...specific].filter(
 		b => (b.type === 'cat') === cat && normalize(b.name).includes(term)
 	)
 	if (term) {
 		const rank = (b: Breed) => normalize(b.name).indexOf(term)
 		found.sort((a, b) => rank(a) - rank(b))
+	}
+	const suggested = found.filter(b => general.includes(b))
+	const groups = [
+		[generalLabel, general],
+		[ru ? 'Собаки' : 'Dogs', specific.filter(b => b.type !== 'cat')],
+		[ru ? 'Кошки' : 'Cats', specific.filter(b => b.type === 'cat')],
+	] as const
+	function choice(b: Breed) {
+		return (
+			<button key={b.id} data-breed={b.id} aria-pressed={id === b.id} onClick={() => choose(b)}>
+				{b.name}
+			</button>
+		)
 	}
 	const label = ru ? 'Порода' : 'Breed'
 	function choose(b?: Breed) {
@@ -139,16 +158,13 @@ export function Studio({
 										/>
 									</div>
 									<div key={String(cat) + term} id='choices' role='group' aria-label={label}>
-										{found.map(b => (
-											<button
-												key={b.id}
-												data-breed={b.id}
-												aria-pressed={id === b.id}
-												onClick={() => choose(b)}
-											>
-												{b.name}
-											</button>
-										))}
+										{!term && suggested.length > 0 && (
+											<div className='general' role='group' aria-label={generalLabel}>
+												<strong>{generalLabel}</strong>
+												{suggested.map(choice)}
+											</div>
+										)}
+										{found.filter(b => term || !suggested.includes(b)).map(choice)}
 										{!found.length && (
 											<p role='status'>
 												{ru ? 'Такой породы пока нет в списке.' : 'No matching breeds.'}
@@ -219,18 +235,11 @@ export function Studio({
 											{ru ? 'Выберите породу' : 'Choose a breed'}
 										</option>
 									)}
-									{[false, true].map(c => (
-										<optgroup
-											key={String(c)}
-											label={c ? (ru ? 'Кошки' : 'Cats') : ru ? 'Собаки' : 'Dogs'}
-										>
-											{breeds
-												.filter(b => (b.type === 'cat') === c)
-												.map(b => (
-													<option key={b.id} value={b.id}>
-														{b.name}
-													</option>
-												))}
+									{groups.map(([title, items]) => items.length > 0 && (
+										<optgroup key={title} label={title}>
+											{items.map(b => (
+												<option key={b.id} value={b.id}>{b.name}</option>
+											))}
 										</optgroup>
 									))}
 								</select>

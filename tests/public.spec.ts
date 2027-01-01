@@ -269,3 +269,21 @@ for (const locale of ['ru', 'en'])
 		await expect(variants.first()).toBeVisible()
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
+
+for (const locale of ['ru', 'en'])
+	test(locale + ' separates general choices in prices and gallery', async ({page}) => {
+		const ru = locale === 'ru'
+		await page.goto('/' + locale)
+		await page.locator('[data-decline]').click()
+		const group = page.locator('#choices .general button')
+		await expect(group).toHaveText(ru
+			? ['Декоративная собака', 'Средняя собака', 'Крупная собака']
+			: ['Toy dog', 'Medium dog', 'Large dog'])
+		await group.last().click()
+		await expect(page.locator('#picked h3')).toHaveText(ru ? 'Крупная собака' : 'Large dog')
+		await expect(page.locator('#workBreed optgroup').first().locator('option')).toHaveCount(4)
+		await page.locator('[data-species=cat]').click()
+		await expect(group).toHaveText([ru ? 'Кошка' : 'Cat'])
+		await group.first().click()
+		await expect(page.locator('#picked h3')).toHaveText(ru ? 'Кошка' : 'Cat')
+	})
