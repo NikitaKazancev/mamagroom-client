@@ -11,12 +11,7 @@ export function WorkPreview({ breed }: { breed: Breed }) {
 	const [position, setPosition] = useState(50)
 	const [failed, setFailed] = useState(false)
 	const pair = workFor(breed)
-	if (!pair)
-		return (
-			<p data-preview='empty'>
-				{ru ? 'Для этой породы пока нет фотографий.' : 'This breed has no photos yet.'}
-			</p>
-		)
+	if (!pair) return null
 	if (failed)
 		return (
 			<p role='alert'>

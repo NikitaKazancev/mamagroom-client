@@ -186,6 +186,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 		if (process.env.PANEL_PREVIEW)
 			await page.screenshot({ path: '../.local-run/admin-' + page.viewportSize()?.width + '.png' })
+		await expect(page.locator('.columns')).not.toContainText(/· (RU|EN)\b/)
 		await button('Добавить цену').click()
 		if (process.env.PANEL_PREVIEW) {
 			await expect(dialog).toBeVisible()
@@ -265,7 +266,8 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 
 	await test.step('upload both images and see them in a guest API read', async () => {
 		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
-		await expect(page.locator('[data-preview=empty]')).toBeVisible()
+		await expect(page.locator('[data-preview]')).toHaveCount(0)
+		await expect(page.getByText('Для этой породы пока нет фотографий.')).toHaveCount(0)
 		for (const field of ['before', 'after'])
 			await page.locator('input[name=' + field + ']').setInputFiles({
 				name: field + '.png',
@@ -314,6 +316,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(page.locator('#clear-work')).toHaveCount(0)
 		await expect(page.locator('[name=workTitle]')).toHaveValue('')
 		await page.goto('/ru/admin?tab=texts')
+		await expect(page.locator('.panel-card h2').first()).not.toContainText('RU')
 		await button('Вступление').click()
 		await expect(field('value')).toBeVisible()
 		await page.keyboard.press('Escape')

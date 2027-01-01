@@ -104,10 +104,6 @@ export async function Catalog({
 							<WorkForm key={breed.id + breed.updatedAt} breed={breed} />
 						) : (
 							<>
-								<p>
-									{breed.type === 'cat' ? (ru ? 'Кошка' : 'Cat') : ru ? 'Собака' : 'Dog'} ·{' '}
-									{language.toUpperCase()}
-								</p>
 								<h3>
 									{ru ? 'Цены' : 'Prices'}
 									{!breed.isDeleted && procedures.length > 0 && (
@@ -199,7 +195,7 @@ export async function Texts({ language }: { language: Language }) {
 	return (
 		<section className='panel-card'>
 			<h2>
-				{language === 'ru' ? 'Главная страница' : 'Homepage'} · {language.toUpperCase()}
+				{language === 'ru' ? 'Главная страница' : 'Homepage'}
 			</h2>
 			{copyKeys.map((key, i) => {
 				const create = values[`studio_${key}`] === undefined
