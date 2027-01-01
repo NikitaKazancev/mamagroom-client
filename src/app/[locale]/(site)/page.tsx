@@ -7,7 +7,7 @@ import { priceApi } from '@/api/price/price.api'
 import { constantApi } from '@/api/constant/constant.api'
 import { AcceptCookiePopUpServer } from '@/modules/accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { studioCopy } from '@/modules/studio/content'
-import { preferred } from '@/modules/studio/preferred'
+import { breedKey, preferred } from '@/modules/studio/preferred'
 import { Studio } from '@/modules/studio/studio'
 import { Symbols } from '@/modules/studio/icon'
 import { jsonLd } from '@/utils/json-ld'
@@ -32,26 +32,28 @@ export default async function Home({
 	const { locale } = await readRouteParams(params)
 	const [list, rates, values, query] = await Promise.all([
 		optionalBlock('breeds', breedApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
-		optionalBlock('prices', priceApi.findMany({ isDeleted: false }, 'anonymous')),
+		optionalBlock('prices', priceApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
 		optionalBlock('studio', constantApi.findMany({ language: locale, type: 'studio' })),
 		searchParams,
 	])
 	const copy = studioCopy(locale, values ?? {})
-	const breeds = (list ?? [])
+	const localized = (list ?? [])
 		.filter(b => b.language === locale && !b.isDeleted)
 		.sort((a, b) => a.name.localeCompare(b.name, locale))
-	const available = new Set(breeds.map(b => b.id))
+	const available = new Set(localized.map(b => b.id))
+	const breeds = localized.map(b => ({ ...b, id: breedKey(b.id) }))
 	const prices = (rates ?? []).filter(
 		p => available.has(p.breedId) && !p.isDeleted && !p.procedure.isDeleted
-	)
+	).map(p => ({ ...p, breedId: breedKey(p.breedId) }))
 	const url = publicUrl(locale, 'home')
 	const faq = (['One', 'Two', 'Three', 'Four'] as const).map(key => ({
 		question: copy[`question${key}`],
 		answer: copy[`answer${key}`],
 	}))
 	const graph=studioGraph(locale,url,copy,faq,breeds,prices)
- const initial =
-		breeds.find(b => b.id === query.breed) ?? preferred(breeds, query.pet === 'cats') ?? breeds[0]
+	const selected = typeof query.breed === 'string' ? breedKey(query.breed) : undefined
+	const initial =
+		breeds.find(b => b.id === selected) ?? preferred(breeds, query.pet === 'cats') ?? breeds[0]
 	return (
 		<>
 			<script type='application/ld+json' dangerouslySetInnerHTML={{ __html: jsonLd(graph) }} />
@@ -65,7 +67,7 @@ export default async function Home({
 				breeds={breeds}
 				prices={prices}
 				failed={!list || !rates}
-				missing={!!query.breed && initial?.id !== query.breed}
+				missing={!!selected && initial?.id !== selected}
 			>
 				<AcceptCookiePopUpServer />
 			</Studio>

@@ -42,7 +42,7 @@ export type PriceDto = {
 
 export const priceApi = {
 	async findMany(
-		query: { breedId?: string; isDeleted?: boolean },
+		query: { language?: 'ru' | 'en'; breedId?: string; isDeleted?: boolean },
 		scope: 'catalog' | 'anonymous' = 'catalog'
 	) {
 		return requireData(await readApi('prices', list, scope, query))

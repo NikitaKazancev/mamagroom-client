@@ -115,7 +115,8 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	const language = page.locator('header a[hreflang=en]')
 	await expect(language).toHaveText('EN')
 	await language.click()
-	await expect(page).toHaveURL('/en')
+	await expect(page).toHaveURL('/en?breed=demo-ru-cat')
+	await expect(page.locator('#picked h3')).toHaveText('Maine Coon')
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 	await expect(page.locator('h1')).toContainText('Grooming')
 	await expect(page.locator('header a[hreflang=ru]')).toHaveText('RU')
@@ -136,8 +137,8 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 
 for (const locale of ['ru', 'en'])
 	test(locale + ' shares the price and gallery selection in both directions', async ({ page }) => {
-		const demo = 'demo-' + locale + '-'
-		await page.goto('/' + locale + '/dogs/' + demo + 'smallDog')
+		const demo = 'demo-ru-'
+		await page.goto('/' + locale + '/dogs/demo-' + locale + '-smallDog')
 		await page.locator('[data-decline]').click()
 		await expect(page.locator('#workBreed')).toHaveValue(demo + 'smallDog')
 		await expect(page.locator('#before')).toHaveAttribute('src', /\/studio\/spitz-before\.webp$/)

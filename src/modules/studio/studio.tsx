@@ -50,10 +50,9 @@ export function Studio({
 	const work = current && workFor(current)
 	const term = normalize(query)
 	const generalLabel = ru ? 'Общие варианты' : 'General options'
-	const generalNames = ru
-		? ['Декоративная собака', 'Средняя собака', 'Крупная собака', 'Кошка']
-		: ['Toy dog', 'Medium dog', 'Large dog', 'Cat']
-	const general = generalNames.flatMap(name => breeds.filter(b => b.name === name))
+	const general = ['12999962', '11795366', '5408617', '5490475'].flatMap(key =>
+		breeds.filter(b => b.id === 'mg-ru-' + key)
+	)
 	const specific = breeds.filter(b => !general.includes(b))
 	const found = [...general, ...specific].filter(
 		b => (b.type === 'cat') === cat && normalize(b.name).includes(term)
@@ -101,7 +100,7 @@ export function Studio({
 	)
 	return (
 		<>
-			<Header ru={ru} book={book} />
+			<Header breed={current?.id} ru={ru} book={book} />
 			<main>
 				<Hero ru={ru} cat={cat} swap={() => switchPet(!cat)} book={book} copy={copy} />
 				<section id='price'>

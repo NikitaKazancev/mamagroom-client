@@ -157,7 +157,7 @@ function Pet({ cat, swap, ru }: { cat: boolean; swap: () => void; ru: boolean })
 	)
 }
 
-export function Header({ ru, book }: { ru: boolean; book: () => void }) {
+export function Header({ ru, book, breed }: { breed?: string; ru: boolean; book: () => void }) {
 	const [open, setOpen] = useState(false)
 	const nav = useRef<HTMLElement>(null),
 		burger = useRef<HTMLButtonElement>(null)
@@ -204,7 +204,7 @@ export function Header({ ru, book }: { ru: boolean; book: () => void }) {
 				</button>
 				<Link
 					className='language'
-					href={ru ? '/en' : '/ru'}
+					href={(ru ? '/en' : '/ru') + (breed ? '?breed=' + encodeURIComponent(breed) : '')}
 					hrefLang={ru ? 'en' : 'ru'}
 					lang={ru ? 'en' : 'ru'}
 					aria-label={ru ? 'EN · English' : 'RU · Русский'}
