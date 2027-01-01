@@ -90,7 +90,7 @@ export function Rates({
 									<button
 										key={p.id}
 										className='tariff'
-										aria-label={(ru ? 'Выбрать ' : 'Choose ') + summary}
+										aria-description={(ru ? 'Выбрать ' : 'Choose ') + breed.name + ' · ' + name}
 										onClick={() => book(summary)}
 									>
 										<span className='mass'>
