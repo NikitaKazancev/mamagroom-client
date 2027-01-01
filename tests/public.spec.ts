@@ -78,7 +78,10 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	await page.locator('#pet').click()
 	await expect(page.locator('#bubble')).toContainText('Гав')
 	await page.locator('#swap').click()
-	await expect(page.locator('#portrait')).toHaveAttribute('src', /\/studio\/cat\.webp$/)
+	await expect(page.locator('#portrait')).toHaveAttribute(
+		'src',
+		/(?:\/|%2F)studio(?:\/|%2F)cat\.webp(?:&|$)/
+	)
 	await expect(page.locator('[data-species=cat]')).toHaveAttribute('aria-pressed', 'true')
 	await page.locator('header .btn').click()
 	await expect(page.locator('#go')).toHaveAttribute('href', /^https:\/\/dikidi.ru\//)

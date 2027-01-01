@@ -91,7 +91,7 @@ function Pet({ cat, swap, ru }: { cat: boolean; swap: () => void; ru: boolean })
 			>
 				<Image
 					id='portrait'
-					unoptimized
+					sizes='(max-width: 760px) 78vw, (max-width: 1300px) 42vw, 550px'
 					src={cat ? '/studio/cat.webp' : '/studio/dog.webp'}
 					width={1254}
 					height={1254}
@@ -124,13 +124,7 @@ function Pet({ cat, swap, ru }: { cat: boolean; swap: () => void; ru: boolean })
 				</svg>
 			</div>
 			<button id='swap' onClick={swap}>
-				<Image
-					unoptimized
-					src={cat ? '/studio/dog.webp' : '/studio/cat.webp'}
-					width={42}
-					height={42}
-					alt=''
-				/>
+				<Image src={cat ? '/studio/dog.webp' : '/studio/cat.webp'} width={42} height={42} alt='' />
 				<span>
 					{cat ? (ru ? 'Позвать пёсика' : 'Call the dog') : ru ? 'Позвать котика' : 'Call the cat'}
 				</span>
