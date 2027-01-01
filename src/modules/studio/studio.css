@@ -1930,3 +1930,46 @@ aside,
 		white-space: normal;
 	}
 }
+
+.bar .language {
+	display: grid;
+	place-items: center;
+	min-width: 40px;
+	height: 40px;
+	font-size: 14px;
+	border-radius: 50%;
+}
+.bar .language:hover {
+	background: var(--mint);
+}
+.bar .btn,
+.bar .language,
+.bar #burger {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+@media (min-width: 921px) and (max-width: 1360px) {
+	.bar {
+		gap: 12px;
+		font-size: 15px;
+	}
+	.bar nav {
+		gap: 15px;
+	}
+}
+@media (min-width: 921px) and (max-width: 1200px) {
+	.bar .phone {
+		display: none;
+	}
+}
+@media (max-width: 510px) {
+	.bar .logo {
+		width: min(164px, calc(100% - 196px));
+	}
+	.bar .btn {
+		padding-inline: 9px;
+	}
+	.bar {
+		gap: 5px;
+	}
+}

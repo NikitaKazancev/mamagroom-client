@@ -93,10 +93,14 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	await expect(page.locator('#go')).toHaveAttribute('href', /^https:\/\/dikidi.ru\//)
 	await page.keyboard.press('Escape')
 	await expect(page.locator('header .btn')).toBeFocused()
-	await page.locator('footer a[hreflang=en]').click()
+	await expect(page.locator('footer a[hreflang]')).toHaveCount(0)
+	const language = page.locator('header a[hreflang=en]')
+	await expect(language).toHaveText('EN')
+	await language.click()
 	await expect(page).toHaveURL('/en')
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 	await expect(page.locator('h1')).toContainText('Grooming')
+	await expect(page.locator('header a[hreflang=ru]')).toHaveText('RU')
 	await page.evaluate(() => document.fonts.ready)
 	expect(
 		await page.locator('.copy h1').evaluate(title => {
@@ -324,3 +328,19 @@ for (const locale of ['ru', 'en'])
 			}
 		}
 	})
+
+test('header controls fit at narrow and intermediate widths', async ({page, isMobile}) => {
+	const widths = isMobile ? [320, 360, 390, 421, 510, 511, 768] : [921, 1024, 1201, 1211, 1361, 1440]
+	for (const language of ['ru', 'en']) {
+		await page.goto('/' + language)
+		await page.evaluate(() => document.fonts.ready)
+		for (const width of widths) {
+			await page.setViewportSize({width, height: 800})
+			const bounds = await page.locator('.bar').evaluate(el =>
+				[el.scrollWidth - el.clientWidth, ...Array.from(el.querySelectorAll('nav a')).map(a => a.getBoundingClientRect().height)]
+			)
+			expect(bounds[0], language + width).toBeLessThanOrEqual(1)
+			if (width > 920) expect(Math.max(...bounds.slice(1)), language + width).toBeLessThan(30)
+		}
+	}
+})

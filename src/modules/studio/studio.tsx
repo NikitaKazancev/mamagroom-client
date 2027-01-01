@@ -331,9 +331,6 @@ export function Studio({
 						<span>
 							© МамагруМ · {ru ? 'Иллюстрации созданы с помощью ИИ' : 'AI-generated illustrations'}
 						</span>
-						<Link href={ru ? '/en' : '/ru'} hrefLang={ru ? 'en' : 'ru'}>
-							{ru ? 'English' : 'Русский'}
-						</Link>
 						<Link href={'/' + locale + '/admin'} prefetch={false}>
 							{ru ? 'Сотрудникам' : 'Staff'}
 						</Link>

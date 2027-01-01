@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useState, useRef, type CSSProperties, type MouseEvent } from 'react'
 import { Icon, Wave } from './icon'
 import { LINKS } from '@/constants/links.constants'
@@ -201,6 +202,15 @@ export function Header({ ru, book }: { ru: boolean; book: () => void }) {
 				<button className='btn small' onClick={book}>
 					{ru ? 'Записаться' : 'Book now'} <Icon name='up' />
 				</button>
+				<Link
+					className='language'
+					href={ru ? '/en' : '/ru'}
+					hrefLang={ru ? 'en' : 'ru'}
+					lang={ru ? 'en' : 'ru'}
+					aria-label={ru ? 'EN · English' : 'RU · Русский'}
+				>
+					{ru ? 'EN' : 'RU'}
+				</Link>
 				<button
 					id='burger'
 					aria-controls='nav'
