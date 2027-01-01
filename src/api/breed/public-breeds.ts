@@ -1,4 +1,5 @@
 import 'server-only'
+import { breedKey } from '@/modules/studio/preferred'
 import { notFound } from 'next/navigation'
 import { catalogFor, type Catalog } from '@/i18n/public-routes'
 import type { Language } from '@/i18n/types'
@@ -16,12 +17,13 @@ export async function requireBreed(locale: Language, id: string, catalog?: Catal
 	const result = await readApi(
 		`breeds/${encodeURIComponent(id)}`,
 		breedSchema,
-		catalog ? 'catalog' : 'anonymous'
+		catalog ? 'catalog' : 'anonymous',
+		{ language: locale }
 	)
 	if (!result.ok && result.status === 404) notFound()
 	const breed = requireData(result)
 	if (
-		breed.id !== id ||
+		breed.id !== breedKey(id) ||
 		breed.language !== locale ||
 		(!catalog && breed.isDeleted) ||
 		(catalog && catalogFor(breed) !== catalog)

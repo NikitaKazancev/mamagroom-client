@@ -13,27 +13,12 @@ const permissions = {
 	procedure: 'procedurePost',
 } as const satisfies Record<Item['type'], Role>
 
-type NewItem<T> = T extends { data: infer D extends { language: string } }
-	? Omit<T, 'data'> & { data: Omit<D, 'language'> }
-	: T
-
-type Props = NewItem<Item> & { className?: string; formTitle: string; theme?: 'light' | 'dark' }
+type Props = Item & { className?: string; formTitle: string; theme?: 'light' | 'dark' }
 
 export function AddItem(props: Props) {
-	const { roles, language } = useViewer()
+	const { roles } = useViewer()
 	const open = useOpenEditor()
 	if (!roles[permissions[props.type]]) return null
-
-	function show() {
-		switch (props.type) {
-			case 'breed':
-				return open({ ...props, data: { ...props.data, language } })
-			case 'procedure':
-				return open({ ...props, data: { ...props.data, language } })
-			default:
-				open(props)
-		}
-	}
 
 	return (
 		<button
@@ -43,7 +28,7 @@ export function AddItem(props: Props) {
 			aria-haspopup='dialog'
 			aria-label={props.formTitle}
 			className={classNames(styles.add, props.className, styles[props.theme ?? 'dark'])}
-			onClick={show}
+			onClick={() => open(props)}
 		>
 			+ {props.formTitle}
 		</button>

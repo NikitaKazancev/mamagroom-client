@@ -77,6 +77,7 @@ export function WorkForm({ breed }: { breed: Breed }) {
 			{' '}
 			<WorkPreview breed={breed} />{' '}
 			<form onSubmit={submit} className='work-editor'>
+				<p>Одна пара фотографий для обеих языковых версий.</p>
 				<p>
 					{!present
 						? ru
@@ -103,20 +104,35 @@ export function WorkForm({ breed }: { breed: Breed }) {
 							)
 						})}
 					</div>
-					<label>
-						{ru ? 'Название услуги' : 'Service'}
-						<input name='workTitle' defaultValue={breed.workTitle ?? ''} required maxLength={120} />
-					</label>
-					<label>
-						{ru ? 'Что сделали' : 'Description'}
-						<textarea
-							rows={4}
-							name='workText'
-							defaultValue={breed.workText ?? ''}
-							required
-							maxLength={1200}
-						/>
-					</label>
+					<div className='pair'>
+						{(['ru', 'en'] as const).map(language => {
+							const en = language === 'en'
+							return (
+								<div key={language} className='work-language'>
+									<h3>{en ? 'English' : 'Русский'}</h3>
+									<label>
+										Название услуги
+										<input
+											lang={language}
+											name={en ? 'workTitleEn' : 'workTitle'}
+											defaultValue={(en ? breed.workTitleEn : breed.workTitle) ?? ''}
+											required maxLength={120}
+										/>
+									</label>
+									<label>
+										Что сделали
+										<textarea
+											lang={language}
+											rows={4}
+											name={en ? 'workTextEn' : 'workText'}
+											defaultValue={(en ? breed.workTextEn : breed.workText) ?? ''}
+											required maxLength={1200}
+										/>
+									</label>
+								</div>
+							)
+						})}
+					</div>
 					<button className='primary'>{pending ? '…' : ru ? 'Сохранить' : 'Save'}</button>
 					{present && (
 						<button id='clear-work' formNoValidate>

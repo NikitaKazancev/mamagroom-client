@@ -11,7 +11,14 @@ import {
 
 const list = z.array(z.object({ type: z.string(), name: z.string(), value: z.string() }))
 
+const translations = z.array(z.object({
+	name: z.string(), value: z.string(), valueEn: z.string(), updatedAt: z.iso.datetime(),
+}))
+
 export const constantApi = {
+	async studioTranslations() {
+		return requireData(await readApi('constants', translations, 'private', { type: 'studio' }))
+	},
 	async findMany({
 		language,
 		type,

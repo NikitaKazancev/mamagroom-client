@@ -57,8 +57,10 @@ try {
 	)
 	assert.equal((await request(endpoint)).name, renamed.name)
 	await db.user.delete({ where: { id: helper.id } })
-	const language = 'ru'
-	breedId = (await request('breeds', 'POST', { name, language, type: 'smallDog' }, 201)).id
+	const nameEn = 'English ' + name
+	breedId = (await request('breeds', 'POST', { name, nameEn, type: 'smallDog' }, 201)).id
+	assert.equal((await request('breeds/' + breedId + '?language=en')).name, nameEn)
+	await request('breeds/' + breedId, 'PUT', { name, nameEn: ' ', type: 'smallDog' }, 400)
 	const procedures = await request('procedures?language=ru&isDeleted=false')
 	const data = { breedId, procedureId: procedures[0].id, time: 30.5, weight: 1.5, price: 10 }
 	await request('prices', 'POST', { ...data, maxPrice: 1 }, 400)
@@ -73,6 +75,12 @@ try {
 	assert.equal(updated.priceFrom, false)
 	assert.equal(updated.billingMinutes, null)
 	assert.equal(updated.maxWeight, null)
+	for (const language of ['ru', 'en']) {
+		const rows = await request('prices?breedId=' + breedId + '&language=' + language)
+		assert.equal(rows.length, 1)
+		assert.equal(rows[0].id, price.id)
+		assert.equal(rows[0].price, data.price)
+	}
 	if (process.argv.includes('--cache')) {
 		const { verifyCache } = await import('./cache-local.mjs')
 		await verifyCache({ email, password, data, price, request, headers })
@@ -89,7 +97,8 @@ try {
 		})
 			.png()
 			.toBuffer()
-		const fixture = { email, password, breedId, name, image: png.toString('base64') }
+		const canCreateText = !await db.constant.count({ where: { type: 'studio', name: 'intro' } })
+		const fixture = { canCreateText, email, password, breedId, name, image: png.toString('base64') }
 		const result = spawnSync(
 			process.execPath,
 			[
@@ -117,6 +126,9 @@ try {
 	await db.$transaction([
 		db.user.delete({ where: { id: user.id } }),
 		db.user.deleteMany({ where: { email: helperEmail } }),
+		db.procedure.deleteMany({ where: { name: 'Услуга ' + name } }),
+		db.constant.deleteMany({ where: { type: 'studio', name: 'intro', value: 'Салон ' + name,
+			valueEn: { startsWith: 'Salon ' + name } } }),
 		...(breedId ? [db.breed.delete({ where: { id: breedId } })] : []),
 	])
 	for (const image of [pair?.beforeImage, pair?.afterImage]) {

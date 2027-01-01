@@ -3,12 +3,12 @@
 import { changeItem, versioned } from '../mutate'
 import type { BreedDto } from './breed.api'
 
-export async function postBreed(form: FormData, data: BreedDto) {
-	return changeItem('breed', 'POST', undefined, { language: data.language, name: form.get('name'), type: form.get('type') })
+export async function postBreed(form: FormData) {
+	return changeItem('breed', 'POST', undefined, { name: form.get('name'), nameEn: form.get('nameEn'), type: form.get('type') })
 }
 
 export async function putBreed(form: FormData, data: BreedDto) {
-	return changeItem('breed', 'PUT', data?.id, versioned({ language: data.language, name: form.get('name'), type: form.get('type') }, data.updatedAt))
+	return changeItem('breed', 'PUT', data?.id, versioned({ name: form.get('name'), nameEn: form.get('nameEn'), type: form.get('type') }, data.updatedAt))
 }
 
 export async function deleteBreed(id: string) {

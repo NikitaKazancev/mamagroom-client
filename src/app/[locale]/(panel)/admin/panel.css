@@ -612,3 +612,33 @@ body.panel {
 	background: #fbe0da;
 	box-shadow: inset 0 0 0 2px #d79186;
 }
+
+.panel-card .translation {
+	display: block;
+	font-size: 15px;
+	font-weight: 450;
+	color: #456561;
+	margin-top: 5px;
+}
+.shared-note {
+	font-size: 14px;
+	color: #456561;
+	margin: 8px 0;
+}
+.work-language {
+	min-width: 0;
+}
+.work-language h3 {
+	color: #17635f;
+	font-size: 17px;
+	margin: 12px 0;
+}
+.work-language label {
+	display: block;
+	font-size: 15px;
+	font-weight: 550;
+}
+.work-language :is(input,textarea) {
+	font-size: 16px;
+	font-weight: 400;
+}

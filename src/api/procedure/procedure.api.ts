@@ -1,5 +1,4 @@
 import 'server-only'
-import type { Language } from '@/i18n/types'
 import { z } from 'zod'
 import { readApi, requireData } from '../request'
 import { named, optionalText, type LocalizedFilter } from '../schema'
@@ -11,7 +10,7 @@ export type Procedure = z.infer<typeof procedureSchema>
 export type ProcedureDto = {
 	updatedAt?: string
 	id?: string
-	language: Language
+	nameEn?: string
 	name: string
 	description?: string
 	isDeleted?: boolean

@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation'
+import { breedKey } from '@/modules/studio/preferred'
 import { getRoles, getSession } from '@/context/viewer.server'
 import { readRouteParams } from '@/i18n/route-params'
 import {
@@ -29,9 +31,16 @@ export default async function Panel({
 	searchParams: Promise<{ tab?: string; breed?: string }>
 }) {
 	const { locale } = await readRouteParams(params)
-	const { tab, breed } = await searchParams
+	const { tab, breed: requested } = await searchParams
+	const breed = typeof requested === 'string' ? breedKey(requested) : undefined
 	const ru = locale === 'ru'
 	const [user, roles] = await Promise.all([getSession(), getRoles()])
+	if (user && !ru) {
+		const query = new URLSearchParams()
+		if (typeof tab === 'string') query.set('tab', tab)
+		if (breed) query.set('breed', breed)
+		redirect('/ru/admin' + (query.size ? '?' + query : ''))
+	}
 	const session = await sessionRead()
 	const tabs = [
 		[
@@ -103,12 +112,6 @@ export default async function Panel({
 						<PiArrowSquareOutBold aria-hidden />
 						<span>{openSite} ↗</span>
 					</Link>
-					<Link
-						locale={ru ? 'en' : 'ru'}
-						href={active ? { pathname: path, query: { tab: active[0] } } : path}
-					>
-						{ru ? 'EN' : 'RU'}
-					</Link>
 					{user && (
 						<div>
 							<Logout />
@@ -153,7 +156,7 @@ export default async function Panel({
 						) : active[0] === 'users' ? (
 							<UsersSection />
 						) : active[0] === 'texts' ? (
-							<Texts language={locale} />
+							<Texts />
 						) : (
 							<Catalog language={locale} photos={active[0] === 'photos'} selected={breed} />
 						)}

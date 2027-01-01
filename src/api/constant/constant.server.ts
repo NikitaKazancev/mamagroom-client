@@ -6,9 +6,12 @@ import type { ConstantDto } from './constant.types'
 
 export async function saveConstant(formData: FormData, initial: ConstantDto) {
 	const value = formData.get('value')
-	if (typeof value !== 'string' || !value.trim() || !initial?.language)
+	const valueEn = formData.get('valueEn')
+	if (typeof value !== 'string' || !value.trim() || typeof valueEn !== 'string' || !valueEn.trim())
 		return httpError(400)
-	const { language, type, name, create } = initial
-	return mutate('constants', create ? 'POST' : 'PUT', { language, type, name, value, expectedValue: create ? undefined : initial.value },
+	const { type, name, create, updatedAt } = initial
+	if (!create && !updatedAt) return httpError(400)
+	return mutate('constants', create ? 'POST' : 'PUT',
+		{ type, name, value, valueEn, expectedUpdatedAt: create ? undefined : updatedAt },
 		create ? 'constantPost' : 'constantPut', ['constants'])
 }

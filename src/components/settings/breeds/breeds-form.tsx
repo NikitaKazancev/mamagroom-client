@@ -7,9 +7,10 @@ import { Select } from '@/ui/select/select'
 export function SettingsBreedForm({ data }: Fields<'breed'>) {
 	return (
 		<SettingsForm
-			save={form => data.id ? putBreed(form, data) : postBreed(form, data)}
+			save={form => data.id ? putBreed(form, data) : postBreed(form)}
 		>
-			<Input name='name' title='Название' defaultValue={data.name} required />
+			<Input lang='ru' name='name' title='Название · Русский' defaultValue={data.name} required />
+			<Input lang='en' name='nameEn' title='Название · English' defaultValue={data.nameEn} required />
 			<Select name='type' title='Тип породы' defaultValue={data.type} required options={[
 				{ name: 'Мелкая собака', value: 'smallDog' },
 				{ name: 'Средняя собака', value: 'mediumDog' },

@@ -85,8 +85,9 @@ test('each studio translation has a working, self-canonical URL', async () => {
 	}
 })
 test('legacy section and breed paths lead to the selected studio content', async () => {
-	const breeds = JSON.parse((await read(api + '/breeds?isDeleted=false')).text)
 	for (const lang of locales) {
+		const breeds = JSON.parse((await read(api + '/breeds?isDeleted=false&language=' + lang)).text)
+		assert.ok(breeds.every(b => b.language === lang))
 		const path = '/' + lang
 		const moves = [
 			['dogs', '?pet=dogs#price'],

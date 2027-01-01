@@ -1,5 +1,4 @@
 import 'server-only'
-import type { Language } from '@/i18n/types'
 import { z } from 'zod'
 import { readApi, requireData } from '../request'
 import { imageUrl, named, type LocalizedFilter } from '../schema'
@@ -9,6 +8,8 @@ export const breedSchema = named.extend({
 	afterImage: imageUrl.optional(),
 	workTitle: z.string().nullish(),
 	workText: z.string().nullish(),
+	workTitleEn: z.string().nullish(),
+	workTextEn: z.string().nullish(),
 	type: z.enum(['cat', 'smallDog', 'mediumDog', 'bigDog']),
 })
 const list = z.array(breedSchema)
@@ -18,7 +19,7 @@ export type BreedType = Breed['type']
 export type BreedDto = {
 	updatedAt?: string
 	id: string
-	language: Language
+	nameEn?: string
 	name: string
 	type: BreedType
 	isDeleted?: boolean

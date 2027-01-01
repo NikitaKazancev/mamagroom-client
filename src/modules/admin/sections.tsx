@@ -27,7 +27,6 @@ export async function Catalog({
 	const roles = await getRoles()
 	const ru = language === 'ru'
 	const breeds = await breedApi.findMany({
-		language,
 		isDeleted: !photos && (roles.breedPut || roles.breedDelete) ? undefined : false,
 	})
 	const breed =
@@ -41,7 +40,6 @@ export async function Catalog({
 		? [[], []]
 		: await Promise.all([
 				procedureApi.findMany({
-					language,
 					isDeleted: roles.procedurePut || roles.procedureDelete ? undefined : false,
 				}),
 				breed
@@ -70,6 +68,7 @@ export async function Catalog({
 					breeds={breeds.map(b => ({
 						id: b.id,
 						name: b.name,
+						nameEn: b.nameEn,
 						type: b.type,
 						isDeleted: b.isDeleted,
 						preview: photos
@@ -90,7 +89,7 @@ export async function Catalog({
 				) : (
 					<section className='panel-card'>
 						<h2>
-							{breed.name}
+							<span>{breed.name}<small className='translation' lang='en'>{breed.nameEn}</small></span>
 							{!photos && (
 								<Settings
 									type='breed'
@@ -105,7 +104,7 @@ export async function Catalog({
 						) : (
 							<>
 								<h3>
-									{ru ? 'Цены' : 'Prices'}
+									Цены
 									{!breed.isDeleted && procedures.length > 0 && (
 										<AddItem
 											type='price'
@@ -115,6 +114,7 @@ export async function Catalog({
 										/>
 									)}
 								</h3>
+								<p className='shared-note'>Цены, вес и время общие для обеих языковых версий.</p>
 								{prices.map(p => (
 									<div key={p.id} className='data-row'>
 										<div>
@@ -152,58 +152,44 @@ export async function Catalog({
 	)
 }
 
-export async function Texts({ language }: { language: Language }) {
-	const values = await constantApi.findMany({ language, type: 'studio' })
+export async function Texts() {
+	const rows = await constantApi.studioTranslations()
 	const roles = await getRoles()
-	const copy = studioCopy(language, values)
-	const labels =
-		language === 'ru'
-			? [
-					'Заголовок',
-					'Вторая строка',
-					'Вступление',
-					'О визите',
-					'Описание визита',
-					'Адрес',
-					'График',
-					'Вопрос 1',
-					'Ответ 1',
-					'Вопрос 2',
-					'Ответ 2',
-					'Вопрос 3',
-					'Ответ 3',
-					'Вопрос 4',
-					'Ответ 4',
-				]
-			: [
-					'Title',
-					'Second line',
-					'Intro',
-					'Visit title',
-					'Visit',
-					'Address',
-					'Hours',
-					'Question 1',
-					'Answer 1',
-					'Question 2',
-					'Answer 2',
-					'Question 3',
-					'Answer 3',
-					'Question 4',
-					'Answer 4',
-				]
+	const ru = studioCopy('ru', {})
+	const en = studioCopy('en', {})
+	const labels = [
+		'Заголовок',
+		'Вторая строка',
+		'Вступление',
+		'О визите',
+		'Описание визита',
+		'Адрес',
+		'График',
+		'Вопрос 1',
+		'Ответ 1',
+		'Вопрос 2',
+		'Ответ 2',
+		'Вопрос 3',
+		'Ответ 3',
+		'Вопрос 4',
+		'Ответ 4',
+	]
 	return (
 		<section className='panel-card'>
 			<h2>
-				{language === 'ru' ? 'Главная страница' : 'Homepage'}
+				Главная страница
 			</h2>
 			{copyKeys.map((key, i) => {
-				const create = values[`studio_${key}`] === undefined
+				const row = rows.find(item => item.name === CONSTANT_NAMES[key])
+				const create = !row
+				const value = row?.value ?? ru[key]
+				const valueEn = row?.valueEn ?? en[key]
 				return (
 					<div key={key} className='data-row'>
 						<div>
 							<strong>{labels[i]}</strong>
-							<p>{copy[key]}</p>
+							<p>{value}</p>
+							<p lang='en' className='translation'>{valueEn}</p>
 						</div>
 						{(create ? roles.constantPost : roles.constantPut) && (
 							<Settings
@@ -212,10 +198,11 @@ export async function Texts({ language }: { language: Language }) {
 								title={labels[i]}
 								data={{
 									create,
-									language,
+									updatedAt: row?.updatedAt,
 									type: 'studio',
 									name: CONSTANT_NAMES[key],
-									value: copy[key],
+									value,
+									valueEn,
 								}}
 							/>
 						)}
@@ -230,7 +217,6 @@ export async function Services({ language }: { language: Language }) {
 	const ru = language === 'ru'
 	const roles = await getRoles()
 	const all = await procedureApi.findMany({
-		language,
 		isDeleted: roles.procedurePut || roles.procedureDelete ? undefined : false,
 	})
 	const items = all.filter(item => !(item.isDeleted && item.id.startsWith('demo-')))
@@ -248,6 +234,7 @@ export async function Services({ language }: { language: Language }) {
 				<div key={item.id} className='data-row'>
 					<div>
 						{item.name}
+						<small className='translation' lang='en'>{item.nameEn}</small>
 					</div>
 					<Settings
 						type='procedure'

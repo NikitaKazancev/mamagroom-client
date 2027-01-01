@@ -11,12 +11,11 @@ export function SettingsConstantForm({ data, type, title }: Fields<ConstantKind>
 			save={form => saveConstant(form, data)}
 			onFailure={error => {
 				if (error.status !== 400) return
-				return data.type === 'reviews'
-					? 'Рейтинг от 0 до 5, доля от 0 до 1, количество — целое число. Дроби вводите через точку.'
-					: 'Введите непустой текст.'
+				return 'Заполните текст на обоих языках.'
 			}}
 		>
-			<Field name='value' title={title} defaultValue={data.value} required />
+			<Field name='value' lang='ru' title={title + ' · Русский'} defaultValue={data.value} required />
+			<Field name='valueEn' lang='en' title={title + ' · English'} defaultValue={data.valueEn} required />
 		</SettingsForm>
 	)
 }

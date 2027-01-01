@@ -9,20 +9,20 @@ export function Picker({
 	selected,
 	photos,
 }: {
-	breeds: (Pick<Breed, 'id' | 'name' | 'type' | 'isDeleted'> & { preview?: 'saved' | 'demo' })[]
+	breeds: (Pick<Breed, 'id' | 'name' | 'nameEn' | 'type' | 'isDeleted'> & { preview?: 'saved' | 'demo' })[]
 	selected?: string
 	photos: boolean
 }) {
 	const locale = useLocale()
 	const [search, filter] = useState('')
 	const marked = locale === 'ru' ? 'Помечена на удаление' : 'Marked for deletion'
-	const found = breeds.filter(b => b.name.toLowerCase().includes(search.trim().toLowerCase()))
+	const found = breeds.filter(b => (b.name + ' ' + (b.nameEn ?? '')).toLowerCase().includes(search.trim().toLowerCase()))
 	return (
 		<div className='picker'>
 			<input
 				type='search'
 				aria-label={locale === 'ru' ? 'Поиск породы' : 'Search breeds'}
-				placeholder={locale === 'ru' ? 'Найти породу' : 'Search breeds'}
+				placeholder={locale === 'ru' ? 'Поиск на русском или английском' : 'Search breeds'}
 				value={search}
 				onChange={event => filter(event.target.value)}
 			/>

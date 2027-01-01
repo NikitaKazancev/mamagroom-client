@@ -60,9 +60,10 @@ export type Constant = {
 }
 
 export type ConstantDto = {
-	language?: Language
+	updatedAt?: string
+	valueEn: string
 	create?: boolean
 	type: CamelToKebab<ConstantType>
 	name: CamelToKebab<ConstantName>
-	value?: string
+	value: string
 }
