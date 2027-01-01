@@ -97,6 +97,13 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await field('procedureId').selectOption({ index: 1 })
 		await expect(dialog).toBeInViewport()
 		expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+		const bounds = await field('price').boundingBox()
+		for (const name of ['Уменьшить — Цена', 'Увеличить — Цена']) {
+			const icon = await button(name).locator('svg').boundingBox()
+			expect(Math.abs(icon!.y + icon!.height / 2 - bounds!.y - bounds!.height / 2)).toBeLessThan(1)
+		}
+		for (const label of await dialog.locator('label').all())
+			await expect(label).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
 		await field('weight').fill('1.5')
 		await field('time').fill('30.5')
 		await field('price').fill('1e3')

@@ -2,8 +2,9 @@
 	@apply relative text-xl min-w-96 flex flex-col;
 
 	label {
-		@apply relative left-2 px-1 text-dark w-fit;
-		top: 10px;
+		display: block;
+		margin-bottom: 5px;
+		background: transparent;
 	}
 
 	.textarea {
@@ -21,13 +22,11 @@
 	}
 
 	&.white {
-		label,
 		textarea {
 			@apply bg-white;
 		}
 	}
 	&.main {
-		label,
 		textarea {
 			@apply bg-main-25;
 		}

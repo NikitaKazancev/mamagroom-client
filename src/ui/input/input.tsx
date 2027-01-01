@@ -1,10 +1,15 @@
 'use client'
 
+import { PiMinusBold, PiPlusBold } from 'react-icons/pi'
 import classNames from 'classnames'
 import { useId, useRef, type ComponentPropsWithoutRef } from 'react'
 import styles from './input.module.scss'
 
-type Props = ComponentPropsWithoutRef<'input'> & { name: string; title: string; theme?: 'white' | 'main' }
+type Props = ComponentPropsWithoutRef<'input'> & {
+	name: string
+	title: string
+	theme?: 'white' | 'main'
+}
 
 export function Input({ title, theme = 'white', type = 'text', className, ...props }: Props) {
 	const id = useId()
@@ -31,20 +36,26 @@ export function Input({ title, theme = 'white', type = 'text', className, ...pro
 	return (
 		<div className={classNames(styles.container, styles[theme])}>
 			<label htmlFor={id}>{title}</label>
-			<input
-				placeholder={props.required ? '' : 'Не обязательно'}
-				{...props}
-				type={type}
-				className={classNames(styles.input, className)}
-				ref={input}
-				id={id}
-			/>
-			{type === 'number' && (
-				<div className={styles.numberControls}>
-					<button type='button' aria-label={'Уменьшить — ' + title} className={styles.minus} onClick={() => adjust(-1)}>−</button>
-					<button type='button' aria-label={'Увеличить — ' + title} className={styles.plus} onClick={() => adjust(1)}>+</button>
-				</div>
-			)}
+			<div className={styles.field}>
+				<input
+					placeholder={props.required ? '' : 'Не обязательно'}
+					{...props}
+					type={type}
+					className={classNames(styles.input, className)}
+					ref={input}
+					id={id}
+				/>
+				{type === 'number' && (
+					<div className={styles.numberControls}>
+						<button type='button' aria-label={'Уменьшить — ' + title} onClick={() => adjust(-1)}>
+							<PiMinusBold aria-hidden />
+						</button>
+						<button type='button' aria-label={'Увеличить — ' + title} onClick={() => adjust(1)}>
+							<PiPlusBold aria-hidden />
+						</button>
+					</div>
+				)}
+			</div>
 		</div>
 	)
 }

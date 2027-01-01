@@ -1,10 +1,10 @@
 .container {
 	@apply relative text-xl min-w-96 flex flex-col;
 
-
 	label {
-		@apply relative left-2 px-1 text-dark w-fit;
-		top: 10px;
+		display: block;
+		margin-bottom: 5px;
+		background: transparent;
 	}
 
 	input {
@@ -27,27 +27,46 @@
 		}
 	}
 
+	.field {
+		position: relative;
+		display: grid;
+		min-width: 0;
+	}
+	.field input {
+		width: 100%;
+		min-width: 0;
+	}
+	.field input[type='number'] {
+		padding-inline-end: 92px !important;
+	}
 	.numberControls {
-		@apply flex gap-2 absolute right-3 top-8 content-center;
-		z-index: 1;
-
+		position: absolute;
+		inset: 0 6px 0 auto;
+		display: flex;
+		gap: 4px;
+		align-items: center;
 		button {
-			@apply text-3xl text-dark w-7;
-
-			&.minus {
-				transform: translateY(-2px);
-			}
+			display: grid;
+			place-items: center;
+			inline-size: 38px;
+			block-size: 38px;
+			border-radius: 12px;
+			color: #164749;
+		}
+		button:hover {
+			background: #dcece4;
+		}
+		svg {
+			width: 18px;
+			height: 18px;
 		}
 	}
-
 	&.white {
-		label,
 		input {
 			@apply bg-white;
 		}
 	}
 	&.main {
-		label,
 		input {
 			@apply bg-main-25;
 		}
@@ -56,7 +75,9 @@
 
 .fileContainer {
 	@apply flex flex-col gap-1 mt-2;
-	input::file-selector-button { @apply cursor-pointer rounded-md border-0 p-2 mr-2 bg-secondary-700 text-white; }
+	input::file-selector-button {
+		@apply cursor-pointer rounded-md border-0 p-2 mr-2 bg-secondary-700 text-white;
+	}
 }
 
 @media screen and (max-width: 430px) {
