@@ -43,7 +43,7 @@ test('session survives reload and ends on logout', async ({ page, baseURL, isMob
 	const add = page.getByRole('button', { name: 'Добавить породу' })
 	await expect(add).toHaveCount(fullAccess ? 1 : 0)
 	if (fullAccess) {
-		await expect(page.getByRole('button', { name: 'Добавить процедуру' })).toBeVisible()
+		await expect(page.getByRole('link',{name:'Все процедуры'})).toBeVisible()
 		const fixture = process.env.E2E_LOCAL_BREED
 		if (fixture && /^e2e-[a-f0-9-]{36}$/.test(fixture)) {
 			await page.getByRole('link',{name:fixture,exact:true}).click()

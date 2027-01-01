@@ -135,32 +135,6 @@ export async function Catalog({
 						)}
 					</section>
 				)}
-				{!photos && (
-					<section className='panel-card'>
-						<h2>
-							{ru ? 'Все процедуры' : 'All services'}
-							<AddItem
-								type='procedure'
-								data={{ name: '' }}
-								formTitle={ru ? 'Добавить процедуру' : 'New service'}
-							/>
-						</h2>
-						{items.map(item => (
-							<div key={item.id} className='data-row'>
-								<div>
-									{item.name}
-									<p>{item.description}</p>
-								</div>
-								<Settings
-									type='procedure'
-									data={item}
-									isDeleted={item.isDeleted}
-									formTitle={'Изменение процедуры · ' + item.name}
-								/>
-							</div>
-						))}
-					</section>
-				)}
 			</div>
 		</div>
 	)
@@ -236,6 +210,41 @@ export async function Texts({ language }: { language: Language }) {
 					</div>
 				)
 			})}
+		</section>
+	)
+}
+
+export async function Services({ language }: { language: Language }) {
+	const ru = language === 'ru'
+	const roles = await getRoles()
+	const items = await procedureApi.findMany({
+		language,
+		isDeleted: roles.procedurePut || roles.procedureDelete ? undefined : false,
+	})
+	return (
+		<section className='panel-card'>
+			<h2>
+				{ru ? 'Услуги салона' : 'Salon services'} · {items.length}
+				<AddItem
+					type='procedure'
+					data={{ name: '' }}
+					formTitle={ru ? 'Добавить процедуру' : 'New service'}
+				/>
+			</h2>
+			{items.map(item => (
+				<div key={item.id} className='data-row'>
+					<div>
+						{item.name}
+						<p>{item.description}</p>
+					</div>
+					<Settings
+						type='procedure'
+						data={item}
+						isDeleted={item.isDeleted}
+						formTitle={'Изменение процедуры · ' + item.name}
+					/>
+				</div>
+			))}
 		</section>
 	)
 }

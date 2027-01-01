@@ -1,12 +1,18 @@
 import { getRoles, getSession } from '@/context/viewer.server'
 import { readRouteParams } from '@/i18n/route-params'
-import { PiPawPrintFill, PiImagesBold, PiTextTBold, PiUsersThreeBold } from 'react-icons/pi'
+import {
+	PiScissorsBold,
+	PiPawPrintFill,
+	PiImagesBold,
+	PiTextTBold,
+	PiUsersThreeBold,
+} from 'react-icons/pi'
 import { Companion } from '@/modules/admin/companion'
 import { Logo } from '@/ui/logo/logo'
 import { ReloadCache } from '@/components/reload-cache/reload-cache'
 import { Logout } from '@/components/logout/logout'
 import { SignIn } from '@/modules/admin/sign-in'
-import { Catalog, Texts } from '@/modules/admin/sections'
+import { Catalog, Services, Texts } from '@/modules/admin/sections'
 import { UsersSection } from '@/modules/users-section/users-section'
 import { ClearSession } from '@/components/clear-session'
 import { sessionRead } from '@/api/request'
@@ -34,10 +40,16 @@ export default async function Panel({
 				roles.breedDelete ||
 				roles.pricePut ||
 				roles.pricePost ||
-				roles.priceDelete ||
-				roles.procedurePut ||
+				roles.priceDelete,
+		],
+		[
+			'procedures',
+			ru ? 'Все процедуры' : 'All services',
+			roles.procedurePut ||
 				roles.procedurePost ||
-				roles.procedureDelete,
+				roles.procedureDelete ||
+				roles.pricePut ||
+				roles.pricePost,
 		],
 		['photos', ru ? 'До и после' : 'Before & after', roles.breedPut],
 		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || roles.constantPost],
@@ -46,12 +58,13 @@ export default async function Panel({
 	const allowed = tabs.filter(row => row[2])
 	const active = allowed.find(row => row[0] === tab) ?? allowed[0]
 	const icons = {
+		procedures: <PiScissorsBold />,
 		catalog: <PiPawPrintFill />,
 		photos: <PiImagesBold />,
 		texts: <PiTextTBold />,
 		users: <PiUsersThreeBold />,
 	}
-	const path = '/' + locale + '/admin'
+	const path = '/admin'
 	return (
 		<>
 			<header className='panel-bar'>
@@ -59,14 +72,15 @@ export default async function Panel({
 				{user && active && (
 					<nav aria-label={ru ? 'Разделы' : 'Sections'}>
 						{allowed.map(([key, title]) => (
-							<a
+							<Link
+								prefetch={false}
 								key={key}
 								href={path + '?tab=' + key}
 								aria-current={key === active[0] ? 'page' : undefined}
 							>
 								{icons[key]}
 								{title}
-							</a>
+							</Link>
 						))}
 					</nav>
 				)}
@@ -115,7 +129,9 @@ export default async function Panel({
 					</p>
 				) : (
 					<>
-						{active[0] === 'users' ? (
+						{active[0] === 'procedures' ? (
+							<Services language={locale} />
+						) : active[0] === 'users' ? (
 							<UsersSection />
 						) : active[0] === 'texts' ? (
 							<Texts language={locale} />

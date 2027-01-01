@@ -44,6 +44,16 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await expect(refresh).toHaveAttribute('aria-busy', 'false')
 	await expect(refresh.getByRole('alert')).toHaveCount(0)
 
+	await test.step('services are accessible from the side navigation', async () => {
+		await page.getByRole('link', { name: 'Все процедуры', exact: true }).click()
+		await button('Добавить процедуру').click()
+		await expect(field('name')).toBeVisible()
+		await page.keyboard.press('Escape')
+		await expect(page.locator('.data-row').first()).toBeVisible()
+		await page.goto('/en/admin?tab=procedures')
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('All services')
+		await expect(button('New service')).toBeVisible()
+	})
 	await test.step('full access has no redundant disclosure', async () => {
 		await page.goto('/ru/admin?tab=users')
 		await expect(page.getByRole('columnheader', { name: 'Статус' })).toBeVisible()
