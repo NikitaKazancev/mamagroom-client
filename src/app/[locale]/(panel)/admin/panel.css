@@ -375,9 +375,10 @@ body.panel {
 	margin: 6px 0 16px;
 }
 .picker > div {
-	max-height: 62vh;
+	--breed-row: 52px;
+	max-height: calc(7 * var(--breed-row));
 	overflow: auto;
-	padding: 4px;
+	padding-inline: 4px;
 	scrollbar-width: thin;
 }
 .picker a {
@@ -388,6 +389,24 @@ body.panel {
 	border-radius: 13px;
 	font-size: 15px;
 	font-weight: 550;
+}
+@media (width > 720px) {
+	.picker a {
+		box-sizing: border-box;
+		height: var(--breed-row);
+		padding-block: 4px;
+		line-height: 1.3;
+	}
+	.picker a:focus-visible {
+		outline-offset: -3px;
+	}
+	.picker a span {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
 }
 .picker svg {
 	width: 21px;

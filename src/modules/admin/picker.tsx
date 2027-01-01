@@ -43,10 +43,10 @@ export function Picker({
 						aria-current={b.id === selected ? 'true' : undefined}
 						data-deleted={b.isDeleted || undefined}
 						aria-description={b.isDeleted ? marked : undefined}
-						title={b.isDeleted ? marked : undefined}
+						title={b.isDeleted ? b.name + ' · ' + marked : b.name}
 					>
 						{b.type === 'cat' ? <PiCat aria-hidden /> : <PiDog aria-hidden />}
-						{b.name}
+						<span>{b.name}</span>
 						{b.preview && (
 							<small aria-hidden>
 								{b.preview === 'saved'

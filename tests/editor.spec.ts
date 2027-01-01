@@ -210,11 +210,27 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
 	await test.step('changing breeds preserves search, document and both scroll positions', async () => {
+		const viewport = page.viewportSize()!
+		const wide = viewport.width > 720
+		if (wide) await page.setViewportSize({ width: 1920, height: 900 })
 		for (const tab of ['catalog', 'photos']) {
 			await page.goto('/ru/admin?tab=' + tab + '&breed=demo-ru-malt')
 			const list = page.locator('.picker>div')
 			await expect(list).toBeVisible()
 			await page.evaluate(() => document.fonts.ready)
+			if (wide) {
+				await expect.poll(() => list.evaluate(el => {
+					const box = el.getBoundingClientRect()
+					const rows = Array.from(el.querySelectorAll('a'), link => link.getBoundingClientRect())
+					return {
+						height: el.clientHeight,
+						rows: rows.filter(row => row.top >= box.top - 0.5 && row.bottom <= box.bottom + 0.5).length,
+						next: Math.round(Math.abs(rows[7].top - box.bottom)),
+						scroll: el.scrollTop,
+					}
+				}), { timeout: 3000 }).toEqual({ height: 364, rows: 7, next: 0, scroll: 0 })
+				await expect(list).toBeInViewport({ ratio: 1 })
+			}
 			const last = list.locator('a').last()
 			await last.scrollIntoViewIfNeeded()
 			const state = () =>
@@ -231,6 +247,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 			await expect(malt).toHaveAttribute('aria-current', 'true')
 			await expect(search).toHaveValue('мальт')
 		}
+		if (wide) await page.setViewportSize(viewport)
 		await page.getByRole('link', { name: 'Породы и цены' }).click()
 		await expect(page.locator('.panel-heading h1')).toHaveText('Породы и цены')
 		await expect(page.locator('.picker a[aria-current]')).toHaveText('Мальтипу')
