@@ -29,6 +29,12 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await dialog.getByRole('button', { name: 'Войти', exact: true }).click()
 	await expect(button('Выйти')).toBeAttached()
 
+	const refresh = button('Обновить кэш')
+	await expect(refresh).toHaveText('Обновить кэш')
+	await refresh.click()
+	await expect(refresh).toHaveAttribute('aria-busy', 'false')
+	await expect(refresh.getByRole('alert')).toHaveCount(0)
+
 	await test.step('inspect current roles with the keyboard', async () => {
 		await page.goto('/ru/admin?tab=users')
 		await expect(page.getByRole('columnheader', { name: 'Удален' })).toBeVisible()
