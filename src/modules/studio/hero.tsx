@@ -82,24 +82,36 @@ function Pet({ cat, swap, ru, copy }: { copy: Copy; cat: boolean; swap: () => vo
 				}
 				onClick={stroke}
 			>
-				<Image
-					id='portrait'
-					sizes='(max-width: 760px) 78vw, (max-width: 1300px) 42vw, 550px'
-					src={cat ? '/studio/cat.webp' : '/studio/dog.webp'}
-					width={1254}
-					height={1254}
-					loading='eager'
-					fetchPriority='high'
-					alt={
-						cat
-							? ru
-								? 'Котик Пломбир'
-								: 'Plombir the cat'
-							: ru
-								? 'Мальтипу Персик'
-								: 'Peach the Maltipoo'
-					}
-				/>
+				<span className='portrait'>
+					<Image
+						id='portrait'
+						sizes='(max-width: 760px) 78vw, (max-width: 1300px) 42vw, 550px'
+						src={cat ? '/studio/cat.webp' : '/studio/dog.webp'}
+						width={1254}
+						height={1254}
+						loading='eager'
+						fetchPriority='high'
+						alt={
+							cat
+								? ru
+									? 'Котик Пломбир'
+									: 'Plombir the cat'
+								: ru
+									? 'Мальтипу Персик'
+									: 'Peach the Maltipoo'
+						}
+					/>
+					<Image
+						className='blink'
+						data-stroked={!!pet}
+						src={cat ? '/studio/cat-blink.webp' : '/studio/dog-blink.webp'}
+						unoptimized
+						width={660}
+						height={480}
+						fetchPriority='low'
+						alt=''
+					/>
+				</span>
 			</button>
 			<div className='note'>
 				<span id='bubble' aria-live='polite'>

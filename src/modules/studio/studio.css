@@ -383,6 +383,26 @@ h1 span {
 #pet img {
 	pointer-events: none;
 }
+.portrait {
+	display: block;
+	position: relative;
+}
+.blink {
+	/* Both eye details occupy the same crop in the original 1254 px portrait. */
+	position: absolute;
+	left: calc(300 / 1254 * 100%);
+	top: calc(180 / 1254 * 100%);
+	width: calc(660 / 1254 * 100%);
+	opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.blink[data-stroked='true'] {animation: blink 630ms ease-in-out}
+	.cat .blink[data-stroked='true'] {animation-duration: 930ms}
+	@keyframes blink {
+		0%, 100% {opacity: 0}
+		22%, 72% {opacity: 1}
+	}
+}
 #pet:hover {
 	transform: rotate(-1.5deg) translateY(-4px);
 }
@@ -1863,7 +1883,7 @@ aside,
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	#portrait {
+	.portrait {
 		animation: appear 0.38s ease-out;
 	}
 	@keyframes appear {

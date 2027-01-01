@@ -80,6 +80,30 @@ test('guests cannot open the users table', async ({ page }) => {
 	}
 })
 
+test('a stroke gives both pets a single gentle squint unless motion is reduced', async ({page}) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' })
+	await page.goto('/ru')
+	await page.locator('[data-decline]').click()
+	const pet = page.locator('#pet')
+	const eyes = pet.locator('.blink')
+	for (const species of ['dog', 'cat']) {
+		if (species === 'cat') await page.locator('#swap').click()
+		await expect(eyes).toHaveAttribute('src', '/studio/' + species + '-blink.webp')
+		await eyes.evaluate((el: HTMLImageElement) => el.decode())
+		await expect(eyes).toHaveCSS('opacity', '0')
+		await pet.click()
+		await expect(eyes).toHaveCSS('animation-name', 'blink')
+		await expect(eyes).toHaveCSS('opacity', '1')
+		if (process.env.PANEL_PREVIEW) await pet.screenshot({path: '../.local-run/face-' + species + '.png'})
+		await expect(eyes).toHaveCSS('opacity', '0')
+	}
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await pet.press('Enter')
+	await expect(eyes).toHaveAttribute('data-stroked', 'true')
+	await expect(eyes).toHaveCSS('animation-name', 'none')
+	await expect(eyes).toHaveCSS('opacity', '0')
+})
+
 test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	await page.goto('/ru')
 	await page.locator('[data-decline]').click()
