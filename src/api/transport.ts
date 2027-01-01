@@ -6,6 +6,7 @@ type Options = {
 	body?: object
 	token?: string
 	captcha?: string
+	purgeRevision?: string
 	tag?: string
 	timeout?: number
 }
@@ -15,7 +16,7 @@ export function send<T>(url: string, options: Options, schema: ZodType<T>): Prom
 export function send(url: string, options: Options): Promise<ApiResult<null>>
 export async function send<T>(
 	url: string,
-	{ method = 'GET', body, token, captcha, tag, timeout = 15000 }: Options,
+	{ method = 'GET', body, token, captcha, purgeRevision, tag, timeout = 15000 }: Options,
 	schema?: ZodType<T>
 ): Promise<ApiResult<T | null>> {
 	const caching: RequestInit = method === 'GET' && tag && !token
@@ -27,6 +28,7 @@ export async function send<T>(
 		const headers = new Headers({ Accept: 'application/json' })
 		if (token) headers.set('Authorization', 'Bearer ' + token)
 		if (captcha) headers.set('recaptcha', captcha)
+		if (purgeRevision && method === 'DELETE') headers.set('x-purge-revision', purgeRevision)
 		const form = body instanceof FormData
 		if (body && !form) headers.set('Content-Type', 'application/json')
 		const response = await fetch(url, {

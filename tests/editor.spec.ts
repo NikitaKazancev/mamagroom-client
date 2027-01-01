@@ -75,6 +75,20 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await expect(refresh).toHaveAttribute('aria-busy', 'false')
 	await expect(refresh.getByRole('alert')).toHaveCount(0)
 
+	await test.step('review global trash without deleting any records', async () => {
+		await page.getByRole('link', { name: 'Корзина' }).click()
+		await expect(page.locator('.trash .danger')).toHaveCount(0)
+		await button('Проверить корзину').click()
+		await expect(page.locator('.trash dd')).toHaveCount(6)
+		if (await page.locator('.trash .danger').count()) {
+			await expect(page.locator('.trash .danger')).toBeDisabled()
+			await page.locator('.trash input').check()
+			await expect(page.locator('.trash .danger')).toBeEnabled()
+			await button('Проверить корзину').click()
+			await expect(page.locator('.trash .danger')).toBeDisabled()
+		}
+	})
+
 	await test.step('services are accessible from the side navigation', async () => {
 		await page.getByRole('link', { name: 'Все процедуры', exact: true }).click()
 		await button('Добавить процедуру').click()

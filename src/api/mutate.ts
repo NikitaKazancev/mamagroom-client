@@ -16,7 +16,8 @@ export async function mutate(
 	method: Method,
 	body: object | undefined,
 	role: Role,
-	tags: Resource[]
+	tags: Resource[],
+	purgeRevision?: string
 ): Promise<ActionResult> {
 	const session = await authApi.me()
 	if (!session.ok) return session
@@ -24,7 +25,7 @@ export async function mutate(
 	const token = await getToken()
 	if (!token) return httpError(401)
 	const result = await send(apiUrl(path), {
-		method, token, body, timeout: body instanceof FormData ? 20000 : 15000,
+		method, token, body, purgeRevision, timeout: body instanceof FormData ? 20000 : 15000,
 	})
 	if (tags.length && !result.ok && (result.kind !== 'http' || result.status >= 500)) {
 		// A lost response cannot tell us whether the transaction committed. Never replay a write.

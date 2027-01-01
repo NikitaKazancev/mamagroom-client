@@ -144,7 +144,7 @@ body.panel {
 		bottom: 50%;
 	}
 }
-@media (min-width: 931px) and (max-height: 660px) {
+@media (min-width: 931px) and (max-height: 760px) {
 	.companion {
 		padding-top: 10px;
 	}
@@ -160,7 +160,7 @@ body.panel {
 		padding-block: 8px;
 	}
 }
-@media (min-width: 931px) and (max-height: 490px) {
+@media (min-width: 931px) and (max-height: 550px) {
 	.companion {
 		display: none;
 	}
@@ -523,4 +523,37 @@ body.panel {
 	.panel-bar nav a {
 		font-size: 13px;
 	}
+}
+
+.trash dl {
+	margin: 20px 0;
+	max-width: 32rem;
+}
+.trash dl div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 9px 0;
+	border-bottom: 1px solid var(--edge);
+}
+.trash label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+.trash input {
+	width: 20px;
+	height: 20px;
+	flex-shrink: 0;
+	accent-color: var(--pine);
+}
+.panel .trash .danger {
+	background: #943b31;
+}
+.panel .trash .danger:disabled {
+	cursor: not-allowed;
+}
+.trash [role='status']:not(:empty) {
+	margin-top: 16px;
 }

@@ -32,6 +32,7 @@ async function request(path, method = 'GET', body, status = 200) {
 	if (response.ok && response.status !== 204) return response.json()
 }
 
+await request('delete-marked-for-deletion', 'GET', undefined, 401)
 const user = await db.user.create({
 	data: { email, password: await requireServer('argon2').hash(password), roles: ['fullAccess'] },
 })
@@ -40,6 +41,9 @@ try {
 	const { token } = await request('auth/login', 'POST', { email, password }, 201)
 	headers.Authorization = 'Bearer ' + token
 	assert.equal((await request('auth/me')).id, user.id)
+	const preview = await request('delete-marked-for-deletion')
+	assert.match(preview.revision, /^[a-f0-9]{64}$/)
+	assert.equal(Object.keys(preview.counts).length, 6)
 	const helper = await request('users', 'POST', { email: helperEmail, password, roles: [] }, 201)
 	const endpoint = 'users/' + helper.id
 	const version = { expectedUpdatedAt: helper.updatedAt }
