@@ -328,9 +328,7 @@ export function Studio({
 						</div>
 					</div>
 					<div className='legal'>
-						<span>
-							© МамагруМ · {ru ? 'Иллюстрации созданы с помощью ИИ' : 'AI-generated illustrations'}
-						</span>
+						<span>© МамагруМ</span>
 						<Link href={'/' + locale + '/admin'} prefetch={false}>
 							{ru ? 'Сотрудникам' : 'Staff'}
 						</Link>

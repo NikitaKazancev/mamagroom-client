@@ -3,15 +3,15 @@
 import { useState, type CSSProperties } from 'react'
 import Image from 'next/image'
 import type { Breed } from '@/api/breed/breed.api'
-import { workFor } from '@/modules/studio/work'
+import { exampleSplit, workFor } from '@/modules/studio/work'
 import { PhotoSlider } from '@/ui/photo-slider/photo-slider'
 import styles from './work-preview.module.scss'
 
 export function WorkPreview({ breed }: { breed: Breed }) {
 	const ru = breed.language === 'ru'
-	const [position, setPosition] = useState(50)
-	const [failed, setFailed] = useState(false)
 	const pair = workFor(breed)
+	const [position, setPosition] = useState(pair?.example ? exampleSplit : 50)
+	const [failed, setFailed] = useState(false)
 	if (!pair) return null
 	if (failed)
 		return (
@@ -24,7 +24,7 @@ export function WorkPreview({ breed }: { breed: Breed }) {
 	const before = ru ? 'До' : 'Before',
 		after = ru ? 'После' : 'After'
 	return (
-		<figure className={styles.main} data-preview={pair.ai ? 'demo' : 'saved'}>
+		<figure className={styles.main} data-preview={pair.example ? 'demo' : 'saved'}>
 			<div className={styles.photos} style={{ '--split': position + '%' } as CSSProperties}>
 				<Image
 					src={pair.after}
@@ -57,17 +57,17 @@ export function WorkPreview({ breed }: { breed: Breed }) {
 			</div>
 			<figcaption>
 				<strong>
-					{pair.ai
+					{pair.example
 						? ru
-							? 'ИИ-иллюстрации · пример, не работа салона'
-							: 'AI illustrations · not salon work'
+							? 'Пример ухода'
+							: 'Grooming example'
 						: ru
 							? 'Работа салона'
 							: 'Salon work'}
 				</strong>
 				<h3>{pair.title}</h3>
 				<p>{pair.text}</p>
-				{pair.ai && (
+				{pair.example && (
 					<p>
 						{ru
 							? 'Когда вы сохраните свои снимки, они заменят пример на сайте.'

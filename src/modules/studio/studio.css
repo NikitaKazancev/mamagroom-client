@@ -1600,9 +1600,6 @@ figcaption {
 .story small {
 	margin-top: 14px;
 }
-.story .credit {
-	margin-top: 4px;
-}
 .salon {
 	display: grid;
 	grid-template-columns: 51% 39%;
@@ -1766,9 +1763,6 @@ footer .wave {
 	.story small {
 		margin-top: 10px;
 	}
-	.story .credit {
-		margin-top: 2px;
-	}
 }
 
 .copy p,
@@ -1801,12 +1795,6 @@ aside,
 	max-width: 100%;
 }
 
-.story .credit {
-	display: block;
-	color: var(--green);
-	font-size: 15px;
-	margin-bottom: 12px;
-}
 .compare.empty {
 	display: grid;
 	align-content: center;

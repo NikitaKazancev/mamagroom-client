@@ -2,6 +2,9 @@ import type { Breed } from '@/api/breed/breed.api'
 
 import { illustrationFor } from './illustrations'
 
+// The pet moves between example shots. Start with the groomed face in full view.
+export const exampleSplit = 22
+
 const extra: Record<string, string[]> = {
 	malt: ['Мальтипу', 'Maltipoo'],
 	york: ['Йоркширский терьер', 'Yorkshire Terrier'],
@@ -50,7 +53,7 @@ export function workFor(b: Breed) {
 			after: b.afterImage,
 			title: b.workTitle,
 			text: b.workText,
-			ai: false,
+			example: false,
 		}
 	const slug = b.id.slice(('demo-' + b.language + '-').length)
 	const illustration = illustrationFor(b)
@@ -66,9 +69,9 @@ export function workFor(b: Breed) {
 			title: b.name,
 			text:
 				b.language === 'ru'
-					? 'Пример того, как может выглядеть шерсть после ухода.'
-					: 'An example of how the coat may look after grooming.',
-			ai: true,
+					? 'Подберём уход с учётом состояния шерсти и ваших пожеланий.'
+					: 'We’ll tailor the groom to your pet’s coat and your preferences.',
+			example: true,
 		}
 	}
 	const row = examples[b.type],
@@ -80,6 +83,6 @@ export function workFor(b: Breed) {
 		after: path + '-after.webp',
 		title: ru ? 'Экспресс-линька' : 'De-shedding',
 		text: row[ru ? 3 : 4],
-		ai: true,
+		example: true,
 	}
 }

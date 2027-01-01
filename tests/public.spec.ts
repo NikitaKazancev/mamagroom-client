@@ -164,17 +164,19 @@ for (const locale of ['ru', 'en'])
 		await expect(page.locator('#summary')).toContainText('₽')
 		await page.keyboard.press('Escape')
 		await page.locator('#seeWork').click()
-		await expect(page.locator('.credit')).toContainText(locale === 'ru' ? 'ИИ' : 'AI')
+		await expect(page.locator('#works figcaption')).toContainText(
+			locale === 'ru' ? 'Визуализация возможного результата' : 'Illustrative grooming example'
+		)
 		await expect(page.locator('#after')).toHaveAttribute('src', /\/studio\/york-after\.webp$/)
 		const slider = page.locator('.compare input')
 		await slider.press('ArrowRight')
-		await expect(slider).toHaveValue('51')
+		await expect(slider).toHaveValue('23')
 		await page.locator('#workBreed').selectOption(demo + 'malt')
 		await expect(page.locator('#before')).toHaveAttribute('src', /\/studio\/malt-before\.webp$/)
-		await expect(page.locator('.story .credit')).toBeVisible()
+		await expect(page.locator('#works, footer').filter({ hasText: /ИИ|\bAI\b/ })).toHaveCount(0)
 		await expect(page.locator('.tariff').first()).toBeVisible()
 		await page.locator('#workBreed').selectOption(demo + 'cat')
-		await expect(slider).toHaveValue('50')
+		await expect(slider).toHaveValue('22')
 		await expect(page.locator('#before')).toHaveAttribute('src', /\/studio\/coon-before\.webp$/)
 		await page.locator('#backRates').click()
 		await expect(page.locator('#picked h3')).toHaveText(locale === 'ru' ? 'Мейн-кун' : 'Maine Coon')
@@ -188,12 +190,13 @@ test('photo comparison follows the visible handle, taps and keyboard', async ({ 
 	await page.locator('[data-decline]').click()
 	const photo = page.locator('.compare')
 	const slider = photo.getByRole('slider')
-	await expect(slider).toHaveValue('50')
+	await expect(slider).toHaveValue('22')
 	await photo.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
 	const box = (await photo.boundingBox())!
 	const grip = (await photo.locator('.grip .i').boundingBox())!
 	const x = (fraction: number) => box.x + box.width * fraction
 	const y = grip.y + grip.height / 2
+	const handleX = grip.x + grip.width / 2
 	const at = async (percent: number) => {
 		await expect(slider).toHaveValue(String(percent), { timeout: 3000 })
 		const line = (await photo.locator('.grip').boundingBox())!
@@ -205,7 +208,7 @@ test('photo comparison follows the visible handle, taps and keyboard', async ({ 
 			session.send('Input.dispatchTouchEvent', {
 				type, touchPoints: type === 'touchEnd' ? [] : [{ x: left, y: top }],
 			})
-		await touch('touchStart', x(0.5), y)
+		await touch('touchStart', handleX, y)
 		await touch('touchMove', x(0.65), y - 2)
 		await touch('touchMove', x(0.9), y - 4)
 		await at(90)
@@ -218,7 +221,7 @@ test('photo comparison follows the visible handle, taps and keyboard', async ({ 
 		await at(90)
 		await session.detach()
 	} else {
-		await page.mouse.move(x(0.5), y)
+		await page.mouse.move(handleX, y)
 		await page.mouse.down()
 		await page.mouse.move(x(0.9), y - 4, { steps: 6 })
 		await page.mouse.up()
@@ -396,7 +399,9 @@ for (const locale of ['ru', 'en'])
 			})))
 			expect(paths[0]).not.toEqual(paths[1])
 			if (paths.some(path => path?.startsWith('/studio/'))) {
-				await expect(page.locator('.credit')).toContainText(locale === 'ru' ? 'ИИ' : 'AI')
+				await expect(page.locator('#works figcaption')).toContainText(
+					locale === 'ru' ? 'Визуализация возможного результата' : 'Illustrative grooming example'
+				)
 				if (id.startsWith('mg-')) {
 					for (const path of paths) expect(path).toContain('/studio/breeds/' + id.split('-')[2] + '-')
 				}

@@ -54,8 +54,8 @@ export function Picker({
 										? 'Фото'
 										: 'Photos'
 									: locale === 'ru'
-										? 'ИИ'
-										: 'AI'}
+										? 'Пример'
+										: 'Example'}
 							</small>
 						)}
 					</Link>

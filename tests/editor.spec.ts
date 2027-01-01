@@ -315,6 +315,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.locator('[name=workText]').fill(name)
 		await button('Сохранить').click()
 		const published = page.locator('[data-preview=saved]')
+		await expect(published.getByRole('slider')).toHaveValue('50')
 		await expect(published.locator('img')).toHaveCount(2)
 		await expect(published).toContainText('Стрижка')
 		await published.locator('input').press('ArrowLeft')
@@ -332,7 +333,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 			expect((await page.request.get('http://localhost:8080/api' + path)).status()).toBe(200)
 		await page.goto('/ru?breed=' + breedId)
 		await expect(page.locator('#technique')).toHaveText(name)
-		await expect(page.locator('.credit')).toHaveCount(0)
+		await expect(page.locator('#works figcaption')).not.toContainText('Визуализация')
 		await expect(page.locator('#before')).toHaveAttribute(
 			'src',
 			'http://localhost:8080/api' + data.beforeImage
@@ -345,11 +346,12 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(page.locator('#result')).toContainText('30,5')
 		await page.goto('/ru/admin?tab=photos&breed=demo-ru-malt')
 		const example = page.locator('[data-preview=demo]')
-		await expect(example).toContainText('ИИ-иллюстрации')
+		await expect(example).toContainText('Пример ухода')
+		await expect(page.locator('.picker small').filter({ hasText: /^ИИ$/ })).toHaveCount(0)
 		for (const img of await example.locator('img').all())
 			await img.evaluate(el => (el as HTMLImageElement).decode())
 		await example.getByRole('slider').press('ArrowRight')
-		await expect(example.getByRole('slider')).toHaveValue('51')
+		await expect(example.getByRole('slider')).toHaveValue('23')
 		const photos = example.locator('div').first()
 		const bounds = (await photos.boundingBox())!
 		await photos.click({ position: { x: bounds.width / 4, y: bounds.height / 4 } })

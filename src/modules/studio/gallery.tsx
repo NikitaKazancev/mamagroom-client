@@ -4,12 +4,12 @@ import type { Breed } from '@/api/breed/breed.api'
 import { PhotoSlider } from '@/ui/photo-slider/photo-slider'
 import { Icon } from './icon'
 
-import { workFor } from './work'
+import { exampleSplit, workFor } from './work'
 
 export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }) {
 	const ru = breed.language === 'ru',
 		pair = workFor(breed)
-	const [pos, setPos] = useState(50)
+	const [pos, setPos] = useState(pair?.example ? exampleSplit : 50)
 	const [error, setError] = useState(false)
 	const before = ru ? 'До' : 'Before',
 		after = ru ? 'После' : 'After'
@@ -46,7 +46,13 @@ export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }
 							/>
 						</div>
 						<figcaption>
-							{ru ? 'Подвигайте ползунок, чтобы сравнить фото' : 'Drag to compare the photos'}
+							{pair.example
+								? ru
+									? 'Визуализация возможного результата. Двигайте ползунок для сравнения.'
+									: 'Illustrative grooming example. Drag the slider to compare.'
+								: ru
+									? 'Подвигайте ползунок, чтобы сравнить фото'
+									: 'Drag to compare the photos'}
 						</figcaption>
 					</>
 				) : (
@@ -66,13 +72,6 @@ export function Comparison({ breed, clear }: { breed: Breed; clear: () => void }
 			</figure>
 			<div className='story'>
 				<div aria-live='polite' aria-atomic='true'>
-					{pair?.ai && (
-						<strong className='credit'>
-							{ru
-								? 'Иллюстрации созданы ИИ · не работа салона'
-								: 'AI illustrations · not salon work'}
-						</strong>
-					)}
 					<h3 id='subject'>{pair?.title ?? breed.name}</h3>
 					<p id='technique'>{pair?.text}</p>
 				</div>
