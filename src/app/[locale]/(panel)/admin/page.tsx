@@ -2,6 +2,7 @@ import { getRoles, getSession } from '@/context/viewer.server'
 import { readRouteParams } from '@/i18n/route-params'
 import {
 	PiTrashBold,
+	PiArrowSquareOutBold,
 	PiScissorsBold,
 	PiPawPrintFill,
 	PiImagesBold,
@@ -68,36 +69,40 @@ export default async function Panel({
 		trash: <PiTrashBold />,
 	}
 	const path = '/admin'
+	const openSite = ru ? 'Открыть сайт' : 'View site'
 	return (
 		<>
-			<header className='panel-bar'>
-				<Logo theme='light' />
-				{user && active && (
-					<nav aria-label={ru ? 'Разделы' : 'Sections'}>
-						{allowed.map(([key, title]) => (
-							<Link
-								prefetch={false}
-								key={key}
-								href={{
-									pathname: path,
-									query: {
-										tab: key,
-										...(breed && (key === 'catalog' || key === 'photos') ? { breed } : {}),
-									},
-								}}
-								aria-current={key === active[0] ? 'page' : undefined}
-							>
-								{icons[key]}
-								{title}
-							</Link>
-						))}
-					</nav>
-				)}
-				<Companion ru={ru} />
-			</header>
-			<main className={user ? 'panel-body' : 'panel-body welcome'}>
+			<header className='panel-header'>
+				<div className='panel-bar'>
+					<Logo theme='light' />
+					{user && active && (
+						<nav aria-label={ru ? 'Разделы' : 'Sections'}>
+							{allowed.map(([key, title]) => (
+								<Link
+									prefetch={false}
+									key={key}
+									href={{
+										pathname: path,
+										query: {
+											tab: key,
+											...(breed && (key === 'catalog' || key === 'photos') ? { breed } : {}),
+										},
+									}}
+									aria-current={key === active[0] ? 'page' : undefined}
+								>
+									{icons[key]}
+									{title}
+								</Link>
+							))}
+						</nav>
+					)}
+					<Companion ru={ru} />
+				</div>
 				<div className='panel-tools'>
-					<Link href='/'>{ru ? 'Открыть сайт' : 'View site'} ↗</Link>
+					<Link href='/' aria-label={openSite} title={openSite}>
+						<PiArrowSquareOutBold aria-hidden />
+						<span>{openSite} ↗</span>
+					</Link>
 					<Link
 						locale={ru ? 'en' : 'ru'}
 						href={active ? { pathname: path, query: { tab: active[0] } } : path}
@@ -110,6 +115,8 @@ export default async function Panel({
 						</div>
 					)}
 				</div>
+			</header>
+			<main className={user ? 'panel-body' : 'panel-body welcome'}>
 				<div className='panel-heading'>
 					<p>{ru ? 'МамагруМ · Управление салоном' : 'MamagrooM · Salon dashboard'}</p>
 					<h1>{user && active ? active[1] : ru ? 'Рады видеть!' : 'Welcome!'}</h1>

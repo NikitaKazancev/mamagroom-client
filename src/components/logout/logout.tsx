@@ -20,8 +20,8 @@ export const Logout = ({ className }: { className?: string }) => {
 	}
 
 	return (
-		<button type='button' aria-label={en ? 'Sign out' : 'Выйти'} onClick={handleClick}>
-			<LogoutIcon className={className} /> {en?'Sign out':'Выйти'}
+		<button type='button' aria-label={en ? 'Sign out' : 'Выйти'} title={en ? 'Sign out' : 'Выйти'} onClick={handleClick}>
+			<LogoutIcon className={className} /> <span>{en ? 'Sign out' : 'Выйти'}</span>
 		</button>
 	)
 }

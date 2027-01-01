@@ -38,6 +38,29 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	await dialog.getByRole('button', { name: 'Войти', exact: true }).click()
 	await expect(button('Выйти')).toBeAttached()
 
+	const header = page.locator('.panel-header')
+	const openSite = header.getByRole('link', {name: 'Открыть сайт'})
+	await expect(openSite).toHaveAttribute('href', '/ru')
+	await expect(header.getByRole('button', { name: 'Выйти' })).toBeVisible()
+	if (page.viewportSize()!.width <= 930) {
+		const original = page.viewportSize()!
+		for (const width of [320, 390, 720, 930]) {
+			await page.setViewportSize({width, height: 800})
+			const logo = (await header.locator('.panel-bar > a').boundingBox())!
+			for (const action of [openSite, button('Выйти')]) {
+				await expect(action.locator('svg')).toBeVisible()
+				await expect(action.locator('span')).toBeHidden()
+				const box = (await action.boundingBox())!
+				expect(box.x).toBeGreaterThanOrEqual(logo.x + logo.width)
+				expect(box.x + box.width).toBeLessThanOrEqual(width)
+				expect(Math.abs(box.y + box.height / 2 - logo.y - logo.height / 2)).toBeLessThan(2)
+			}
+		}
+		await page.setViewportSize(original)
+	} else {
+		await expect(openSite.locator('span')).toBeVisible()
+		await expect(button('Выйти').locator('span')).toBeVisible()
+	}
 	if (await page.locator('.companion').isVisible()) {
 		await page.locator('.companion').click()
 		await expect(page.locator('.companion')).toContainText('Гав')

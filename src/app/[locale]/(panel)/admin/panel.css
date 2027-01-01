@@ -180,10 +180,20 @@ body.panel {
 		}
 	}
 }
-.panel-body {
+.panel-body,
+.panel-header {
 	margin-left: var(--rail);
-	padding: 24px clamp(22px, 3vw, 64px) 70px;
+	padding-inline: clamp(22px, 3vw, 64px);
 	max-width: 1580px;
+}
+.panel-header {
+	padding-top: 24px;
+}
+.panel-body {
+	padding-bottom: 70px;
+}
+.panel-tools a svg {
+	display: none;
 }
 .panel-tools,
 .panel-tools > div,
@@ -458,22 +468,63 @@ body.panel {
 		grid-template-columns: 225px minmax(0, 1fr);
 	}
 }
-@media (max-width: 930px) {
-	.panel-bar {
-		position: static;
-		width: auto;
-		padding: 16px;
+@media (width < 931px) {
+	.panel-header {
+		margin: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 12px 8px;
+		padding: 14px 16px;
 		border-radius: 0 0 22px 22px;
-		overflow: visible;
+		background: var(--pine);
+		color: #fffaf0;
+	}
+	.panel-bar {
+		display: contents;
 	}
 	.panel-bar > a {
-		width: 144px;
-		margin: 0 0 12px;
+		width: min(144px, 100%);
+		max-width: 100%;
+		margin: 0;
+	}
+	.panel-tools {
+		grid-column: 2;
+		grid-row: 1;
+		gap: 6px;
+		flex-wrap: nowrap;
+	}
+	.panel-tools span {
+		display: none;
+	}
+	.panel-tools a svg {
+		display: block;
+		width: 22px;
+		height: 22px;
+	}
+	.panel-tools a,
+	.panel-tools > div button:last-child {
+		width: 42px;
+		height: 42px;
+		border: 0;
+		padding: 0;
+		display: grid;
+		place-items: center;
+		color: #fffaf0;
+		background: #ffffff14;
+		border-radius: 14px;
+	}
+	.panel-tools a:hover,
+	.panel-tools > div button:hover {
+		color: white;
+		background: #ffffff30;
+		text-decoration: none;
 	}
 	.companion {
 		display: none;
 	}
 	.panel-bar nav {
+		grid-column: 1 / -1;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 4px;
@@ -488,7 +539,7 @@ body.panel {
 	}
 	.panel-body {
 		margin: 0;
-		padding: 16px;
+		padding: 0 16px 16px;
 	}
 }
 @media (max-width: 720px) {
@@ -503,13 +554,6 @@ body.panel {
 		display: inline-flex;
 		background: #f8f6f2;
 		margin: 2px;
-	}
-	.panel-tools {
-		gap: 10px;
-	}
-	.panel-tools > div {
-		width: 100%;
-		justify-content: space-between;
 	}
 	.panel-heading {
 		margin: 24px 0 18px;
