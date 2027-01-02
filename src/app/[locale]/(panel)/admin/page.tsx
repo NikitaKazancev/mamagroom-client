@@ -66,10 +66,10 @@ export default async function Panel({
 				roles.pricePost,
 		],
 		['photos', ru ? 'До и после' : 'Before & after', roles.breedPut],
-		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || roles.constantPost],
-		['users', ru ? 'Пользователи' : 'Users', roles.userGet],
+		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || roles.constantPost || roles.constantDelete],
+		['users', ru ? 'Пользователи' : 'Users', roles.userGet || roles.userPost],
 		['trash', ru ? 'Корзина' : 'Trash', roles.deleteMarkedForDeletion],
-		['history', ru ? 'История' : 'History', roles.fullAccess],
+		['history', ru ? 'История' : 'History', roles.historyGet || roles.historyDelete],
 	] as const
 	const allowed = tabs.filter(row => row[2])
 	const active = allowed.find(row => row[0] === tab) ?? allowed[0]
@@ -155,7 +155,7 @@ export default async function Panel({
 				) : (
 					<>
 						{active[0] === 'history' ? (
-							<History initial={await readHistory({})} />
+							<History initial={roles.historyGet ? await readHistory({}) : null} canClean={roles.historyDelete} />
 						) : active[0] === 'trash' ? (
 							<Trash ru={ru} />
 						) : active[0] === 'procedures' ? (

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PiPencilSimpleBold, PiTrashBold, PiArrowUUpLeftBold } from 'react-icons/pi'
 import { useRouter } from 'next/navigation'
 import { changeAccount } from '@/api/user/user.server'
-import { RoleName, type User, type Role } from '@/api/user/user.types'
-import { roleKeys, type Roles } from '@/utils/auth/auth'
+import { RoleName, roleGroups, type User, type Role } from '@/api/user/user.types'
+import type { Roles } from '@/utils/auth/auth'
 import { failureMessage } from '@/api/result'
 import styles from './users-section.module.scss'
 
@@ -122,11 +122,12 @@ function Editor({
 									placeholder='Не меньше 12 символов'
 								/>
 							</label>
-							<fieldset>
-								<legend>Права доступа</legend>
-								{roleKeys
-									.filter(k => roles[k])
-									.map(k => (
+							{Object.entries(roleGroups).map(([title, keys]) => {
+								const allowed = keys.filter(k => roles[k])
+								if (!allowed.length) return null
+								return <fieldset key={title}>
+									<legend>{title}</legend>
+									{allowed.map(k => (
 										<label key={k}>
 											<input
 												type='checkbox'
@@ -148,7 +149,15 @@ function Editor({
 											{RoleName[k]}
 										</label>
 									))}
-							</fieldset>
+									{allowed.some(key => key === 'historyGet') && (
+										<p>Просмотр открывает весь журнал, включая данные сотрудников и изменения прав.</p>
+									)}
+									{keys.some(key => key === 'userGet') && !full && !selected.includes('userGet') &&
+										(selected.includes('userPut') || selected.includes('userDelete')) && (
+										<p>Для выбора сотрудника в админке требуется право просмотра пользователей.</p>
+									)}
+								</fieldset>
+							})}
 							<p>
 								{full
 									? 'Одна роль открывает все разделы и действия.'
@@ -202,6 +211,7 @@ export function Accounts({ users, roles, actorId }: Props) {
 					</button>
 				)}
 			</h2>
+			{roles.userGet ? <>
 			<input
 				type='search'
 				aria-label='Найти сотрудника'
@@ -292,6 +302,7 @@ export function Accounts({ users, roles, actorId }: Props) {
 				</tbody>
 			</table>
 			{!shown.length && <p>Никого не нашли</p>}
+			</> : <p>Вы можете добавить сотрудника. Просмотр списка пользователей недоступен.</p>}
 			{selection && <Editor roles={roles} selection={selection} close={() => select(undefined)} />}
 		</section>
 	)

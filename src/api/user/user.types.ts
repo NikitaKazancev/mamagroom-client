@@ -2,24 +2,26 @@ export type { User } from './user.api'
 
 export const RoleName = {
 	fullAccess: 'Полный доступ',
-	deleteMarkedForDeletion: 'Удалить помеченные для удаления',
-	userGet: 'Получить пользователей',
+	deleteMarkedForDeletion: 'Проверять и очищать корзину',
+	historyGet: 'Просматривать историю',
+	historyDelete: 'Очищать историю старше года',
+	userGet: 'Просматривать пользователей',
 	userPost: 'Добавить пользователя',
-	userPut: 'Изменить пользователя',
-	userDelete: 'Удалить пользователя',
+	userPut: 'Изменить или восстановить пользователя',
+	userDelete: 'Отключить пользователя',
 	breedPost: 'Добавить породу',
-	breedPut: 'Изменить породу',
-	breedDelete: 'Удалить породу',
-	constantPost: 'Добавить текст на сайте',
-	constantPut: 'Изменить текст на сайте',
-	constantDelete: 'Удалить текст на сайте',
+	breedPut: 'Изменить или восстановить породу и управлять фото до и после',
+	breedDelete: 'Пометить породу на удаление',
+	constantPost: 'Впервые изменить встроенный текст',
+	constantPut: 'Изменить сохранённый текст',
+	constantDelete: 'Сбросить текст к исходному',
 	pricePost: 'Добавить цену',
-	pricePut: 'Изменить цену',
-	priceDelete: 'Удалить цену',
+	pricePut: 'Изменить цену или восстановить её',
+	priceDelete: 'Пометить цену на удаление',
 	procedurePost: 'Добавить процедуру',
-	procedurePut: 'Изменить процедуру',
-	procedureDelete: 'Удалить процедуру',
-	filePostPut: 'Изменить картинку',
+	procedurePut: 'Изменить процедуру или восстановить её',
+	procedureDelete: 'Пометить процедуру на удаление',
+	filePostPut: 'Загрузить фон страницы через API',
 } as const
 
 export const roleName = (role: Role): string => {
@@ -27,3 +29,15 @@ export const roleName = (role: Role): string => {
 }
 
 export type Role = keyof typeof RoleName
+
+export const roleGroups = {
+	'Все разделы': ['fullAccess'],
+	'История': ['historyGet', 'historyDelete'],
+	'Породы и фотографии': ['breedPost', 'breedPut', 'breedDelete'],
+	'Цены и ссылки на запись': ['pricePost', 'pricePut', 'priceDelete'],
+	'Процедуры': ['procedurePost', 'procedurePut', 'procedureDelete'],
+	'Тексты': ['constantPost', 'constantPut', 'constantDelete'],
+	'Пользователи': ['userGet', 'userPost', 'userPut', 'userDelete'],
+	'Корзина': ['deleteMarkedForDeletion'],
+	'Фоны страниц': ['filePostPut'],
+} satisfies Record<string, Role[]>

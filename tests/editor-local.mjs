@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { parseEnv } from 'node:util'
 import { studioCopy, copyKeys } from '../src/modules/studio/content.ts'
 import { CONSTANT_NAMES } from '../src/api/constant/constant.types.ts'
+import { RoleName, roleGroups } from '../src/api/user/user.types.ts'
 
 const server = new URL('../../mamagroom-server/', import.meta.url)
 const requireServer = createRequire(new URL('package.json', server))
@@ -13,7 +14,9 @@ const env = parseEnv(readFileSync(new URL('.env', server), 'utf8'))
 const url = new URL(env.DATABASE_MAIN_URL)
 assert(['localhost', '127.0.0.1'].includes(url.hostname) && url.pathname === '/mamagroom')
 assert(env.NODE_ENV !== 'production' && !url.searchParams.has('host'))
-const { PrismaClient } = requireServer('@prisma/client')
+const { PrismaClient, Role } = requireServer('@prisma/client')
+assert.deepEqual(Object.keys(RoleName).sort(), Object.values(Role).sort())
+assert.deepEqual(Object.values(roleGroups).flat().sort(), Object.keys(RoleName).sort())
 const { PrismaPg } = requireServer('@prisma/adapter-pg')
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url.href }) })
 const name = 'e2e-' + crypto.randomUUID()
@@ -40,6 +43,7 @@ const user = await db.user.create({
 	data: { email, password: await requireServer('argon2').hash(password), roles: ['fullAccess'] },
 })
 let breedId
+const delegates = []
 try {
 	const defaults = Object.fromEntries(copyKeys.map(key => [CONSTANT_NAMES[key], {
 		value: studioCopy('ru', {})[key], value_en: studioCopy('en', {})[key],
@@ -120,6 +124,21 @@ try {
 		await verifyCache({ email, password, data, price, request, headers })
 	} else {
 		await db.price.delete({ where: { id: price.id, breedId } })
+		for (const rights of [['historyGet'], ['historyDelete', 'userPost', 'constantDelete']]) {
+			const credentials = { email: crypto.randomUUID() + '@example.test', password: crypto.randomUUID() }
+			const record = await request('users', 'POST', { ...credentials, roles: rights }, 201)
+			delegates.push({ id: record.id, ...credentials })
+			const session = await request('auth/login', 'POST', credentials, 201)
+			headers.Authorization = 'Bearer ' + session.token
+			const read = rights.includes('historyGet')
+			await request('history', 'GET', undefined, read ? 200 : 403)
+			await request('history/cleanup', 'GET', undefined, read ? 403 : 200)
+			await request('history/cleanup', 'DELETE', {}, read ? 403 : 400)
+			await request('delete-marked-for-deletion', 'GET', undefined, 403)
+			await request('users', 'GET', undefined, 403)
+			headers.Authorization = 'Bearer ' + token
+		}
+		process.stdout.write('All role keys and independent HTTP history permissions passed\n')
 		const logout = await fetch(api + 'auth/logout', { method: 'POST', headers, redirect: 'error' })
 		assert(logout.ok)
 		process.stdout.write(
@@ -138,7 +157,7 @@ try {
 			actorId: user.id, actor: email, objectId: name, entity: 'purge', action: 'purge',
 			label: 'Тест очистки ' + name, changes: { price: 4, breed: 1 },
 		} })
-		const fixture = { canCreateText, canCreateNav, email, password, breedId, name, removedId: helper.id,
+		const fixture = { canCreateText, canCreateNav, email, password, breedId, name, removedId: helper.id, delegates,
 			defaultIntro: defaults.intro.value, image: png.toString('base64') }
 		const result = spawnSync(
 			process.execPath,
@@ -168,8 +187,9 @@ try {
 	await db.$transaction([
 		// Only this disposable local fixture. No global retention or trash cleanup.
 		db.changeHistory.deleteMany({ where: { OR: [
-			{ actorId: user.id }, { entity: 'user', objectId: user.id },
+			{ actorId: { in: [user.id, ...delegates.map(d => d.id)] } }, { entity: 'user', objectId: user.id },
 		] } }),
+		db.user.deleteMany({ where: { id: { in: delegates.map(d => d.id) } } }),
 		db.user.delete({ where: { id: user.id } }),
 		db.user.deleteMany({ where: { email: helperEmail } }),
 		db.procedure.deleteMany({ where: { name: 'Услуга ' + name } }),

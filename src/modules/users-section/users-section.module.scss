@@ -96,10 +96,11 @@
 		display: grid;
 		gap: 5px;
 	}
-	fieldset label:first-of-type {
+	fieldset label:has(input[value='fullAccess']) {
 		background: #dceee7;
 	}
 	fieldset input {
+		flex: none;
 		margin: 0;
 		width: 20px;
 		height: 20px;

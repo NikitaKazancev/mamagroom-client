@@ -32,15 +32,15 @@ export type HistoryFilter = z.infer<typeof filters>
 export type HistoryItem = z.infer<typeof page>['items'][number]
 export type Cleanup = z.infer<typeof preview>
 
-async function access() {
+async function access(permission: 'historyGet' | 'historyDelete') {
 	const token = await getToken()
 	if (!token) return httpError(401)
-	if (!(await getRoles()).fullAccess) return httpError(403)
+	if (!(await getRoles())[permission]) return httpError(403)
 	return token
 }
 
 export async function readHistory(filter: HistoryFilter) {
-	const token = await access()
+	const token = await access('historyGet')
 	if (typeof token !== 'string') return token
 	const parsed = filters.safeParse(filter)
 	if (!parsed.success) return httpError(400)
@@ -48,13 +48,13 @@ export async function readHistory(filter: HistoryFilter) {
 }
 
 export async function previewHistory() {
-	const token = await access()
+	const token = await access('historyDelete')
 	if (typeof token !== 'string') return token
 	return send(apiUrl('history/cleanup'), { token }, preview)
 }
 
 export async function cleanHistory(snapshot: Cleanup) {
-	const token = await access()
+	const token = await access('historyDelete')
 	if (typeof token !== 'string') return token
 	const parsed = preview.safeParse(snapshot)
 	if (!parsed.success || !parsed.data.count) return httpError(400)
