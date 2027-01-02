@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef } from 'react'
+import { useId, useRef, useSyncExternalStore } from 'react'
 import { Select as Base } from '@base-ui/react/select'
 import { PiCaretDownBold, PiCheckBold } from 'react-icons/pi'
 import styles from './select.module.scss'
@@ -28,7 +28,11 @@ function item({ name, value }: Option) {
 	)
 }
 
+const subscribe = () => () => {}
+
 export function Select({ title, options, empty = 'Выберите…', hint, onChange, ...props }: Props) {
+	// Before hydration the server-rendered trigger cannot open its portal.
+	const ready = useSyncExternalStore(subscribe, () => true, () => false)
 	const uniqueId = useId()
 	const id = props.id ?? uniqueId
 	const trigger = useRef<HTMLButtonElement>(null)
@@ -42,7 +46,7 @@ export function Select({ title, options, empty = 'Выберите…', hint, on
 	return (
 		<div className={styles.wrapper}>
 			<label htmlFor={id}>{title}</label>
-			<Base.Root<string> {...props} id={id} modal={false}
+			<Base.Root<string> {...props} id={id} modal={false} disabled={!ready}
 				items={options.map(({ name, value }) => ({ label: name, value }))}
 				onValueChange={value => {
 					if (value !== null && trigger.current) onChange?.(value, trigger.current)

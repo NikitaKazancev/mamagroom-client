@@ -11,6 +11,7 @@
 	text-align: left;
 	cursor: pointer;
 	overflow-wrap: anywhere;
+	&:disabled, &[data-disabled] {cursor: wait; opacity: .65}
 }
 .arrow {display: flex; flex: none; color: #24655e}
 .trigger[data-popup-open] .arrow {transform: rotate(180deg)}

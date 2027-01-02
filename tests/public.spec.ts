@@ -315,6 +315,26 @@ test('breed suggestions and initial pets follow database preferences', async ({p
 	await expect(page.locator('#choices .general')).toHaveCount(0)
 })
 
+test('weight picker only accepts a click once its handlers are ready', async ({ page }) => {
+	let resume!: () => void
+	const gate = new Promise<void>(resolve => { resume = resolve })
+	await page.route('**/_next/static/**/*.js*', async route => {
+		await gate
+		await route.continue()
+	})
+	const weight = page.locator('#weight')
+	try {
+		await page.goto('/en?breed=mg-ru-18214466#price', { waitUntil: 'commit' })
+		await expect(weight).toBeVisible()
+		expect(await weight.isDisabled()).toBe(true)
+	} finally {
+		resume()
+	}
+	await page.locator('[data-decline]').click()
+	await pick(weight, '21:30')
+	await expect(page.locator('.tariff')).toContainText('21–30')
+})
+
 test('booking keeps the chosen service and weight, and resets on general booking', async ({ page }) => {
 	async function checkDestination(id: string, ru: boolean) {
 		const api = new URL(page.url()).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
@@ -358,10 +378,11 @@ test('gallery stays in place when the length of the grooming rules changes', asy
 	for (const width of isMobile ? [390] : [1521, 1024, 800]) {
 		await page.setViewportSize({width, height: isMobile ? 844 : 713})
 		await page.goto('/ru?breed=mg-ru-12999962')
+		const picker = page.locator('#workBreed')
+		await expect(picker).toBeEnabled()
 		if (await page.locator('[data-decline]').isVisible()) await page.locator('[data-decline]').click()
 		await page.evaluate(() => document.fonts.ready)
 		await page.locator('#works').evaluate(el => el.scrollIntoView({behavior: 'instant'}))
-		const picker = page.locator('#workBreed')
 		const position = () => page.evaluate(() => ['.compare', '#workBreed']
 			.map(s => document.querySelector(s)!.getBoundingClientRect().top))
 		const start = await position()
