@@ -87,6 +87,13 @@ try {
 	breedId = (await request('breeds', 'POST', { name, nameEn, type: 'smallDog' }, 201)).id
 	assert.equal((await request('breeds/' + breedId + '?language=en')).name, nameEn)
 	await request('breeds/' + breedId, 'PUT', { name, nameEn: ' ', type: 'smallDog' }, 400)
+	const work = 'breeds/' + breedId + '/work'
+	const { updatedAt } = await request('breeds/' + breedId)
+	const rules = { expectedUpdatedAt: updatedAt, workText: 'Правила', workTextEn: 'Rules' }
+	await request(work, 'PUT', { ...rules, workTextEn: ' ' }, 400)
+	await request(work, 'PUT', rules)
+	await request(work, 'PUT', rules, 409)
+	assert.equal((await request('breeds/' + breedId + '?language=en')).workText, 'Rules')
 	const procedures = await request('procedures?language=ru&isDeleted=false')
 	const data = { breedId, procedureId: procedures[0].id, time: 30.5, weight: 1.5, price: 10 }
 	await request('prices', 'POST', { ...data, maxPrice: 1 }, 400)
@@ -132,6 +139,7 @@ try {
 			headers.Authorization = 'Bearer ' + session.token
 			const read = rights.includes('historyGet')
 			await request('history', 'GET', undefined, read ? 200 : 403)
+			await request(work, 'PUT', rules, 403)
 			await request('history/cleanup', 'GET', undefined, read ? 403 : 200)
 			await request('history/cleanup', 'DELETE', {}, read ? 403 : 400)
 			await request('delete-marked-for-deletion', 'GET', undefined, 403)

@@ -9,7 +9,7 @@ export async function saveWork(id: string, version: string, form: FormData | nul
 		return mutate(path + '/clear', 'PUT', { expectedUpdatedAt: version }, 'breedPut', ['breeds'])
 	const data = new FormData()
 	data.set('expectedUpdatedAt', version)
-	for (const key of ['workTitle', 'workText', 'workTitleEn', 'workTextEn', 'before', 'after']) {
+	for (const key of ['workText', 'workTextEn', 'before', 'after']) {
 		const value = form.get(key)
 		if (value !== null) data.set(key, value)
 	}

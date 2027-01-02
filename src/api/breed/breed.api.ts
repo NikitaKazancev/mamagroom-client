@@ -6,9 +6,7 @@ import { imageUrl, named, type LocalizedFilter } from '../schema'
 export const breedSchema = named.extend({
 	beforeImage: imageUrl.optional(),
 	afterImage: imageUrl.optional(),
-	workTitle: z.string().nullish(),
 	workText: z.string().nullish(),
-	workTitleEn: z.string().nullish(),
 	workTextEn: z.string().nullish(),
 	type: z.enum(['cat', 'smallDog', 'mediumDog', 'bigDog']),
 })

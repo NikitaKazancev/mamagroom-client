@@ -67,8 +67,8 @@ export function Comparison({ breed, clear, copy }: { copy: Copy; breed: Breed; c
 			</figure>
 			<div className='story'>
 				<div aria-live='polite' aria-atomic='true'>
-					<h3 id='subject'>{pair?.title ?? breed.name}</h3>
-					<p id='technique'>{pair?.text ?? (pair?.example ? copy.exampleText : undefined)}</p>
+					<h3 id='subject'>{breed.name}</h3>
+					<p id='technique'>{breed.workText ?? copy.exampleText}</p>
 				</div>
 				<a href='#picked' onClick={clear} id='backRates' className='btn outline'>
 					{copy.backPrices} <Icon name='up' />

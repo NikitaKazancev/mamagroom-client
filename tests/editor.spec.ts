@@ -397,28 +397,94 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
 		await expect(page.locator('[data-preview]')).toHaveCount(0)
 		await expect(page.getByText('Для этой породы пока нет фотографий.')).toHaveCount(0)
-		for (const field of ['before', 'after'])
-			await page.locator('input[name=' + field + ']').setInputFiles({
-				name: field + '.png',
-				mimeType: 'image/png',
-				buffer: Buffer.from(image, 'base64'),
-			})
-		await page.locator('[name=workTitle]').fill('Стрижка')
+		await expect(page.locator('[name=workTitle], [name=workTitleEn]')).toHaveCount(0)
+		await expect(page.getByText('Краткие правила стрижки')).toHaveCount(2)
 		await page.locator('[name=workText]').fill(name)
-		await page.locator('[name=workTitleEn]').fill('Grooming')
 		await page.locator('[name=workTextEn]').fill('English ' + name)
 		await button('Сохранить').click()
+		await expect(page.locator('[name=workText]')).toHaveValue(name)
+		await expect.poll(async () => (await (await page.request.get(
+			'http://localhost:8080/api/breeds/' + breedId
+		)).json()).workText).toBe(name)
+		await page.reload()
+		await expect(page.locator('[name=workTextEn]')).toHaveValue('English ' + name)
+		const select = (field: string, buffer: Buffer) =>
+			page.locator('input[name=' + field + ']').setInputFiles({
+				name: field + '.png', mimeType: 'image/png', buffer,
+			})
+		const thumbs = page.locator('.work-editor img')
+		await select('before', Buffer.from('broken'))
+		await expect(page.locator('.work-editor [role=alert]')).toBeVisible()
+		await select('before', Buffer.from(image, 'base64'))
+		await expect(thumbs).toHaveCount(1)
+		await expect(dialog).toHaveCount(0)
+		await button('Сохранить').click()
+		await expect(page.locator('.work-editor [role=alert]')).toContainText('оба фото')
+		for (const side of ['before', 'after']) {
+			const bytes = await page.evaluate(vertical => {
+				const c = document.createElement('canvas')
+				c.width = vertical ? 300 : 600
+				c.height = vertical ? 600 : 300
+				const ctx = c.getContext('2d')!
+				ctx.fillStyle = '#234'
+				ctx.fillRect(0, 0, c.width, c.height)
+				ctx.fillStyle = '#fff'
+				ctx.fillRect(0, 0, 300, 300)
+				return c.toDataURL().split(',')[1]
+			}, side === 'before')
+			const file = Buffer.from(bytes, 'base64')
+			if (side === 'before') {
+				await select(side, file)
+				await expect(dialog).toBeVisible()
+				await page.keyboard.press('Escape')
+				await expect(dialog).toHaveCount(0)
+				await expect(thumbs).toHaveCount(1)
+			}
+			await select(side, file)
+			await expect(dialog).toBeVisible()
+			const canvas = dialog.locator('canvas')
+			const pixels = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL())
+			const initial = await pixels()
+			await canvas.press(side === 'before' ? 'ArrowUp' : 'ArrowLeft')
+			await expect.poll(pixels).not.toEqual(initial)
+			await dialog.getByRole('slider').press('ArrowRight')
+			await expect(dialog.getByRole('slider')).toHaveValue('101')
+			const bounds = (await canvas.boundingBox())!
+			expect(bounds.width).toBeCloseTo(bounds.height, 0)
+			expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+			const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2
+			const previous = await pixels()
+			await page.mouse.move(x, y)
+			await page.mouse.down()
+			await page.mouse.move(x + 40, y + 40, { steps: 4 })
+			await page.mouse.up()
+			await expect.poll(pixels).not.toEqual(previous)
+			await button('Применить').click()
+			await expect(dialog).toHaveCount(0)
+			await expect(button('Сохранить')).toBeEnabled()
+		}
+		await expect(thumbs).toHaveCount(2)
+		await button('Сохранить').click()
+		async function download(label: string) {
+			const downloading = page.waitForEvent('download')
+			await button('Скачать «' + label + '»').click()
+			const file = await downloading
+			expect(file.suggestedFilename()).toContain(label + '.webp')
+			expect(await file.failure()).toBeNull()
+		}
 		const published = page.locator('[data-preview=saved]')
 		await expect(published.getByRole('slider')).toHaveValue('50')
 		await expect(published.locator('img')).toHaveCount(2)
-		await expect(published).toContainText('Стрижка')
+		await download('До')
+		await download('После')
+		await expect.poll(() => published.locator('img').first().evaluate(el => (el as HTMLImageElement).naturalWidth)).toBe(297)
 		await published.locator('input').press('ArrowLeft')
 		await expect(published.locator('input')).toHaveValue('49')
-		await page.locator('[name=workTitle]').fill('Стрижка и уход')
+		await page.locator('[name=workText]').fill('Правила ' + name)
 		await button('Сохранить').click()
-		await expect(published).toContainText('Стрижка и уход')
+		await expect.poll(async () => (await (await page.request.get('http://localhost:8080/api/breeds/' + breedId)).json()).workText).toBe('Правила ' + name)
 		await page.reload()
-		await expect(page.locator('[name=workText]')).toHaveValue(name)
+		await expect(page.locator('[name=workText]')).toHaveValue('Правила ' + name)
 		const data = await (
 			await page.request.get('http://localhost:8080/api/breeds/' + breedId)
 		).json()
@@ -426,7 +492,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		for (const path of [data.beforeImage, data.afterImage])
 			expect((await page.request.get('http://localhost:8080/api' + path)).status()).toBe(200)
 		await page.goto('/ru?breed=' + breedId)
-		await expect(page.locator('#technique')).toHaveText(name)
+		await expect(page.locator('#technique')).toHaveText('Правила ' + name)
 		await expect(page.locator('#works figcaption')).not.toContainText('Визуализация')
 		await expect(page.locator('#before')).toHaveAttribute(
 			'src',
@@ -453,8 +519,9 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(page.locator('#before')).toHaveAttribute('src', 'http://localhost:8080/api' + data.beforeImage)
 		await page.goto('/ru/admin?tab=photos&breed=demo-ru-malt')
 		const example = page.locator('[data-preview=demo]')
-		await expect(example).toContainText('Пример ухода')
-		await expect(page.locator('.picker small').filter({ hasText: /^ИИ$/ })).toHaveCount(0)
+		await download('До')
+		await download('После')
+		await expect(page.locator('.picker small').filter({ hasText: /^(ИИ|Пример)$/ })).toHaveCount(0)
 		for (const img of await example.locator('img').all())
 			await img.evaluate(el => (el as HTMLImageElement).decode())
 		await example.getByRole('slider').press('ArrowRight')
@@ -464,7 +531,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await photos.click({ position: { x: bounds.width / 4, y: bounds.height / 4 } })
 		await expect(example.getByRole('slider')).toHaveValue('25')
 		await expect(page.locator('#clear-work')).toHaveCount(0)
-		await expect(page.locator('[name=workTitle]')).toHaveValue('')
+		await expect(page.locator('[name=workTitle]')).toHaveCount(0)
 		await page.goto('/ru/admin?tab=texts')
 		await expect(page.locator('.panel-card h2').first()).not.toContainText('RU')
 		await expect(page.locator('.texts details')).toHaveCount(10)

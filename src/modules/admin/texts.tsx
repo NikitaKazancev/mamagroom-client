@@ -67,7 +67,7 @@ export const sections = {
 		after: 'Подпись после',
 		slide: 'Инструкция к ползунку',
 		exampleNote: 'Пояснение к иллюстрациям',
-		exampleText: 'Описание примера',
+		exampleText: 'Если правила стрижки ещё не заполнены',
 		noPhotos: 'Пока нет фото',
 		backPrices: 'Вернуться к ценам',
 		sameBreed: 'Связь с прайсом',

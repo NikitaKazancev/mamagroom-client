@@ -24,7 +24,7 @@ const totals: Record<string, string> = { ...entities, breed: 'Породы', ses
 const fields: Record<string, string> = {
 	name: 'Название', name_en: 'Название · EN', type: 'Питомец', before_image: 'Фото до',
 	after_image: 'Фото после', work_title: 'Заголовок работы', work_title_en: 'Заголовок работы · EN',
-	work_text: 'Текст работы', work_text_en: 'Текст работы · EN', is_deleted: 'Пометка на удаление',
+	work_text: 'Правила стрижки', work_text_en: 'Правила стрижки · EN', is_deleted: 'Пометка на удаление',
 	description: 'Описание', description_en: 'Описание · EN', breed_id: 'Порода', procedure_id: 'Процедура',
 	weight: 'Вес, кг', max_weight: 'Вес до, кг', time: 'Длительность, мин', price: 'Цена, ₽',
 	price_from: 'Цена «от»', billing_minutes: 'Период оплаты, мин', maxPrice: 'Максимум, ₽',
