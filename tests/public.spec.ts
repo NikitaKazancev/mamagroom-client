@@ -288,6 +288,27 @@ test('booking keeps the chosen service and weight, and resets on general booking
 	}
 })
 
+test('gallery stays in place when the length of the grooming rules changes', async ({page, isMobile}) => {
+	for (const width of isMobile ? [390] : [1521, 1024, 800]) {
+		await page.setViewportSize({width, height: isMobile ? 844 : 713})
+		await page.goto('/ru?breed=mg-ru-12999962')
+		if (await page.locator('[data-decline]').isVisible()) await page.locator('[data-decline]').click()
+		await page.evaluate(() => document.fonts.ready)
+		await page.locator('#works').evaluate(el => el.scrollIntoView({behavior: 'instant'}))
+		const picker = page.locator('#workBreed')
+		const position = () => page.evaluate(() => ['.compare', '#workBreed']
+			.map(s => document.querySelector(s)!.getBoundingClientRect().top))
+		const start = await position()
+		for (const id of ['mg-ru-11795366', 'mg-ru-5408617', 'demo-ru-cat', 'mg-ru-12999962']) {
+			await pick(picker, id)
+			await expect(picker).toHaveAttribute('data-value', id)
+			await page.locator('#after').evaluate((img: HTMLImageElement) => img.decode())
+			const end = await position()
+			for (const i of [0, 1]) expect(Math.abs(start[i] - end[i]), width + ' ' + id + ' ' + i).toBeLessThan(1.1)
+		}
+	}
+})
+
 test('photo comparison follows the visible handle, taps and keyboard', async ({ page, isMobile, browserName }) => {
 	await page.goto('/ru')
 	await page.locator('[data-decline]').click()
