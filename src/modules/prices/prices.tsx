@@ -21,12 +21,12 @@ export const Prices = async ({
 }) => {
 	const [roles, language] = await Promise.all([getRoles(), getLanguage()])
 	const [prices, procedures, t] = await Promise.all([
-		roles.pricePut || roles.priceDelete ? priceApi.findMany({ breedId: id }) : published,
-		roles.pricePost || roles.pricePut ? procedureApi.findMany({ language, isDeleted: false }) : [],
+		roles.priceRestore || roles.priceDelete ? priceApi.findMany({ breedId: id }) : published,
+		roles.pricePost || roles.priceProcedure ? procedureApi.findMany({ language, isDeleted: false }) : [],
 		getTranslations('Table'),
 	])
 	const showWeight =
-		roles.pricePut ||
+		roles.priceProcedure ||
 		roles.priceDelete ||
 		prices.some(row => row.weight != null || row.maxWeight != null)
 	return (

@@ -23,11 +23,10 @@ test('session survives reload and ends on logout', async ({ page, baseURL, isMob
 	await expect(logout).toBeAttached()
 	const fullAccess = process.env.E2E_LOCAL_FULL_ACCESS === '1'
 	await expect(page.getByRole('link', { name: 'Корзина' })).toHaveCount(fullAccess ? 1 : 0)
-	const canReadUsers = fullAccess || process.env.E2E_LOCAL_USER_GET === '1'
 	await expect(page.getByRole('button', { name: 'Обновить кэш' })).toHaveCount(0)
 	const users = await page.goto('/ru/admin?tab=users')
 	expect(users?.status()).toBe(200)
-	if (canReadUsers) {
+	if (fullAccess) {
 		await expect(page.locator('table tbody')).toContainText(email!)
 	} else {
 		await expect(page.locator('table')).toHaveCount(0)

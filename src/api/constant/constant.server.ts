@@ -1,5 +1,6 @@
 'use server'
 
+import { linkRoles } from '../user/user.types'
 import { mutate } from '../mutate'
 import { httpError } from '../result'
 import type { ConstantDto } from './constant.types'
@@ -12,7 +13,7 @@ export async function saveMessenger(form: FormData, { name, updatedAt }: Messeng
 		typeof value !== 'string' || !validMessengerLink(value)) return httpError(400)
 	return mutate('constants', 'PUT', {
 		type: 'messenger', name, value, expectedUpdatedAt: updatedAt,
-	}, 'constantPut', ['constants'])
+	}, linkRoles[name], ['constants'])
 }
 
 export async function resetStudioText(name: string, version: string) {
@@ -31,5 +32,5 @@ export async function saveConstant(formData: FormData, initial: ConstantDto) {
 	if (!create && !updatedAt) return httpError(400)
 	return mutate('constants', create ? 'POST' : 'PUT',
 		{ type, name, value, valueEn, expectedUpdatedAt: create ? undefined : updatedAt },
-		create ? 'constantPost' : 'constantPut', ['constants'])
+		'constantPut', ['constants'])
 }

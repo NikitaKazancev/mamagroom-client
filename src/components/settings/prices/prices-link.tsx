@@ -1,5 +1,6 @@
 'use client'
 
+import { editRoles } from '@/api/user/user.types'
 import { PriceDto } from '@/api/price/price.api'
 import { Procedure } from '@/api/procedure/procedure.api'
 import { Settings } from '@/modules/settings/settings'
@@ -19,7 +20,7 @@ export const SettingsPrice = ({
 	formTitle: string
 }) => {
 	const roles = useViewer().roles
-	if (!roles.pricePut && !roles.priceDelete) return null
+	if (!editRoles.price.some(key => roles[key]) && !roles.priceRestore && !roles.priceDelete) return null
 
 	return (
 		<Settings

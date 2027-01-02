@@ -49,7 +49,9 @@
 	align-items: start;
 	grid-template-columns: minmax(0, 1.25fr) minmax(235px, 1fr);
 	margin-bottom: 20px;
-	&:not(:has(figure)) { grid-template-columns: 1fr; }
+	&:not(:has(figure)), &:not(:has(.controls)) { grid-template-columns: 1fr; }
+	&:not(:has(.controls)) figure { width: min(100%, 410px); }
+	&:empty { display: none; }
 }
 .controls {
 	display: grid;

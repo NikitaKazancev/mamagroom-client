@@ -12,6 +12,7 @@ import myToast from '@/utils/dynamics/toast'
 import classNames from 'classnames'
 import { useOpenEditor } from './editor-provider'
 import type { Editor, Item } from './editor'
+import { editRoles } from '@/api/user/user.types'
 import type { Roles } from '@/utils/auth/auth'
 import styles from './settings.module.scss'
 
@@ -21,21 +22,21 @@ function actions(item: Item, roles: Roles) {
 	switch (item.type) {
 		case 'breed':
 			return {
-				edit: roles.breedPut,
+				edit: editRoles.breed.some(key => roles[key]),
 				remove: roles.breedDelete && deleteBreed,
-				recover: () => recoverBreed(item.data),
+				recover: roles.breedRestore && (() => recoverBreed(item.data)),
 			}
 		case 'price':
 			return {
-				edit: roles.pricePut,
+				edit: editRoles.price.some(key => roles[key]),
 				remove: roles.priceDelete && deletePrice,
-				recover: () => recoverPrice(item.data),
+				recover: roles.priceRestore && (() => recoverPrice(item.data)),
 			}
 		case 'procedure':
 			return {
-				edit: roles.procedurePut,
+				edit: editRoles.procedure.some(key => roles[key]),
 				remove: roles.procedureDelete && deleteProcedure,
-				recover: () => recoverProcedure(item.data),
+				recover: roles.procedureRestore && (() => recoverProcedure(item.data)),
 			}
 	}
 }
@@ -83,7 +84,7 @@ export function Settings(props: Props) {
 	if (!id) return null
 	const { edit, remove, recover } = actions(props, roles)
 	const change = isDeleted
-		? !props.blocked && edit && recover
+		? !props.blocked && recover
 		: remove && updatedAt && (() => remove(id, updatedAt))
 
 	async function update() {

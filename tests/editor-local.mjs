@@ -132,7 +132,7 @@ try {
 		await verifyCache({ email, password, data, price, request })
 	} else {
 		await db.price.delete({ where: { id: price.id, breedId } })
-		for (const rights of [['historyGet'], ['historyDelete', 'userPost', 'constantDelete']]) {
+		for (const rights of [['historyGet'], ['historyDelete', 'constantDelete'], ['workText'], ['priceAmount']]) {
 			const credentials = { email: crypto.randomUUID() + '@example.test', password: crypto.randomUUID() }
 			const record = await request('users', 'POST', { ...credentials, roles: rights }, 201)
 			delegates.push({ id: record.id, ...credentials })
@@ -140,9 +140,15 @@ try {
 			headers.Authorization = 'Bearer ' + session.token
 			const read = rights.includes('historyGet')
 			await request('history', 'GET', undefined, read ? 200 : 403)
-			await request(work, 'PUT', rules, 403)
-			await request('history/cleanup', 'GET', undefined, read ? 403 : 200)
-			await request('history/cleanup', 'DELETE', {}, read ? 403 : 400)
+			if (rights.includes('workText')) {
+				const breed = await request('breeds/' + breedId)
+				const draft = { ...rules, expectedUpdatedAt: breed.updatedAt, workTextEn: 'Rules only' }
+				await request('breeds/' + breedId, 'PUT', { name, nameEn, type: 'cat', expectedUpdatedAt: breed.updatedAt }, 403)
+				assert.equal((await request(work, 'PUT', draft)).workTextEn, 'Rules only')
+				await request(work, 'PUT', draft, 409)
+			} else await request(work, 'PUT', rules, 403)
+			await request('history/cleanup', 'GET', undefined, rights.includes('historyDelete') ? 200 : 403)
+			await request('history/cleanup', 'DELETE', {}, rights.includes('historyDelete') ? 400 : 403)
 			await request('delete-marked-for-deletion', 'GET', undefined, 403)
 			await request('users', 'GET', undefined, 403)
 			headers.Authorization = 'Bearer ' + token

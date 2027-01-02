@@ -1,3 +1,4 @@
+import { editRoles } from '@/api/user/user.types'
 import Link from 'next/link'
 import { breedApi } from '@/api/breed/breed.api'
 import { priceApi } from '@/api/price/price.api'
@@ -25,7 +26,7 @@ export async function Catalog({
 	const roles = await getRoles()
 	const ru = language === 'ru'
 	const breeds = await breedApi.findMany({
-		isDeleted: !photos && (roles.breedPut || roles.breedDelete) ? undefined : false,
+		isDeleted: !photos && (roles.breedRestore || roles.breedDelete) ? undefined : false,
 	})
 	const breed =
 		breeds.find(b => b.id === selected) ??
@@ -35,12 +36,12 @@ export async function Catalog({
 		? [[], []]
 		: await Promise.all([
 				procedureApi.findMany({
-					isDeleted: roles.procedurePut || roles.procedureDelete ? undefined : false,
+					isDeleted: roles.procedureRestore || roles.procedureDelete ? undefined : false,
 				}),
 				breed
 					? priceApi.findMany({
 							breedId: breed.id,
-							isDeleted: roles.pricePut || roles.priceDelete ? undefined : false,
+							isDeleted: roles.priceRestore || roles.priceDelete ? undefined : false,
 						})
 					: [],
 			])
@@ -128,7 +129,7 @@ export async function Catalog({
 									</div>
 								))}
 								{!prices.length && <p>{ru ? 'Пока нет цен' : 'No prices yet'}</p>}
-								{roles.breedPut && !breed.isDeleted && (
+								{editRoles.work.some(key => roles[key]) && !breed.isDeleted && (
 									<Link
 										prefetch={false}
 										href={
@@ -151,14 +152,14 @@ export async function Texts() {
 	const [rows, links, roles] = await Promise.all([
 		constantApi.studioTranslations('private'), constantApi.messengers('private'), getRoles(),
 	])
-	return <TextGroups rows={rows} links={links} canCreate={roles.constantPost} canEdit={roles.constantPut} canReset={roles.constantDelete} />
+	return <TextGroups rows={rows} links={links} roles={roles} canEdit={roles.constantPut} canReset={roles.constantDelete} />
 }
 
 export async function Services({ language }: { language: Language }) {
 	const ru = language === 'ru'
 	const roles = await getRoles()
 	const items = await procedureApi.findMany({
-		isDeleted: roles.procedurePut || roles.procedureDelete ? undefined : false,
+		isDeleted: roles.procedureRestore || roles.procedureDelete ? undefined : false,
 	})
 	return (
 		<section className='panel-card'>

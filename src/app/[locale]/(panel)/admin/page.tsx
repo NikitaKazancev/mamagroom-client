@@ -1,3 +1,4 @@
+import { editRoles, linkRoles } from '@/api/user/user.types'
 import { redirect } from 'next/navigation'
 import { breedKey } from '@/modules/studio/preferred'
 import { getRoles, getSession } from '@/context/viewer.server'
@@ -50,24 +51,22 @@ export default async function Panel({
 			'catalog',
 			ru ? 'Породы и цены' : 'Breeds & prices',
 			roles.breedPost ||
-				roles.breedPut ||
+				roles.breedRestore || editRoles.breed.some(key => roles[key]) ||
 				roles.breedDelete ||
-				roles.pricePut ||
+				roles.priceRestore || editRoles.price.some(key => roles[key]) ||
 				roles.pricePost ||
 				roles.priceDelete,
 		],
 		[
 			'procedures',
 			ru ? 'Все процедуры' : 'All services',
-			roles.procedurePut ||
+			roles.procedureRestore || roles.procedureName ||
 				roles.procedurePost ||
-				roles.procedureDelete ||
-				roles.pricePut ||
-				roles.pricePost,
+				roles.procedureDelete,
 		],
-		['photos', ru ? 'До и после' : 'Before & after', roles.breedPut],
-		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || roles.constantPost || roles.constantDelete],
-		['users', ru ? 'Пользователи' : 'Users', roles.userGet || roles.userPost],
+		['photos', ru ? 'До и после' : 'Before & after', editRoles.work.some(key => roles[key])],
+		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || Object.values(linkRoles).some(key => roles[key]) || roles.constantDelete],
+		['users', ru ? 'Пользователи' : 'Users', roles.fullAccess],
 		['trash', ru ? 'Корзина' : 'Trash', roles.deleteMarkedForDeletion],
 		['history', ru ? 'История' : 'History', roles.historyGet || roles.historyDelete],
 	] as const
@@ -157,7 +156,7 @@ export default async function Panel({
 						{active[0] === 'history' ? (
 							<History initial={roles.historyGet ? await readHistory({}) : null} canClean={roles.historyDelete} />
 						) : active[0] === 'trash' ? (
-							<Trash ru={ru} />
+							<Trash includeUsers={roles.fullAccess} ru={ru} />
 						) : active[0] === 'procedures' ? (
 							<Services language={locale} />
 						) : active[0] === 'users' ? (

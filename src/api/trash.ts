@@ -1,9 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { getRoles } from '@/context/viewer.server'
-import { getToken } from '@/utils/cookies/cookies-server.api'
-import { mutate } from './mutate'
+import { access, mutate } from './mutate'
 import { apiUrl, resources } from './request'
 import { httpError } from './result'
 import { send } from './transport'
@@ -20,9 +18,8 @@ const snapshot = z.object({
 })
 
 export async function previewTrash() {
-	const token = await getToken()
-	if (!token) return httpError(401)
-	if (!(await getRoles()).deleteMarkedForDeletion) return httpError(403)
+	const token = await access('deleteMarkedForDeletion')
+	if (typeof token !== 'string') return token
 	return send(apiUrl(path), { token }, snapshot)
 }
 

@@ -13,6 +13,13 @@ import { Select } from '@/ui/select/select'
 import { sections } from './texts'
 import styles from './history.module.scss'
 
+const retired: Record<string, string> = {
+	userGet: 'Просмотр сотрудников', userPost: 'Добавление сотрудников',
+	userPut: 'Изменение сотрудников', userDelete: 'Отключение сотрудников',
+	breedPut: 'Изменение пород и фото', pricePut: 'Изменение цен',
+	procedurePut: 'Изменение процедур', constantPost: 'Первая правка текста', filePostPut: 'Загрузка фона',
+}
+
 const entities: Record<string, string> = {
 	price: 'Цены', breed: 'Породы и фото', procedure: 'Процедуры', constant: 'Тексты',
 	user: 'Пользователи', background: 'Фоны', purge: 'Корзина', retention: 'Журнал',
@@ -49,7 +56,7 @@ const options = (values: Record<string, string>, title: string) =>
 function display(key: string, value: unknown) {
 	if (value == null || value === '') return '—'
 	if (typeof value === 'boolean') return value ? 'Да' : 'Нет'
-	if (Array.isArray(value)) return value.map(role => RoleName[role as Role] ?? role).join(', ') || 'Без прав'
+	if (Array.isArray(value)) return value.map(role => RoleName[role as Role] ?? retired[role] ?? role).join(', ') || 'Без прав'
 	if (key === 'type') return types[String(value)] ?? String(value)
 	return String(value)
 }

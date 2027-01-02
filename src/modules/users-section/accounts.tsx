@@ -5,21 +5,18 @@ import { PiPencilSimpleBold, PiTrashBold, PiArrowUUpLeftBold } from 'react-icons
 import { useRouter } from 'next/navigation'
 import { changeAccount } from '@/api/user/user.server'
 import { RoleName, roleGroups, type User, type Role } from '@/api/user/user.types'
-import type { Roles } from '@/utils/auth/auth'
 import { failureMessage } from '@/api/result'
 import styles from './users-section.module.scss'
 
 type Selection =
 	{ action: 'create'; user?: undefined } | { action: 'edit' | 'remove' | 'restore'; user: User }
-type Props = { users: User[]; roles: Roles; actorId: string }
+type Props = { users: User[]; actorId: string }
 
 function Editor({
 	selection,
-	roles,
 	close,
 }: {
 	selection: Selection
-	roles: Roles
 	close: () => void
 }) {
 	const { user, action } = selection
@@ -122,12 +119,11 @@ function Editor({
 									placeholder='Не меньше 12 символов'
 								/>
 							</label>
+							<p>Права на поля действуют для всех записей и сразу для обоих языков. При добавлении можно заполнить всю новую запись. Управлять пользователями можно только с полным доступом.</p>
 							{Object.entries(roleGroups).map(([title, keys]) => {
-								const allowed = keys.filter(k => roles[k])
-								if (!allowed.length) return null
 								return <fieldset key={title}>
 									<legend>{title}</legend>
-									{allowed.map(k => (
+									{keys.map(k => (
 										<label key={k}>
 											<input
 												type='checkbox'
@@ -149,12 +145,8 @@ function Editor({
 											{RoleName[k]}
 										</label>
 									))}
-									{allowed.some(key => key === 'historyGet') && (
+									{keys.some(key => key === 'historyGet') && (
 										<p>Просмотр открывает весь журнал, включая данные сотрудников и изменения прав.</p>
-									)}
-									{keys.some(key => key === 'userGet') && !full && !selected.includes('userGet') &&
-										(selected.includes('userPut') || selected.includes('userDelete')) && (
-										<p>Для выбора сотрудника в админке требуется право просмотра пользователей.</p>
 									)}
 								</fieldset>
 							})}
@@ -194,7 +186,7 @@ function Editor({
 	)
 }
 
-export function Accounts({ users, roles, actorId }: Props) {
+export function Accounts({ users, actorId }: Props) {
 	const [expanded, expand] = useState('')
 	const [selection, select] = useState<Selection>()
 	const [query, search] = useState('')
@@ -205,13 +197,10 @@ export function Accounts({ users, roles, actorId }: Props) {
 		<section className={'panel-card ' + styles.main}>
 			<h2>
 				Команда салона{' '}
-				{roles.userPost && (
-					<button className='primary' onClick={() => select({ action: 'create' })}>
-						Добавить сотрудника
-					</button>
-				)}
+				<button className='primary' onClick={() => select({ action: 'create' })}>
+					Добавить сотрудника
+				</button>
 			</h2>
-			{roles.userGet ? <>
 			<input
 				type='search'
 				aria-label='Найти сотрудника'
@@ -230,7 +219,6 @@ export function Accounts({ users, roles, actorId }: Props) {
 				</thead>
 				<tbody>
 					{shown.map(u => {
-						const allowed = u.roles.every(r => roles[r])
 						const own = actorId === u.id
 						return (
 							<tr key={u.id}>
@@ -269,7 +257,7 @@ export function Accounts({ users, roles, actorId }: Props) {
 								<td>{u.isDeleted ? 'Отключён' : 'Активен'}</td>
 								<td>
 									<div data-editor data-account-actions>
-										{allowed && !own && roles.userDelete && !u.isDeleted && (
+										{!own && !u.isDeleted && (
 											<button
 												type='button'
 												title='Отключить'
@@ -281,19 +269,17 @@ export function Accounts({ users, roles, actorId }: Props) {
 												<PiTrashBold aria-hidden />
 											</button>
 										)}
-										{allowed && roles.userPut && (
-											<button
-												type='button'
-												title={u.isDeleted ? 'Восстановить' : 'Изменить'}
-												aria-haspopup='dialog'
-												aria-label={(u.isDeleted ? 'Восстановить' : 'Изменить') + ' • ' + u.email}
-												onClick={() =>
-													select({ action: u.isDeleted ? 'restore' : 'edit', user: u })
-												}
-											>
-												{u.isDeleted ? <PiArrowUUpLeftBold aria-hidden /> : <PiPencilSimpleBold aria-hidden />}
-											</button>
-										)}
+										<button
+											type='button'
+											title={u.isDeleted ? 'Восстановить' : 'Изменить'}
+											aria-haspopup='dialog'
+											aria-label={(u.isDeleted ? 'Восстановить' : 'Изменить') + ' • ' + u.email}
+											onClick={() =>
+												select({ action: u.isDeleted ? 'restore' : 'edit', user: u })
+											}
+										>
+											{u.isDeleted ? <PiArrowUUpLeftBold aria-hidden /> : <PiPencilSimpleBold aria-hidden />}
+										</button>
 									</div>
 								</td>
 							</tr>
@@ -302,8 +288,7 @@ export function Accounts({ users, roles, actorId }: Props) {
 				</tbody>
 			</table>
 			{!shown.length && <p>Никого не нашли</p>}
-			</> : <p>Вы можете добавить сотрудника. Просмотр списка пользователей недоступен.</p>}
-			{selection && <Editor roles={roles} selection={selection} close={() => select(undefined)} />}
+			{selection && <Editor selection={selection} close={() => select(undefined)} />}
 		</section>
 	)
 }

@@ -8,6 +8,8 @@ import { failureMessage } from '@/api/result'
 import { CONSTANT_NAMES } from '@/api/constant/constant.types'
 import { Settings } from '@/modules/settings/settings'
 import type { StudioText } from '@/api/constant/constant.api'
+import type { Roles } from '@/utils/auth/auth'
+import { linkRoles } from '@/api/user/user.types'
 import { messengerNames, type MessengerSetting } from '@/api/constant/messenger'
 import type { CopyKey } from '@/modules/studio/content'
 
@@ -117,10 +119,10 @@ export const sections = {
 type Row = StudioText & { updatedAt: string }
 const normalize = (s: string) => s.trim().toLowerCase().replaceAll('ё', 'е')
 
-export function TextGroups({ rows, links, canCreate, canEdit, canReset }: {
+export function TextGroups({ rows, links, roles, canEdit, canReset }: {
 	rows: StudioText[]
 	links: MessengerSetting[]
-	canCreate: boolean
+	roles: Roles
 	canEdit: boolean
 	canReset: boolean
 }) {
@@ -177,7 +179,7 @@ export function TextGroups({ rows, links, canCreate, canEdit, canReset }: {
 								<strong>{label}</strong>
 								<p>{link.value || 'Кнопка скрыта'}</p>
 							</div>
-							{canEdit && <Settings type='messenger' title={label} formTitle={label} data={link} />}
+							{roles[linkRoles[link.name]] && <Settings type='messenger' title={label} formTitle={label} data={link} />}
 						</div>
 					))}
 				</details>
@@ -202,7 +204,7 @@ export function TextGroups({ rows, links, canCreate, canEdit, canReset }: {
 									</div>
 								)}
 							</div>
-							{(row ? canEdit : canCreate) && (
+							{canEdit && (
 								<Settings type='constant_long' formTitle={label} title={label}
 									data={{ create: !row, updatedAt: row?.updatedAt, type: 'studio', name, value, valueEn }} />
 							)}

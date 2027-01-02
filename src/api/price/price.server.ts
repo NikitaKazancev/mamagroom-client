@@ -9,14 +9,13 @@ function priceFields(form: FormData, data: PriceDto) {
 	return {
 		...(form.has('bookingUrl') && { bookingUrl: link ? serviceBookingUrl(link) ?? link : null }),
 		breedId: data.breedId,
-		procedureId: form.get('procedureId'),
-		time: form.get('time'),
-		weight: form.get('weight') || null,
-		price: form.get('price'),
-		maxWeight: form.get('maxWeight') || null,
-		priceFrom: form.get('priceFrom') === 'true',
-		billingMinutes: form.get('billingMinutes') || null,
-		maxPrice: null,
+		procedureId: form.get('procedureId') ?? data.procedureId,
+		time: form.get('time') ?? data.time,
+		...(form.has('weight') && { weight: form.get('weight') || null }),
+		price: form.get('price') ?? data.price,
+		...(form.has('maxWeight') && { maxWeight: form.get('maxWeight') || null }),
+		...(form.has('priceFrom') && { priceFrom: form.get('priceFrom') === 'true' }),
+		...(form.has('billingMinutes') && { billingMinutes: form.get('billingMinutes') || null }),
 	}
 }
 

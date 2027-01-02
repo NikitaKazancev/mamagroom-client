@@ -6,24 +6,31 @@ import { authApi } from './auth/auth.api'
 import { apiUrl, type Resource } from './request'
 import { httpError, type ActionResult } from './result'
 import { send } from './transport'
-import type { Role } from './user/user.types'
+import { editRoles, type Role } from './user/user.types'
 
 type Method = 'POST' | 'PUT' | 'DELETE'
+
+// Preserve the session read failure. Only an authenticated user can lack a permission.
+export async function access(role: Role | Role[]) {
+	const session = await authApi.me()
+	if (!session.ok) return session
+	const granted = generateRoles(session.data.roles)
+	if (!(Array.isArray(role) ? role.some(key => granted[key]) : granted[role])) return httpError(403)
+	const token = await getToken()
+	return token || httpError(401)
+}
 
 // Each action fixes its own endpoint, permission and cache dependencies.
 export async function mutate(
 	path: string,
 	method: Method,
 	body: object | undefined,
-	role: Role,
+	role: Role | Role[],
 	tags: Resource[],
 	purgeRevision?: string
 ): Promise<ActionResult> {
-	const session = await authApi.me()
-	if (!session.ok) return session
-	if (!generateRoles(session.data.roles)[role]) return httpError(403)
-	const token = await getToken()
-	if (!token) return httpError(401)
+	const token = await access(role)
+	if (typeof token !== 'string') return token
 	const result = await send(apiUrl(path), {
 		method, token, body, purgeRevision, timeout: body instanceof FormData ? 20000 : 15000,
 	})
@@ -41,7 +48,6 @@ const catalog = {
 	procedure: 'procedures',
 } as const satisfies Record<string, Resource>
 
-const suffix = { POST: 'Post', PUT: 'Put', DELETE: 'Delete' } as const
 
 export function versioned(body: object, expectedUpdatedAt?: string) {
 	if (!expectedUpdatedAt) throw new Error('Missing record version')
@@ -74,5 +80,8 @@ export function changeItem(
 	}
 	const tags: Resource[] = [resource]
 	if (entity === 'breed' || entity === 'procedure') tags.push('prices')
-	return mutate(path, method, body, `${entity}${suffix[method]}`, tags)
+	const required: Role | Role[] = method === 'POST' ? `${entity}Post`
+		: method === 'DELETE' ? `${entity}Delete`
+		: restore ? `${entity}Restore` : editRoles[entity]
+	return mutate(path, method, body, required, tags)
 }

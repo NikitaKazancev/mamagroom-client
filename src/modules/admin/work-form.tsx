@@ -1,5 +1,6 @@
 'use client'
 
+import { useViewer } from '@/context/viewer'
 import Image from 'next/image'
 import { useState, useRef, useEffect, useSyncExternalStore, type FormEvent } from 'react'
 import { PiImageSquare } from 'react-icons/pi'
@@ -28,6 +29,7 @@ function Thumbnail({ file }: { file: File }) {
 
 export function WorkForm({ breed }: { breed: Breed }) {
 	const router = useRouter()
+	const { roles } = useViewer()
 	const ready = useSyncExternalStore(
 		() => () => {},
 		() => true,
@@ -39,6 +41,10 @@ export function WorkForm({ breed }: { breed: Breed }) {
 	const [draft, setDraft] = useState<Draft>()
 	const [photos, setPhotos] = useState<Partial<Record<Side, File>>>({})
 	const present = !!(breed.beforeImage && breed.afterImage)
+	const canUpload = {
+		before: roles.workBefore && (present || roles.workAfter),
+		after: roles.workAfter && (present || roles.workBefore),
+	}
 
 	async function prepare(side: Side, make: () => Promise<File | undefined>) {
 		if (busy.current) return
@@ -88,8 +94,10 @@ export function WorkForm({ breed }: { breed: Breed }) {
 				<fieldset disabled={!ready || pending || !!draft}>
 					<div className={styles.gallery}>
 						<WorkPreview breed={breed} />
-						<div className={styles.controls}>
+						{!present && !roles.workText && !canUpload.before && <p>Для добавления первой пары нужны права на оба фото.</p>}
+						{(canUpload.before || canUpload.after) && <div className={styles.controls}>
 							{(['before', 'after'] as const).map(side => {
+								if (!canUpload[side]) return null
 								const file = photos[side]
 								const url = side === 'before' ? breed.beforeImage : breed.afterImage
 								return (
@@ -119,9 +127,9 @@ export function WorkForm({ breed }: { breed: Breed }) {
 							{(photos.before || photos.after) && (
 								<button type='button' onClick={() => { setPhotos({}); setMessage('') }}>Отменить выбор фото</button>
 							)}
-						</div>
+						</div>}
 					</div>
-					<div className='pair'>
+					{roles.workText && <div className='pair'>
 						{(['ru', 'en'] as const).map(language => {
 							const en = language === 'en'
 							return (
@@ -137,9 +145,9 @@ export function WorkForm({ breed }: { breed: Breed }) {
 								</div>
 							)
 						})}
-					</div>
+					</div>}
 					<div className={styles.actions}>
-						<button className='primary'>{pending ? '…' : 'Сохранить'}</button>
+						<button className='primary' disabled={!roles.workText && !photos.before && !photos.after}>{pending ? '…' : 'Сохранить'}</button>
 					</div>
 					{message && <p role='alert'>{message}</p>}
 				</fieldset>

@@ -175,6 +175,8 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(dialog).toBeVisible()
 		await field('password').fill(crypto.randomUUID())
 		const unlimited = dialog.getByLabel('Полный доступ')
+		await expect(dialog.getByLabel('Изменить краткие правила стрижки')).toHaveCount(1)
+		await expect(dialog.locator('input[value=userGet], input[value=filePostPut], input[value=breedPut], input[value=constantPost]')).toHaveCount(0)
 		const editPrice = dialog.getByLabel('Изменить цену')
 		const historyRead = dialog.getByLabel('Просматривать историю')
 		const historyClean = dialog.getByLabel('Очищать историю старше года')
@@ -636,6 +638,52 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 			await expect(page.getByText('Salon ' + name + ' updated')).toBeVisible()
 		} else await page.keyboard.press('Escape')
 	})
+	await test.step('limit editors to grooming rules or the amount, even on a direct account URL', async () => {
+		await page.goto('/ru/admin')
+		await button('Выйти').click()
+		async function signInAs(account: { email: string; password: string }) {
+			await expect(button('Войти')).toBeAttached()
+			await page.goto('/ru/admin?tab=users&breed=' + breedId)
+			await button('Войти').click()
+			await field('email').fill(account.email)
+			await field('password').fill(account.password)
+			await dialog.getByRole('button', { name: 'Войти', exact: true }).click()
+			await expect(button('Выйти')).toBeAttached()
+		}
+		await signInAs(delegates[2])
+		await expect(header.locator('nav a')).toHaveText(['До и после'])
+		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
+		await expect(page.locator('.work-editor input[type=file]')).toHaveCount(0)
+		await expect(page.locator('[data-preview]')).toBeVisible()
+		const readBreed = async () => (await page.request.get('http://localhost:8080/api/breeds/' + breedId)).json()
+		const before = await readBreed()
+		await page.locator('[name=workText]').fill('Только правила')
+		await page.locator('[name=workTextEn]').fill('Grooming tips')
+		await button('Сохранить').click()
+		await expect.poll(readBreed).toMatchObject({
+			workText: 'Только правила', workTextEn: 'Grooming tips', name,
+			beforeImage: before.beforeImage, afterImage: before.afterImage,
+		})
+		await page.reload()
+		await expect(page.locator('[name=workTextEn]')).toHaveValue('Grooming tips')
+		await button('Выйти').click()
+		await signInAs(delegates[3])
+		await expect(header.locator('nav a')).toHaveText(['Породы и цены'])
+		await page.goto('/ru/admin?tab=catalog&breed=' + breedId)
+		await expect(button(/^Изменение породы/)).toHaveCount(0)
+		await expect(button(/^Удалить • цены/)).toHaveCount(0)
+		for (const amount of ['42', '0']) {
+			await button(/^Изменение цены/).click()
+			await expect(dialog.locator('input[name]')).toHaveCount(1)
+			await field('price').fill(amount)
+			await save()
+			await expect.poll(async () => (await (await page.request.get(
+				'http://localhost:8080/api/prices?breedId=' + breedId
+			)).json())[0].price).toBe(Number(amount))
+		}
+		await button('Выйти').click()
+		await signInAs({ email, password })
+	})
 	// Hide only our disposable breed through the UI before the direct database cleanup.
 	// This expires guest prices and breed caches without a manual refresh button.
 	await page.goto('/ru/admin?breed=' + breedId)
@@ -709,7 +757,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	})
 	await button('Выйти').click()
 	await expect(button('Войти')).toBeAttached()
-	for (const [index, account] of delegates.entries()) {
+	for (const [index, account] of delegates.slice(0, 2).entries()) {
 		await test.step(index ? 'cleanup without reading events' : 'read history without cleanup', async () => {
 			await page.goto('/ru/admin?tab=history')
 			await button('Войти').click()
@@ -729,13 +777,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 				await button('Очистить историю').click()
 				await expect(page.getByRole('status').filter({ hasText: /старше года|За последний год/ })).toBeVisible()
 				await button('Отмена').click()
-				await page.getByRole('link', { name: 'Пользователи' }).click()
-				await button('Добавить сотрудника').click()
-				await expect(dialog.getByLabel('Очищать историю старше года')).toBeVisible()
-				await expect(dialog.getByLabel('Просматривать историю')).toHaveCount(0)
-				await expect(dialog.getByLabel('Полный доступ')).toHaveCount(0)
-				await expect(page.locator('table')).toHaveCount(0)
-				await page.keyboard.press('Escape')
+				await expect(page.getByRole('link', { name: 'Пользователи' })).toHaveCount(0)
 				if (canCreateText) {
 					await page.getByRole('link', { name: 'Тексты', exact: true }).click()
 					await expect(button('Вступление')).toHaveCount(0)

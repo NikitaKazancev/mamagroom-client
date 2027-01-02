@@ -1,3 +1,4 @@
+import { editRoles } from '@/api/user/user.types'
 import { BreedDto } from '@/api/breed/breed.api'
 import { useViewer } from '@/context/viewer'
 import { Settings } from '@/modules/settings/settings'
@@ -14,7 +15,7 @@ export const SettingsBreed = ({
 	formTitle: string
 }) => {
 	const roles = useViewer().roles
-	if (!roles.breedPut && !roles.breedDelete) return null
+	if (!editRoles.breed.some(key => roles[key]) && !roles.breedRestore && !roles.breedDelete) return null
 
 	return (
 		<Settings

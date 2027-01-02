@@ -8,7 +8,11 @@ export async function postBreed(form: FormData) {
 }
 
 export async function putBreed(form: FormData, data: BreedDto) {
-	return changeItem('breed', 'PUT', data?.id, versioned({ name: form.get('name'), nameEn: form.get('nameEn'), type: form.get('type') }, data.updatedAt))
+	return changeItem('breed', 'PUT', data?.id, versioned({
+		name: form.get('name') ?? data.name,
+		nameEn: form.get('nameEn') ?? data.nameEn,
+		type: form.get('type') ?? data.type,
+	}, data.updatedAt))
 }
 
 export async function deleteBreed(id: string, expectedUpdatedAt: string) {

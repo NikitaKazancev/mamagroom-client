@@ -29,7 +29,7 @@ export async function changeAccount(input: unknown) {
 			'users',
 			'POST',
 			{ name: row.name, email: row.email, password: row.password, roles: row.roles },
-			'userPost',
+			'fullAccess',
 			[]
 		)
 	const path = 'users/' + row.id
@@ -39,7 +39,7 @@ export async function changeAccount(input: unknown) {
 			path + '?expectedUpdatedAt=' + encodeURIComponent(expectedUpdatedAt),
 			'DELETE',
 			undefined,
-			'userDelete',
+			'fullAccess',
 			[]
 		)
 	return mutate(
@@ -54,7 +54,7 @@ export async function changeAccount(input: unknown) {
 					password: row.password,
 					expectedUpdatedAt,
 				},
-		'userPut',
+		'fullAccess',
 		[]
 	)
 }

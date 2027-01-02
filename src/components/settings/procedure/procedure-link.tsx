@@ -1,3 +1,4 @@
+import { editRoles } from '@/api/user/user.types'
 import { ProcedureDto } from '@/api/procedure/procedure.api'
 import { Settings } from '@/modules/settings/settings'
 import { Roles } from '@/utils/auth/auth'
@@ -15,7 +16,7 @@ export const SettingsProcedure = ({
 	theme?: 'light' | 'dark'
 	formTitle: string
 }) => {
-	if (!roles.procedurePut && !roles.procedureDelete) return null
+	if (!editRoles.procedure.some(key => roles[key]) && !roles.procedureRestore && !roles.procedureDelete) return null
 
 	return (
 		<Settings

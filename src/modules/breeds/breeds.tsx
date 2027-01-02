@@ -18,7 +18,7 @@ export const Breeds = async ({ type, breeds }: Props) => {
 	])
 
 	const procedures =
-		roles.procedurePut || roles.procedureDelete
+		roles.procedureRestore || roles.procedureDelete
 			? await procedureApi.findMany({ language })
 			: []
 

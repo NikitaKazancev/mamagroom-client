@@ -1,4 +1,5 @@
 'use server'
+import { editRoles } from '../user/user.types'
 import { mutate } from '../mutate'
 import { httpError } from '../result'
 
@@ -11,5 +12,5 @@ export async function saveWork(id: string, version: string, form: FormData) {
 		const value = form.get(key)
 		if (value !== null) data.set(key, value)
 	}
-	return mutate(path, 'PUT', data, 'breedPut', ['breeds'])
+	return mutate(path, 'PUT', data, editRoles.work, ['breeds'])
 }

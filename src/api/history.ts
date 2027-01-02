@@ -1,8 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { getRoles } from '@/context/viewer.server'
-import { getToken } from '@/utils/cookies/cookies-server.api'
+import { access } from './mutate'
 import { apiUrl } from './request'
 import { httpError } from './result'
 import { send } from './transport'
@@ -31,13 +30,6 @@ const preview = z.strictObject({ before: z.iso.datetime(), count })
 export type HistoryFilter = z.infer<typeof filters>
 export type HistoryItem = z.infer<typeof page>['items'][number]
 export type Cleanup = z.infer<typeof preview>
-
-async function access(permission: 'historyGet' | 'historyDelete') {
-	const token = await getToken()
-	if (!token) return httpError(401)
-	if (!(await getRoles())[permission]) return httpError(403)
-	return token
-}
 
 export async function readHistory(filter: HistoryFilter) {
 	const token = await access('historyGet')

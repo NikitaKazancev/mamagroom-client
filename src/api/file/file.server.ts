@@ -13,5 +13,5 @@ export async function postFile(formData: FormData) {
 	) return httpError(400)
 	const body = new FormData()
 	body.set('file', image)
-	return mutate('files/' + path, 'POST', body, 'filePostPut', ['files'])
+	return mutate('files/' + path, 'POST', body, 'fullAccess', ['files'])
 }
