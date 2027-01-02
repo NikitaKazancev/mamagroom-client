@@ -73,7 +73,23 @@ test('each studio translation has a working, self-canonical URL', async () => {
 		assert.equal(schemas.find(s => s['@type'] === 'WebPage').about['@id'], business['@id'])
 		assert.equal(schemas.find(s => s['@type'] === 'FAQPage').mainEntity.length, 4)
 		assert.ok(business.address && business.telephone && business.hasMap && business.logo)
-		assert.doesNotMatch(JSON.stringify(business), /demo-|\(демо\)|\(demo\)/)
+		assert.doesNotMatch(JSON.stringify(business), /\(демо\)|\(demo\)/)
+		const catalog = async resource =>
+			JSON.parse((await read(api + '/' + resource + '?isDeleted=false&language=' + locale)).text)
+		const breeds = new Map((await catalog('breeds')).map(b => [b.id, b.name]))
+		const prices = (await catalog('prices')).filter(p =>
+			breeds.has(p.breedId) && !p.procedure.isDeleted &&
+			!p.id.startsWith('demo-') && !p.procedureId.startsWith('demo-')
+		)
+		const offers = business.hasOfferCatalog?.itemListElement ?? []
+		assert.deepEqual(
+			offers.map(o => o.url).sort(),
+			prices.map(p => url + '?breed=' + encodeURIComponent(p.breedId) + '#price').sort()
+		)
+		for (const offer of offers) {
+			const breedId = new URL(offer.url).searchParams.get('breed')
+			assert.ok(offer.name.startsWith(offer.itemOffered.serviceType + ' · ' + breeds.get(breedId) + ' · '), offer.url)
+		}
 		assert.equal(schemas.find(schema => schema['@type'] === 'WebPage')?.url, url)
 		assert.equal(schemas.find(schema => schema['@type'] === 'WebSite')?.url, origin + '/' + locale)
 		assert.ok(

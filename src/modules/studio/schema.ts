@@ -36,7 +36,7 @@ export function studioGraph(
 			return {
 				'@type': 'Offer',
 				name,
-				url: url + (p.breedId.startsWith('demo-') ? '' : '?breed=' + encodeURIComponent(p.breedId)) + '#price',
+				url: url + '?breed=' + encodeURIComponent(p.breedId) + '#price',
 				priceSpecification: {
 					'@type': p.billingMinutes ? 'UnitPriceSpecification' : 'PriceSpecification',
 					priceCurrency: 'RUB',
