@@ -257,7 +257,7 @@ export function Studio({
 				<section id='faq' className='wrap split faq'>
 					<div>
 						<h2>
-							{copy.faqStart}
+							{copy.faqStart}{' '}
 							<br />
 							{copy.faqEnd}
 						</h2>

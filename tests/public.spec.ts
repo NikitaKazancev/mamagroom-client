@@ -718,6 +718,23 @@ test('withdrawing analytics consent stops previously opened tabs', async ({ cont
 	await second.close()
 })
 
+test('FAQ keeps the two editable heading parts separated at every width', async ({page, baseURL, isMobile}) => {
+	const api = new URL(baseURL!).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
+	const response = await page.request.get(api + '/constants/studio')
+	expect(response.ok()).toBe(true)
+	const texts: { name: string; value: string; valueEn: string }[] = await response.json()
+	for (const language of ['ru', 'en']) {
+		const key = language === 'ru' ? 'value' : 'valueEn'
+		const parts = ['faq-start', 'faq-end'].map(name => texts.find(row => row.name === name)![key].trim())
+		await page.goto('/' + language)
+		const title = page.locator('#faq h2')
+		for (const width of isMobile ? [320, 390, 760] : [761, 1440]) {
+			await page.setViewportSize({width, height: 844})
+			expect(await title.innerText()).toBe(parts.join(width <= 760 ? ' ' : '\n'))
+		}
+	}
+})
+
 test('FAQ expands downward while the heading and first question stay put', async ({page}) => {
 	for (const language of ['ru', 'en']) {
 		await page.goto('/' + language)

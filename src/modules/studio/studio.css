@@ -1311,9 +1311,6 @@ dialog .btn {
 	.faq h2 br {
 		display: none;
 	}
-	.faq h2 br:after {
-		content: ' ';
-	}
 	footer {
 		padding: 31px 0;
 		margin-top: 22px;
