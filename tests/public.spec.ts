@@ -338,9 +338,9 @@ test('weight picker only accepts a click once its handlers are ready', async ({ 
 test('booking keeps the chosen service and weight, and resets on general booking', async ({ page }) => {
 	async function checkDestination(id: string, ru: boolean) {
 		const api = new URL(page.url()).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
-		const response = await page.request.get(api + '/prices/dikidi-ru-' + id)
+		const response = await page.request.get(api + '/prices')
 		expect(response.ok()).toBe(true)
-		const { bookingUrl } = await response.json()
+		const { bookingUrl } = (await response.json()).find((row: { id: string }) => row.id === 'dikidi-ru-' + id)
 		expect(bookingUrl).toBeDefined()
 		await expect(page.locator('#go')).toHaveAttribute('href', bookingUrl ?? 'https://dikidi.ru/mamagroom?p=1.pi-po')
 		await expect(page.locator('#visit small')).toContainText(bookingUrl

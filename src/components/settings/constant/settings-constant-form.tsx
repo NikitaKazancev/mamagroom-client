@@ -26,8 +26,7 @@ export function MessengerForm({ data, title }: Fields<'messenger'>) {
 	)
 }
 
-export function SettingsConstantForm({ data, type, title }: Fields<ConstantKind>) {
-	const Field = type === 'constant_short' ? Input : TextArea
+export function SettingsConstantForm({ data, title }: Fields<ConstantKind>) {
 	return (
 		<SettingsForm
 			save={form => saveConstant(form, data)}
@@ -36,8 +35,8 @@ export function SettingsConstantForm({ data, type, title }: Fields<ConstantKind>
 				return 'Заполните текст на обоих языках.'
 			}}
 		>
-			<Field name='value' lang='ru' title={title + ' · Русский'} defaultValue={data.value} required />
-			<Field name='valueEn' lang='en' title={title + ' · English'} defaultValue={data.valueEn} required />
+			<TextArea name='value' lang='ru' title={title + ' · Русский'} defaultValue={data.value} required />
+			<TextArea name='valueEn' lang='en' title={title + ' · English'} defaultValue={data.valueEn} required />
 		</SettingsForm>
 	)
 }

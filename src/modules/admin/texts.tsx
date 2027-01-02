@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { PiCaretDownBold, PiArrowCounterClockwiseBold } from 'react-icons/pi'
 import { resetStudioText } from '@/api/constant/constant.server'
 import { failureMessage } from '@/api/result'
-import { CONSTANT_NAMES } from '@/api/constant/constant.types'
+import { STUDIO_NAMES } from '@/api/constant/constant.types'
 import { Settings } from '@/modules/settings/settings'
 import type { StudioText } from '@/api/constant/constant.api'
 import type { Roles } from '@/utils/auth/auth'
@@ -150,7 +150,7 @@ export function TextGroups({ rows, links, roles, canEdit, canReset }: {
 	const saved = new Map(rows.map(row => [row.name, row]))
 	const groups = Object.entries(sections).map(([title, labels], index) => {
 		const items = Object.entries(labels).map(([key, label]) => {
-			const name = CONSTANT_NAMES[key as CopyKey]
+			const name = STUDIO_NAMES[key as CopyKey]
 			const text = saved.get(name)
 			if (!text) throw new Error('Missing studio text: ' + name)
 			const { value, valueEn, updatedAt } = text

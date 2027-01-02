@@ -222,7 +222,7 @@ export async function verifyCache({ email, password, data, price, request }) {
 		await page.locator('input[name=price]').fill('2104')
 		await button('Сохранить').click()
 		await page.getByText('Сохранено. Часть сайта обновится позже.', { exact: false }).first().waitFor()
-		assert.equal((await request('prices/' + price.id)).price, 2104)
+		assert.equal((await request('prices')).find(row => row.id === price.id).price, 2104)
 		log('Offline peer reported to editor, price saved')
 	} finally {
 		await browser?.close()

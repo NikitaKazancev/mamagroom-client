@@ -66,7 +66,7 @@ export function Settings(props: Props) {
 		</button>
 	)
 
-	if (props.type === 'auth' || props.type === 'file' || 'title' in props) {
+	if (props.type === 'auth' || 'title' in props) {
 		return (
 			<button
 				type='button'

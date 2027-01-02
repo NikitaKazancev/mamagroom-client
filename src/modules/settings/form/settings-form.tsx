@@ -7,7 +7,6 @@ import { useRouter } from '@/i18n/routing'
 import { ExitIcon } from '@/ui/icons/exit/exit'
 import { Button } from '@/ui/button/button'
 import { notifySaved } from '@/utils/dynamics/toast'
-import { compressImage } from '@/utils/functions'
 import styles from './settings-form.module.scss'
 
 export const DialogContext = createContext<{ title: string; close: () => void } | null>(null)
@@ -17,14 +16,13 @@ type Props = {
 	save: (form: FormData) => Promise<ActionResult>
 	validate?: (form: FormData) => string | undefined
 	onFailure?: (error: Failure) => string | undefined
-	image?: 'optional' | 'required'
 	actions?: ReactNode
 	submitLabel?: string
 	success?: string
 }
 
 export function SettingsForm({
-	children, save, validate, onFailure, image, actions,
+	children, save, validate, onFailure, actions,
 	submitLabel = 'Сохранить', success,
 }: Props) {
 	const en = useLocale() === 'en'
@@ -87,29 +85,9 @@ export function SettingsForm({
 		setPending(true)
 		setError('')
 		try {
-			if (image) {
-				const file = form.get('file')
-				if (file instanceof File && file.name) {
-					try {
-						await compressImage(form)
-					} catch (error) {
-						setError(error instanceof Error && error.message === 'Image too large'
-							? 'После сжатия файл больше 768 КиБ. Уменьшите изображение.'
-							: error instanceof Error && error.message === 'Image dimensions'
-								? 'Разрешение больше 24 мегапикселей. Уменьшите изображение.'
-								: 'Выберите непустое изображение JPEG, PNG или WebP.')
-						return
-					}
-				} else if (image === 'required') {
-					setError('Выберите изображение.')
-					return
-				} else form.delete('file')
-			}
 			const result = await save(form)
 			if (!result.ok) {
-				const fallback = image && [400, 413, 415].includes(result.status)
-					? 'Проверьте поля и изображение JPEG, PNG или WebP до 24 мегапикселей.'
-					: 'Проверьте значения полей.'
+				const fallback = 'Проверьте значения полей.'
 				setError(onFailure?.(result) ?? failureMessage(result, fallback))
 				return
 			}

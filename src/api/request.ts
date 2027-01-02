@@ -7,10 +7,10 @@ import { SERVER_URL } from './url'
 import { send } from './transport'
 import { httpError, type ApiResult } from './result'
 
-export const resources = ['breeds','constants','files','prices','procedures'] as const
+export const resources = ['breeds','constants','prices','procedures'] as const
 export type Resource = (typeof resources)[number]
 type Query = Record<string, string | number | boolean | undefined>
-type Scope = 'public' | 'catalog' | 'private' | 'anonymous'
+type Scope = 'catalog' | 'private' | 'anonymous'
 
 const base = (process.env.INTERNAL_API_URL || SERVER_URL).replace(/\/+$/, '')
 const guestBase = (process.env.PUBLIC_READ_API_URL || base).replace(/\/+$/, '')
@@ -31,7 +31,7 @@ const readOnce = cache(async function readOnce<T>(
 	tag?: Resource
 ): Promise<ApiResult<T>> {
 	let cookie = scope === 'anonymous' ? undefined : await getToken()
-	if (cookie && (scope === 'catalog' || scope === 'public')) {
+	if (cookie && scope === 'catalog') {
 		const session = await sessionRead()
 		if (!session.ok && session.status === 401) cookie = undefined
 		else if (!session.ok) return send(url, {}, schema)
@@ -63,7 +63,7 @@ const readOnce = cache(async function readOnce<T>(
 
 export const sessionRead = cache(() => readOnce(apiUrl('auth/me'), sessionSchema, 'private'))
 
-type Endpoint = Resource | 'constants/studio' | 'auth/me' | 'users' | `breeds/${string}`
+type Endpoint = Resource | 'constants/studio' | 'auth/me' | 'users'
 
 export function readApi<T>(
 	path: Endpoint,

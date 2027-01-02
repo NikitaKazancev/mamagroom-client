@@ -24,6 +24,11 @@ const helperEmail = 'guest-' + email
 const password = crypto.randomUUID()
 const api = 'http://localhost:8080/api/'
 const headers = { 'Content-Type': 'application/json' }
+async function readRow(path, id) {
+	const row = (await request(path)).find(item => item.id === id)
+	assert(row)
+	return row
+}
 async function request(path, method = 'GET', body, status = 200) {
 	const response = await fetch(api + path, {
 		redirect: 'error',
@@ -74,7 +79,7 @@ try {
 		undefined,
 		409
 	)
-	assert.equal((await request(endpoint)).name, renamed.name)
+	assert.equal((await readRow('users', helper.id)).name, renamed.name)
 	const edits = await request('history?entity=user&objectId=' + helper.id)
 	assert.deepEqual(edits.items.map(row => row.action), ['update', 'create'])
 	assert(edits.items.every(row => row.actorId === user.id))
@@ -84,15 +89,15 @@ try {
 	assert.deepEqual((await request('history?objectId=' + helper.id)).items, edits.items)
 	const nameEn = 'English ' + name
 	breedId = (await request('breeds', 'POST', { name, nameEn, type: 'smallDog' }, 201)).id
-	assert.equal((await request('breeds/' + breedId + '?language=en')).name, nameEn)
+	assert.equal((await readRow('breeds?language=en', breedId)).name, nameEn)
 	await request('breeds/' + breedId, 'PUT', { name, nameEn: ' ', type: 'smallDog' }, 400)
 	const work = 'breeds/' + breedId + '/work'
-	const { updatedAt } = await request('breeds/' + breedId)
+	const { updatedAt } = await readRow('breeds', breedId)
 	const rules = { expectedUpdatedAt: updatedAt, workText: 'Правила', workTextEn: 'Rules' }
 	await request(work, 'PUT', { ...rules, workTextEn: ' ' }, 400)
 	await request(work, 'PUT', rules)
 	await request(work, 'PUT', rules, 409)
-	assert.equal((await request('breeds/' + breedId + '?language=en')).workText, 'Rules')
+	assert.equal((await readRow('breeds?language=en', breedId)).workText, 'Rules')
 	const procedures = await request('procedures?language=ru&isDeleted=false')
 	const data = { breedId, procedureId: procedures[0].id, time: 30.5, weight: 1.5, price: 10 }
 	await request('prices', 'POST', { ...data, maxPrice: 1 }, 400)
@@ -111,7 +116,7 @@ try {
 	assert.equal(updated.billingMinutes, null)
 	assert.equal(updated.maxWeight, null)
 	await request('prices/' + price.id + '?expectedUpdatedAt=' + encodeURIComponent(price.updatedAt), 'DELETE', undefined, 409)
-	assert.equal((await request('prices/' + price.id)).isDeleted, false)
+	assert.equal((await readRow('prices', price.id)).isDeleted, false)
 	for (const language of ['ru', 'en']) {
 		const rows = await request('prices?breedId=' + breedId + '&language=' + language)
 		assert.equal(rows.length, 1)
@@ -120,7 +125,7 @@ try {
 		assert.equal(rows[0].bookingUrl, bookingUrl)
 	}
 	await request('prices/' + price.id, 'PUT', { ...data, bookingUrl: null })
-	assert.equal((await request('prices/' + price.id)).bookingUrl, null)
+	assert.equal((await readRow('prices', price.id)).bookingUrl, null)
 	const log = await request('history?entity=price&objectId=' + price.id)
 	assert(log.items.every(row => row.actorId === user.id))
 	assert.deepEqual(log.items[0].changes.booking_url, { before: bookingUrl, after: null })
@@ -141,7 +146,7 @@ try {
 			const read = rights.includes('historyGet')
 			await request('history', 'GET', undefined, read ? 200 : 403)
 			if (rights.includes('workText')) {
-				const breed = await request('breeds/' + breedId)
+				const breed = await readRow('breeds', breedId)
 				const draft = { ...rules, expectedUpdatedAt: breed.updatedAt, workTextEn: 'Rules only' }
 				await request('breeds/' + breedId, 'PUT', { name, nameEn, type: 'cat', expectedUpdatedAt: breed.updatedAt }, 403)
 				assert.equal((await request(work, 'PUT', draft)).workTextEn, 'Rules only')

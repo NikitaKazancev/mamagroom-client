@@ -1,18 +1,3 @@
-import type { Language } from '@/i18n/types'
-import type { CamelToKebab } from '@/utils/types'
-
-export const CONSTANT_TYPES = {
-	studio: 'studio',
-	homePage: 'home-page',
-	vacanciesPage: 'vacancies-page',
-	mastersPage: 'masters-page',
-	dogsPage: 'dogs-page',
-	catsPage: 'cats-page',
-	reviews: 'reviews',
-}
-
-export type ConstantType = keyof typeof CONSTANT_TYPES
-
 export const STUDIO_NAMES = {
 	title: 'title',
 	book: 'book',
@@ -96,43 +81,11 @@ export const STUDIO_NAMES = {
 	answerFour: 'answer-four',
 } as const
 
-export const CONSTANT_NAMES = {
-	...STUDIO_NAMES,
-	mainTitle: 'main-title',
-	mainDescription: 'main-description',
-	aboutUsTitle: 'about-us-title',
-	aboutUsDescription: 'about-us-description',
-	proceduresForDogsTitle: 'procedures-for-dogs-title',
-	proceduresForDogsDescription: 'procedures-for-dogs-description',
-	proceduresForCatsTitle: 'procedures-for-cats-title',
-	proceduresForCatsDescription: 'procedures-for-cats-description',
-	valuesTitle: 'values-title',
-	rating: 'rating',
-	amount: 'amount',
-	personalRating: 'personal-rating',
-	personalAmount: 'personal-amount',
-	cleanRating: 'clean-rating',
-	cleanAmount: 'clean-amount',
-} as const
-
-export type ConstantName = keyof typeof CONSTANT_NAMES
-
-export type FullConstantName = Partial<Record<`${ConstantType}_${ConstantName}`, string>>
-
-export type Constant = {
-	createdAt: Date
-	name: CamelToKebab<ConstantName>
-	language: Language
-	updatedAt: Date
-	type: CamelToKebab<ConstantType>
-	value: string
-}
-
 export type ConstantDto = {
 	updatedAt?: string
 	valueEn: string
 	create?: boolean
-	type: CamelToKebab<ConstantType>
-	name: CamelToKebab<ConstantName>
+	type: 'studio'
+	name: (typeof STUDIO_NAMES)[keyof typeof STUDIO_NAMES]
 	value: string
 }

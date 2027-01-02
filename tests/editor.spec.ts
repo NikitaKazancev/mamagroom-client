@@ -24,6 +24,11 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	expect(name).toMatch(/^e2e-[a-f0-9-]{36}$/)
 	await page.route('https://mc.yandex.ru/**', route => route.abort())
 	const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true })
+	const readBreed = async () => {
+		const response = await page.request.get('http://localhost:8080/api/breeds')
+		expect(response.ok()).toBe(true)
+		return (await response.json()).find((row: { id: string }) => row.id === breedId)
+	}
 	const dialog = page.getByRole('dialog')
 	const field = (name: string) => dialog.locator('[name=' + name + ']')
 	const save = async () => {
@@ -417,9 +422,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await button('Сохранить').click()
 		await expect(saved).toBeVisible()
 		await expect(page.locator('[name=workText]')).toHaveValue(name)
-		await expect.poll(async () => (await (await page.request.get(
-			'http://localhost:8080/api/breeds/' + breedId
-		)).json()).workText).toBe(name)
+		await expect.poll(async () => (await readBreed()).workText).toBe(name)
 		await page.reload()
 		await expect(page.locator('[name=workTextEn]')).toHaveValue('English ' + name)
 		const select = (field: string, buffer: Buffer) =>
@@ -507,12 +510,10 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(published.locator('img').last()).not.toHaveAttribute('src', originalBefore!)
 		await page.locator('[name=workText]').fill('Правила ' + name)
 		await button('Сохранить').click()
-		await expect.poll(async () => (await (await page.request.get('http://localhost:8080/api/breeds/' + breedId)).json()).workText).toBe('Правила ' + name)
+		await expect.poll(async () => (await readBreed()).workText).toBe('Правила ' + name)
 		await page.reload()
 		await expect(page.locator('[name=workText]')).toHaveValue('Правила ' + name)
-		const data = await (
-			await page.request.get('http://localhost:8080/api/breeds/' + breedId)
-		).json()
+		const data = await readBreed()
 		expect(data.beforeImage).not.toEqual(data.afterImage)
 		for (const path of [data.beforeImage, data.afterImage])
 			expect((await page.request.get('http://localhost:8080/api' + path)).status()).toBe(200)
@@ -660,7 +661,6 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await page.goto('/ru/admin?tab=photos&breed=' + breedId)
 		await expect(page.locator('.work-editor input[type=file]')).toHaveCount(0)
 		await expect(page.locator('[data-preview]')).toBeVisible()
-		const readBreed = async () => (await page.request.get('http://localhost:8080/api/breeds/' + breedId)).json()
 		const before = await readBreed()
 		await page.locator('[name=workText]').fill('Только правила')
 		await page.locator('[name=workTextEn]').fill('Grooming tips')

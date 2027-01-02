@@ -7,7 +7,7 @@ import {
 } from '@/api/history'
 import { failureMessage } from '@/api/result'
 import { RoleName, type Role } from '@/api/user/user.types'
-import { CONSTANT_NAMES } from '@/api/constant/constant.types'
+import { STUDIO_NAMES } from '@/api/constant/constant.types'
 import { messengers, messengerNames } from '@/api/constant/messenger'
 import { Select } from '@/ui/select/select'
 import { sections } from './texts'
@@ -44,7 +44,7 @@ const types: Record<string, string> = {
 }
 const texts = new Map<string, string>(Object.entries(sections).flatMap(([group, labels]) =>
 	Object.entries(labels).map(([key, title]) =>
-		['studio/' + CONSTANT_NAMES[key as keyof typeof CONSTANT_NAMES], group + ' · ' + title] as const)))
+		['studio/' + STUDIO_NAMES[key as keyof typeof STUDIO_NAMES], group + ' · ' + title] as const)))
 for (const name of messengers) texts.set('messenger/' + name, 'Мессенджеры · Ссылка на ' + messengerNames[name])
 const date = new Intl.DateTimeFormat('ru-RU', {
 	timeZone: 'Europe/Moscow', dateStyle: 'medium', timeStyle: 'medium',

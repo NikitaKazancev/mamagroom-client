@@ -1,16 +1,3 @@
-import imageCompression from '@/utils/dynamics/browser-image-compression'
-import { CamelToKebab, KebabToCamel } from './types'
-
-export const kebabToCamel = <T extends string>(str: T): KebabToCamel<T> => {
-	return str.replace(/-./g, match => match[1].toUpperCase()) as KebabToCamel<T>
-}
-
-export const camelToKebab = <T extends string>(str: T): CamelToKebab<T> => {
-	return str
-		.replace(/([a-z])([A-Z])/g, '$1-$2')
-		.toLowerCase() as CamelToKebab<T>
-}
-
 export const capitalizeFirst = (str: string) =>
 	str.charAt(0).toUpperCase() + str.slice(1)
 
@@ -50,30 +37,4 @@ export const wordByAmount = (amount: number, words: string) => {
 	} else {
 		return listOfWords[2]
 	}
-}
-
-export const compressImage = async (formData: FormData) => {
-	const file = formData.get('file')
-	if (
-		!(file instanceof File) || !file.size ||
-		!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
-	)
-		throw new Error('Unsupported image')
-	if (file.size <= 500 * 1024) {
-		if (typeof createImageBitmap === 'function') {
-			const bitmap = await createImageBitmap(file)
-			const pixels = bitmap.width * bitmap.height
-			bitmap.close()
-			if (pixels > 24_000_000) throw new Error('Image dimensions')
-		}
-		return
-	}
-	const compressed = await imageCompression(file, {
-		maxSizeMB: 500 / 1024,
-		maxWidthOrHeight: 2560,
-	})
-	// Leave room for multipart fields below Next.js's 1 MiB action limit.
-	if (!compressed.size || compressed.size > 768 * 1024)
-		throw new Error('Image too large')
-	formData.set('file', compressed, file.name)
 }
