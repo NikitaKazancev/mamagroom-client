@@ -33,6 +33,7 @@ async function request(path, method = 'GET', body, status = 200) {
 }
 
 await request('delete-marked-for-deletion', 'GET', undefined, 401)
+await request('history', 'GET', undefined, 401)
 const user = await db.user.create({
 	data: { email, password: await requireServer('argon2').hash(password), roles: ['fullAccess'] },
 })
@@ -41,6 +42,12 @@ try {
 	const { token } = await request('auth/login', 'POST', { email, password }, 201)
 	headers.Authorization = 'Bearer ' + token
 	assert.equal((await request('auth/me')).id, user.id)
+	const retention = await request('history/cleanup')
+	assert(Number.isInteger(retention.count) && Number.isFinite(Date.parse(retention.before)))
+	const yearAgo = new Date()
+	yearAgo.setUTCDate(Math.min(yearAgo.getUTCDate(), new Date(Date.UTC(yearAgo.getUTCFullYear() - 1, yearAgo.getUTCMonth() + 1, 0)).getUTCDate()))
+	yearAgo.setUTCFullYear(yearAgo.getUTCFullYear() - 1)
+	assert(Math.abs(Date.parse(retention.before) - yearAgo.getTime()) < 10000)
 	const preview = await request('delete-marked-for-deletion')
 	assert.match(preview.revision, /^[a-f0-9]{64}$/)
 	assert.equal(Object.keys(preview.counts).length, 6)
@@ -56,7 +63,13 @@ try {
 		409
 	)
 	assert.equal((await request(endpoint)).name, renamed.name)
+	const edits = await request('history?entity=user&objectId=' + helper.id)
+	assert.deepEqual(edits.items.map(row => row.action), ['update', 'create'])
+	assert(edits.items.every(row => row.actorId === user.id))
+	assert(Math.abs(Date.parse(edits.items[0].happenedAt) - Date.now()) < 10000)
+	assert(!JSON.stringify(edits).includes(password))
 	await db.user.delete({ where: { id: helper.id } })
+	assert.equal((await request('history?objectId=' + helper.id)).items.length, 0)
 	const nameEn = 'English ' + name
 	breedId = (await request('breeds', 'POST', { name, nameEn, type: 'smallDog' }, 201)).id
 	assert.equal((await request('breeds/' + breedId + '?language=en')).name, nameEn)
@@ -87,6 +100,12 @@ try {
 	}
 	await request('prices/' + price.id, 'PUT', { ...data, bookingUrl: null })
 	assert.equal((await request('prices/' + price.id)).bookingUrl, null)
+	const log = await request('history?entity=price&objectId=' + price.id)
+	assert(log.items.every(row => row.actorId === user.id))
+	assert.deepEqual(log.items[0].changes.booking_url, { before: bookingUrl, after: null })
+	assert.deepEqual(log.items[1].changes.billing_minutes, { before: 60, after: null })
+	assert.equal(log.items[2].changes.price.after, 10)
+	process.stdout.write('HTTP history, attribution, booking link, retention preview and cascade passed\n')
 	if (process.argv.includes('--cache')) {
 		const { verifyCache } = await import('./cache-local.mjs')
 		await verifyCache({ email, password, data, price, request, headers })
@@ -105,6 +124,11 @@ try {
 			.toBuffer()
 		const canCreateText = !await db.constant.count({ where: { type: 'studio', name: 'intro' } })
 		const canCreateNav = !await db.constant.count({ where: { type: 'studio', name: 'nav-contacts' } })
+		// Exercise the aggregate UI without running a global purge on the developer's database.
+		await db.changeHistory.create({ data: {
+			actorId: user.id, actor: email, objectId: name, entity: 'purge', action: 'purge',
+			label: 'Тест очистки ' + name, changes: { price: 4, breed: 1 },
+		} })
 		const fixture = { canCreateText, canCreateNav, email, password, breedId, name, image: png.toString('base64') }
 		const result = spawnSync(
 			process.execPath,
@@ -132,6 +156,7 @@ try {
 } finally {
 	const pair = breedId ? await db.breed.findUnique({ where: { id: breedId } }) : null
 	await db.$transaction([
+		db.changeHistory.deleteMany({ where: { entity: 'purge', actorId: user.id, objectId: name } }),
 		db.user.delete({ where: { id: user.id } }),
 		db.user.deleteMany({ where: { email: helperEmail } }),
 		db.procedure.deleteMany({ where: { name: 'Услуга ' + name } }),

@@ -4,6 +4,7 @@ import { getRoles, getSession } from '@/context/viewer.server'
 import { readRouteParams } from '@/i18n/route-params'
 import {
 	PiTrashBold,
+	PiClockCounterClockwiseBold,
 	PiArrowSquareOutBold,
 	PiScissorsBold,
 	PiPawPrintFill,
@@ -14,6 +15,8 @@ import {
 import { Companion } from '@/modules/admin/companion'
 import { Logo } from '@/ui/logo/logo'
 import { Trash } from '@/modules/admin/trash'
+import { History } from '@/modules/admin/history'
+import { readHistory } from '@/api/history'
 import { Logout } from '@/components/logout/logout'
 import { SignIn } from '@/modules/admin/sign-in'
 import { Catalog, Services, Texts } from '@/modules/admin/sections'
@@ -66,6 +69,7 @@ export default async function Panel({
 		['texts', ru ? 'Тексты' : 'Content', roles.constantPut || roles.constantPost],
 		['users', ru ? 'Пользователи' : 'Users', roles.userGet],
 		['trash', ru ? 'Корзина' : 'Trash', roles.deleteMarkedForDeletion],
+		['history', ru ? 'История' : 'History', roles.fullAccess],
 	] as const
 	const allowed = tabs.filter(row => row[2])
 	const active = allowed.find(row => row[0] === tab) ?? allowed[0]
@@ -76,6 +80,7 @@ export default async function Panel({
 		texts: <PiTextTBold />,
 		users: <PiUsersThreeBold />,
 		trash: <PiTrashBold />,
+		history: <PiClockCounterClockwiseBold />,
 	}
 	const path = '/admin'
 	const openSite = ru ? 'Открыть сайт' : 'View site'
@@ -149,7 +154,9 @@ export default async function Panel({
 					</p>
 				) : (
 					<>
-						{active[0] === 'trash' ? (
+						{active[0] === 'history' ? (
+							<History initial={await readHistory({})} />
+						) : active[0] === 'trash' ? (
 							<Trash ru={ru} />
 						) : active[0] === 'procedures' ? (
 							<Services language={locale} />

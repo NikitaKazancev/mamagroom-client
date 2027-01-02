@@ -6,7 +6,7 @@ import { CONSTANT_NAMES } from '@/api/constant/constant.types'
 import { Settings } from '@/modules/settings/settings'
 import { studioCopy, type CopyKey } from '@/modules/studio/content'
 
-const sections = {
+export const sections = {
 	'Главный экран': {
 		title: 'Заголовок',
 		accent: 'Вторая строка',

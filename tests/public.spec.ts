@@ -71,6 +71,16 @@ test('localized 404 page links back to the same locale', async ({ page }) => {
 	}
 })
 
+test('guests cannot open the history panel', async ({ page }) => {
+	for (const locale of ['ru', 'en']) {
+		const response = await page.goto('/' + locale + '/admin?tab=history')
+		expect(response?.status()).toBe(200)
+		await expect(page.locator('.welcome')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Журнал изменений' })).toHaveCount(0)
+		await expect(page.locator('main details')).toHaveCount(0)
+	}
+})
+
 test('guests cannot open the users table', async ({ page }) => {
 	for (const locale of ['ru', 'en']) {
 		const response = await page.goto('/' + locale + '/users', { waitUntil: 'domcontentloaded' })
