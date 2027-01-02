@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type CSSProperties } from 'react'
+import { PiDownloadSimpleBold } from 'react-icons/pi'
 import Image from 'next/image'
 import type { Breed } from '@/api/breed/breed.api'
 import { exampleSplit, workFor } from '@/modules/studio/work'
@@ -12,6 +13,25 @@ export function WorkPreview({ breed }: { breed: Breed }) {
 	const pair = workFor(breed)
 	const [position, setPosition] = useState(pair?.example ? exampleSplit : 50)
 	const [failed, setFailed] = useState(false)
+	const [downloadError, setDownloadError] = useState(false)
+	const [downloading, setDownloading] = useState(false)
+	async function download(url: string, label: string) {
+		setDownloadError(false)
+		setDownloading(true)
+		try {
+			const res = await fetch(url, { credentials: 'omit' })
+			if (!res.ok || !res.headers.get('content-type')?.startsWith('image/webp')) throw Error()
+			const link = document.createElement('a')
+			link.href = URL.createObjectURL(await res.blob())
+			link.download = breed.name + ' — ' + label + '.webp'
+			link.click()
+			setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+		} catch {
+			setDownloadError(true)
+		} finally {
+			setDownloading(false)
+		}
+	}
 	if (!pair) return null
 	if (failed)
 		return (
@@ -55,25 +75,17 @@ export function WorkPreview({ breed }: { breed: Breed }) {
 					}
 				/>
 			</div>
-			<figcaption>
-				<strong>
-					{pair.example
-						? ru
-							? 'Пример ухода'
-							: 'Grooming example'
-						: ru
-							? 'Работа салона'
-							: 'Salon work'}
-				</strong>
-				<h3>{pair.title}</h3>
-				<p>{pair.text}</p>
-				{pair.example && (
-					<p>
-						{ru
-							? 'Когда вы сохраните свои снимки, они заменят пример на сайте.'
-							: 'Save your own pair to replace this example on the site.'}
-					</p>
-				)}
+			<figcaption className={styles.actions}>
+				{(['before', 'after'] as const).map(key => {
+					const label = key === 'before' ? before : after
+					return (
+						<button key={key} type='button' disabled={downloading} onClick={() => download(pair[key], label)}>
+							<PiDownloadSimpleBold aria-hidden />
+							{ru ? 'Скачать «' + label + '»' : 'Download ' + label}
+						</button>
+					)
+				})}
+				{downloadError && <p role='alert'>{ru ? 'Не удалось скачать фото.' : 'Download failed.'}</p>}
 			</figcaption>
 		</figure>
 	)

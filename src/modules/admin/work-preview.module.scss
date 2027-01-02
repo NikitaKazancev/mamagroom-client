@@ -5,8 +5,22 @@
 	align-items: center;
 	margin-bottom: 24px;
 	font-size: 14px;
-	strong {
-		color: #1d6259;
+	.actions {
+		display: grid;
+		gap: 12px;
+		button {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			padding: 12px;
+			background: var(--mint);
+			color: var(--pine);
+			border-radius: 14px;
+			font-weight: 600;
+			&:hover { background: #d3ebe3; }
+		}
+		svg { font-size: 20px; }
 	}
 	.photos {
 		position: relative;
@@ -69,6 +83,7 @@
 	.main {
 		grid-template-columns: 1fr;
 		gap: 12px;
+		.actions { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
 	}
 	.photos {
 		width: min(100%, 360px);
