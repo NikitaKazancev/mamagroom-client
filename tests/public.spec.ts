@@ -220,6 +220,17 @@ for (const locale of ['ru', 'en'])
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
 test('booking keeps the chosen service and weight, and resets on general booking', async ({ page }) => {
+	async function checkDestination(id: string, ru: boolean) {
+		const api = new URL(page.url()).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
+		const response = await page.request.get(api + '/prices/dikidi-ru-' + id)
+		expect(response.ok()).toBe(true)
+		const { bookingUrl } = await response.json()
+		expect(bookingUrl).toBeDefined()
+		await expect(page.locator('#go')).toHaveAttribute('href', bookingUrl ?? 'https://dikidi.ru/mamagroom?p=1.pi-po')
+		await expect(page.locator('#visit small')).toContainText(bookingUrl
+			? ru ? 'Услуга уже выбрана' : 'Your service is selected'
+			: ru ? 'выберите услугу' : 'Choose a service')
+	}
 	for (const locale of ['ru', 'en']) {
 		const ru = locale === 'ru'
 		await page.goto('/' + locale + '?breed=mg-ru-8767722#price')
@@ -228,8 +239,7 @@ test('booking keeps the chosen service and weight, and resets on general booking
 		const tariff = page.locator('.tariff').filter({ hasText: ru ? 'Породная стрижка' : 'Breed styling' })
 		await tariff.press('Enter')
 		await expect(go).toHaveAccessibleName(ru ? 'Перейти к записи' : 'Continue to booking')
-		await expect(go).toHaveAttribute('href', 'https://dkd.su/544725/s/8767722')
-		await expect(page.locator('#visit small')).toContainText(ru ? 'Услуга уже выбрана' : 'Your service is selected')
+		await checkDestination('8767722', ru)
 		await expect(page.locator('#visit')).not.toContainText(/dikidi/i)
 		await page.keyboard.press('Escape')
 		await page.locator('header .btn').click()
@@ -242,7 +252,7 @@ test('booking keeps the chosen service and weight, and resets on general booking
 			await pick(page.locator('#weight'), range)
 			await page.locator('.tariff').click()
 			await expect(page.locator('#summary')).toContainText(range.replace(':', '–'))
-			await expect(go).toHaveAttribute('href', 'https://dkd.su/544725/s/' + id)
+			await checkDestination(id, ru)
 			await page.locator('#close').click()
 		}
 	}

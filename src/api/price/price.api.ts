@@ -10,6 +10,7 @@ const priceSchema = entity.extend({
 	maxPrice: z.number().nullable(),
 	priceFrom: z.boolean().optional(),
 	billingMinutes: z.number().nullable().optional(),
+	bookingUrl: z.string().nullish(),
 	maxWeight: z.number().nullable().optional(),
 	weight: z.number().nullable(),
 	time: z.number(),
@@ -35,6 +36,7 @@ export type PriceDto = {
 	maxPrice?: number | null
 	priceFrom?: boolean
 	billingMinutes?: number | null
+	bookingUrl?: string | null
 	maxWeight?: number | null
 	description?: string | null
 	isDeleted?: boolean

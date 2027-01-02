@@ -66,7 +66,10 @@ try {
 	await request('prices', 'POST', { ...data, maxPrice: 1 }, 400)
 	await request('prices', 'POST', { ...data, maxWeight: 1 }, 400)
 	await request('prices', 'POST', { ...data, billingMinutes: -1 }, 400)
-	const price = await request('prices', 'POST', { ...data, priceFrom: true, billingMinutes: 60, maxWeight: 6 }, 201)
+	const bookingUrl = 'https://dkd.su/544725/s/8767722'
+	await request('prices', 'POST', { ...data, bookingUrl: 'https://example.test/booking' }, 400)
+	const price = await request('prices', 'POST', { ...data, priceFrom: true, billingMinutes: 60, maxWeight: 6, bookingUrl }, 201)
+	assert.equal(price.bookingUrl, bookingUrl)
 	assert.equal(price.priceFrom, true)
 	assert.equal(price.billingMinutes, 60)
 	assert.equal(price.maxWeight, 6)
@@ -80,7 +83,10 @@ try {
 		assert.equal(rows.length, 1)
 		assert.equal(rows[0].id, price.id)
 		assert.equal(rows[0].price, data.price)
+		assert.equal(rows[0].bookingUrl, bookingUrl)
 	}
+	await request('prices/' + price.id, 'PUT', { ...data, bookingUrl: null })
+	assert.equal((await request('prices/' + price.id)).bookingUrl, null)
 	if (process.argv.includes('--cache')) {
 		const { verifyCache } = await import('./cache-local.mjs')
 		await verifyCache({ email, password, data, price, request, headers })
@@ -118,6 +124,7 @@ try {
 		assert.equal(prices[0].time, 30.5)
 		assert.equal(prices[0].price, 0)
 		assert.equal(prices[0].maxPrice, null)
+		assert.equal(prices[0].bookingUrl, 'https://dkd.su/544725/s/17155521')
 		assert.equal(prices[0].isDeleted, false)
 		assert.equal(await db.authSession.count({ where: { userId: user.id } }), 0)
 		process.stdout.write('Database, file download and session revocation passed\n')

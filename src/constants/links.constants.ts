@@ -30,8 +30,23 @@ export const LINKS = {
 	},
 }
 
-// Imported tariff IDs retain the DIKIDI service ID, including each weight variant.
-export function serviceBookingUrl(priceId: string) {
-	const service = /^dikidi-ru-([1-9]\d*)$/.exec(priceId)?.[1]
+// Persist only the salon's public service link, never calendar or visitor parameters.
+export function serviceBookingUrl(value?: string | null) {
+	if (!value) return
+	let url: URL
+	try {
+		url = new URL(value)
+	} catch {
+		return
+	}
+	if (url.username || url.password) return
+	let service: string | undefined
+	if (url.origin === 'https://dkd.su') {
+		service = /^\/544725\/s\/([1-9]\d{0,18})\/?$/.exec(url.pathname)?.[1]
+	} else if (['https://dikidi.app', 'https://dikidi.ru', 'https://dikidi.net'].includes(url.origin)
+		&& /^\/(544725|mamagroom)\/?$/.test(url.pathname)) {
+		const ids = url.searchParams.getAll('s')
+		if (ids.length === 1 && /^[1-9]\d{0,18}$/.test(ids[0])) service = ids[0]
+	}
 	return service ? 'https://dkd.su/544725/s/' + service : undefined
 }

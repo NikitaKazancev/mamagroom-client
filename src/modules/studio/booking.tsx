@@ -5,7 +5,7 @@ import { Icon } from './icon'
 
 export type Visit =
 	| { mode: 'ask' | 'book' }
-	| { mode: 'selection'; priceId: string; text: string }
+	| { mode: 'selection'; bookingUrl?: string | null; text: string }
 
 export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; ru: boolean; close: () => void }) {
 	const ref = useRef<HTMLDialogElement>(null)
@@ -15,7 +15,7 @@ export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; 
 	}, [])
 	const ask = visit.mode === 'ask'
 	const selected = visit.mode === 'selection'
-	const serviceUrl = selected ? serviceBookingUrl(visit.priceId) : undefined
+	const serviceUrl = selected ? serviceBookingUrl(visit.bookingUrl) : undefined
 	const description = selected ? visit.text : ask ? copy.askNote : copy.bookingNote
 	async function copyMessage() {
 		try {

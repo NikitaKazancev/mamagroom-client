@@ -3,10 +3,16 @@ import assert from 'node:assert/strict'
 import { minutesToHours } from '../src/utils/duration.ts'
 import { serviceBookingUrl } from '../src/constants/links.constants.ts'
 
-test('only imported tariffs have a service-specific booking destination', () => {
-	assert.equal(serviceBookingUrl('dikidi-ru-8767722'), 'https://dkd.su/544725/s/8767722')
-	for (const id of ['local-123', 'demo-ru-cat', 'dikidi-ru-0', 'dikidi-ru-', 'dikidi-ru-123/4', 'dikidi-ru-42?x=3']) {
-		assert.equal(serviceBookingUrl(id), undefined)
+test('only a single salon service can be linked and calendar parameters are discarded', () => {
+	const url = 'https://dkd.su/544725/s/8767722'
+	assert.equal(serviceBookingUrl(url), url)
+	assert.equal(serviceBookingUrl(url + '/?utm_source=abc'), url)
+	assert.equal(serviceBookingUrl('https://dikidi.app/544725?p=3.pi-po-ss-sd&o=2&s=8767722&rl=0_0'), url)
+	for (const value of [null, undefined, '', 'dikidi-ru-8767722', 'javascript:alert(1)',
+		'http://dkd.su/544725/s/1', 'https://dkd.su/544724/s/1', 'https://dkd.su/544725/s/0',
+		'https://dkd.su.example.com/544725/s/1', 'https://user@dkd.su/544725/s/1',
+		'https://dikidi.app/544725?s=123&s=45', 'https://dikidi.ru/mamagroom?p=1.pi-po']) {
+		assert.equal(serviceBookingUrl(value), undefined)
 	}
 })
 

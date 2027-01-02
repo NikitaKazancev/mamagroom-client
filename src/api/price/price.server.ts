@@ -2,9 +2,12 @@
 
 import { changeItem, versioned } from '../mutate'
 import type { PriceDto } from './price.api'
+import { serviceBookingUrl } from '@/constants/links.constants'
 
 function priceFields(form: FormData, data: PriceDto) {
+	const link = String(form.get('bookingUrl') ?? '').trim()
 	return {
+		...(form.has('bookingUrl') && { bookingUrl: link ? serviceBookingUrl(link) ?? link : null }),
 		breedId: data.breedId,
 		procedureId: form.get('procedureId'),
 		time: form.get('time'),
