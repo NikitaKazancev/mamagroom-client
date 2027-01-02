@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { randomBytes } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 
 const log = message => process.stdout.write(message + '\n')
@@ -55,9 +56,10 @@ async function startReplicas(replicas) {
 	const secret = randomBytes(32).toString('hex')
 	for (const r of replicas) {
 		r.child = fork(process.env.TEST_STANDALONE || '.next/standalone/server.js', [], {
-			execArgv: ['--require', './tests/cache-clock.cjs'],
+			// Next standalone changes cwd. Image workers inherit --require after that change.
+			execArgv: ['--require', fileURLToPath(new URL('./cache-clock.cjs', import.meta.url))],
 			env: {
-				...process.env, UV_THREADPOOL_SIZE: '8', HOSTNAME: '127.0.0.1', PORT: String(r.port),
+				...process.env, HOSTNAME: '127.0.0.1', PORT: String(r.port),
 				INTERNAL_API_URL: r === replicas[2] ? r.publicUrl : api, PUBLIC_READ_API_URL: r.publicUrl,
 				CACHE_PEERS: peers, CACHE_REPLICAS: '3', CACHE_SIGNING_KEY: secret,
 			},
