@@ -190,7 +190,7 @@ export function Studio({
 												key={current.id}
 												breed={current}
 												prices={prices.filter(p => p.breedId === current.id)}
-												book={text => setVisit({ mode: 'selection', text })}
+												book={(priceId, text) => setVisit({ mode: 'selection', priceId, text })}
 											/>
 										</div>
 									) : (

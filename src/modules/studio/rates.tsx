@@ -16,7 +16,7 @@ export function Rates({
 	copy: Copy
 	breed: Breed
 	prices: Price[]
-	book: (text: string) => void
+	book: (priceId: string, text: string) => void
 }) {
 	const [mass, setMass] = useState('')
 	const locale = breed.language
@@ -55,7 +55,7 @@ export function Rates({
 								key={p.id}
 								className='tariff'
 								aria-describedby={grouped ? 'service-' + i : undefined}
-								onClick={() => book([breed.name, name, [weight, duration].filter(Boolean).join(' · '), amount].join('\n'))}
+								onClick={() => book(p.id, [breed.name, name, [weight, duration].filter(Boolean).join(' · '), amount].join('\n'))}
 							>
 								<span className='terms'>
 									<strong>{grouped && weight ? weight : name}</strong>

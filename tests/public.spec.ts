@@ -219,6 +219,35 @@ for (const locale of ['ru', 'en'])
 		await expect(page.locator('#after')).toHaveAttribute('src', /\/studio\/spitz-after\.webp$/)
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
+test('booking keeps the chosen service and weight, and resets on general booking', async ({ page }) => {
+	for (const locale of ['ru', 'en']) {
+		const ru = locale === 'ru'
+		await page.goto('/' + locale + '?breed=mg-ru-8767722#price')
+		if (ru) await page.locator('[data-decline]').click()
+		const go = page.locator('#go')
+		const tariff = page.locator('.tariff').filter({ hasText: ru ? 'Породная стрижка' : 'Breed styling' })
+		await tariff.press('Enter')
+		await expect(go).toHaveAccessibleName(ru ? 'Перейти к записи' : 'Continue to booking')
+		await expect(go).toHaveAttribute('href', 'https://dkd.su/544725/s/8767722')
+		await expect(page.locator('#visit small')).toContainText(ru ? 'Услуга уже выбрана' : 'Your service is selected')
+		await expect(page.locator('#visit')).not.toContainText(/dikidi/i)
+		await page.keyboard.press('Escape')
+		await page.locator('header .btn').click()
+		await expect(go).toHaveAttribute('href', 'https://dikidi.ru/mamagroom?p=1.pi-po')
+		await expect(page.locator('#visit small')).toHaveCount(0)
+		await page.keyboard.press('Escape')
+
+		await page.goto('/' + locale + '?breed=mg-ru-18214466#price')
+		for (const [range, id] of [['21:30', '17155521'], ['30:60', '4821425']]) {
+			await pick(page.locator('#weight'), range)
+			await page.locator('.tariff').click()
+			await expect(page.locator('#summary')).toContainText(range.replace(':', '–'))
+			await expect(go).toHaveAttribute('href', 'https://dkd.su/544725/s/' + id)
+			await page.locator('#close').click()
+		}
+	}
+})
+
 test('photo comparison follows the visible handle, taps and keyboard', async ({ page, isMobile, browserName }) => {
 	await page.goto('/ru')
 	await page.locator('[data-decline]').click()

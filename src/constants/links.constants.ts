@@ -29,3 +29,9 @@ export const LINKS = {
 		book: 'https://dikidi.ru/mamagroom?p=1.pi-po',
 	},
 }
+
+// Imported tariff IDs retain the DIKIDI service ID, including each weight variant.
+export function serviceBookingUrl(priceId: string) {
+	const service = /^dikidi-ru-([1-9]\d*)$/.exec(priceId)?.[1]
+	return service ? 'https://dkd.su/544725/s/' + service : undefined
+}

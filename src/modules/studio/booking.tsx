@@ -1,9 +1,11 @@
 import type { Copy } from './content'
 import { useRef, useState, useEffect } from 'react'
-import { LINKS } from '@/constants/links.constants'
+import { LINKS, serviceBookingUrl } from '@/constants/links.constants'
 import { Icon } from './icon'
 
-export type Visit = { mode: 'ask' | 'book' | 'selection'; text?: string }
+export type Visit =
+	| { mode: 'ask' | 'book' }
+	| { mode: 'selection'; priceId: string; text: string }
 
 export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; ru: boolean; close: () => void }) {
 	const ref = useRef<HTMLDialogElement>(null)
@@ -12,11 +14,9 @@ export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; 
 		ref.current?.showModal()
 	}, [])
 	const ask = visit.mode === 'ask'
-	const description =
-		visit.text ??
-		(ask
-			? copy.askNote
-			: copy.bookingNote)
+	const selected = visit.mode === 'selection'
+	const serviceUrl = selected ? serviceBookingUrl(visit.priceId) : undefined
+	const description = selected ? visit.text : ask ? copy.askNote : copy.bookingNote
 	async function copyMessage() {
 		try {
 			await navigator.clipboard.writeText(description)
@@ -57,13 +57,13 @@ export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; 
 			<h2 id='visitTitle'>
 				{ask
 					? copy.askTitle
-					: visit.text
+					: selected
 						? copy.selection
 						: copy.bookingTitle}
 			</h2>
 			<div id='summary'>
 				<p>{description}</p>
-				{visit.text && (
+				{selected && (
 					<button className='link' onClick={copyMessage}>
 						<Icon name='copy' />{' '}
 						{copied || copy.copySelection}
@@ -71,16 +71,14 @@ export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; 
 				)}
 			</div>
 			{!ask && (
-				<a id='go' className='btn' target='_blank' rel='noopener' href={LINKS.dikidi.book}>
+				<a id='go' className='btn' target='_blank' rel='noopener noreferrer' href={serviceUrl ?? LINKS.dikidi.book}>
 					{copy.bookingLink} <Icon name='up' />
 				</a>
 			)}
 			<a className='btn outline' href={LINKS.foreign.telegram} target='_blank' rel='noopener'>
 				{copy.telegram} <Icon name='up' />
 			</a>
-			<small>
-				{copy.bookingWarning}
-			</small>
+			{selected && <small>{serviceUrl ? copy.bookingWarning : copy.bookingNote}</small>}
 		</dialog>
 	)
 }
