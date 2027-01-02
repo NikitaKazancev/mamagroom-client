@@ -31,7 +31,7 @@ export async function Catalog({
 		breeds.find(b => b.id === selected) ??
 		breeds.find(b => !b.isDeleted) ??
 		breeds[0]
-	const [items, rates] = photos
+	const [items, prices] = photos
 		? [[], []]
 		: await Promise.all([
 				procedureApi.findMany({
@@ -45,7 +45,6 @@ export async function Catalog({
 					: [],
 			])
 	const procedures = items.filter(p => !p.isDeleted)
-	const prices = rates.filter(p => !(p.isDeleted && p.id.startsWith('demo-') && p.procedure.isDeleted))
 	return (
 		<div className='columns'>
 			<section className='panel-card'>
@@ -81,6 +80,7 @@ export async function Catalog({
 							{!photos && (
 								<Settings
 									type='breed'
+									key={breed.id + breed.updatedAt}
 									isDeleted={breed.isDeleted}
 									data={breed}
 									formTitle={'Изменение породы · ' + breed.name}
@@ -107,6 +107,12 @@ export async function Catalog({
 									<div key={p.id} className='data-row'>
 										<div>
 											<strong>{p.procedure.name}</strong>
+											{(breed.isDeleted || p.procedure.isDeleted) && (
+												<p className='shared-note'>
+													Цена скрыта. Сначала восстановите {breed.isDeleted && p.procedure.isDeleted
+														? 'породу и процедуру' : breed.isDeleted ? 'породу' : 'процедуру'}.
+												</p>
+											)}
 											<p>
 												{weightLabel(p, language)} · {minutesToHours(p.time, language)} · {priceLabel(p, language)}
 											</p>
@@ -115,6 +121,7 @@ export async function Catalog({
 											type='price'
 											data={p}
 											isDeleted={p.isDeleted}
+											blocked={breed.isDeleted || p.procedure.isDeleted}
 											procedures={procedures}
 											formTitle={'Изменение цены · ' + p.procedure.name}
 										/>
@@ -148,10 +155,9 @@ export async function Texts() {
 export async function Services({ language }: { language: Language }) {
 	const ru = language === 'ru'
 	const roles = await getRoles()
-	const all = await procedureApi.findMany({
+	const items = await procedureApi.findMany({
 		isDeleted: roles.procedurePut || roles.procedureDelete ? undefined : false,
 	})
-	const items = all.filter(item => !(item.isDeleted && item.id.startsWith('demo-')))
 	return (
 		<section className='panel-card'>
 			<h2>

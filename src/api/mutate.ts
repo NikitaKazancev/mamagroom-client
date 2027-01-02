@@ -66,6 +66,12 @@ export function changeItem(
 			return Promise.resolve(httpError(400))
 		path += '/' + encodeURIComponent(id) + (restore ? '/restore' : '')
 	}
+	if (method === 'DELETE') {
+		if (!body || !('expectedUpdatedAt' in body) || typeof body.expectedUpdatedAt !== 'string' || !body.expectedUpdatedAt)
+			return Promise.resolve(httpError(400))
+		path += '?' + new URLSearchParams({ expectedUpdatedAt: body.expectedUpdatedAt })
+		body = undefined
+	}
 	const tags: Resource[] = [resource]
 	if (entity === 'breed' || entity === 'procedure') tags.push('prices')
 	return mutate(path, method, body, `${entity}${suffix[method]}`, tags)

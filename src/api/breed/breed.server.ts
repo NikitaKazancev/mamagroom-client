@@ -11,8 +11,8 @@ export async function putBreed(form: FormData, data: BreedDto) {
 	return changeItem('breed', 'PUT', data?.id, versioned({ name: form.get('name'), nameEn: form.get('nameEn'), type: form.get('type') }, data.updatedAt))
 }
 
-export async function deleteBreed(id: string) {
-	return changeItem('breed', 'DELETE', id)
+export async function deleteBreed(id: string, expectedUpdatedAt: string) {
+	return changeItem('breed', 'DELETE', id, { expectedUpdatedAt })
 }
 
 export async function recoverBreed(data: BreedDto) {

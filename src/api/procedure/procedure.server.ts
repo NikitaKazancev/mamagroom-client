@@ -11,8 +11,8 @@ export async function putProcedure(form: FormData, data: ProcedureDto) {
 	return changeItem('procedure', 'PUT', data?.id, versioned({ name: form.get('name'), nameEn: form.get('nameEn') }, data.updatedAt))
 }
 
-export async function deleteProcedure(id: string) {
-	return changeItem('procedure', 'DELETE', id)
+export async function deleteProcedure(id: string, expectedUpdatedAt: string) {
+	return changeItem('procedure', 'DELETE', id, { expectedUpdatedAt })
 }
 
 export async function recoverProcedure(data: ProcedureDto) {

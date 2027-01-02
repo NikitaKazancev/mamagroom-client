@@ -28,8 +28,8 @@ export async function putPrice(form: FormData, data: PriceDto) {
 	return changeItem('price', 'PUT', data?.id, versioned(priceFields(form, data), data.updatedAt))
 }
 
-export async function deletePrice(id: string) {
-	return changeItem('price', 'DELETE', id)
+export async function deletePrice(id: string, expectedUpdatedAt: string) {
+	return changeItem('price', 'DELETE', id, { expectedUpdatedAt })
 }
 
 export async function recoverPrice(data: PriceDto) {

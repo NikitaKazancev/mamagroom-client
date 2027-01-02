@@ -110,6 +110,8 @@ try {
 	assert.equal(updated.priceFrom, false)
 	assert.equal(updated.billingMinutes, null)
 	assert.equal(updated.maxWeight, null)
+	await request('prices/' + price.id + '?expectedUpdatedAt=' + encodeURIComponent(price.updatedAt), 'DELETE', undefined, 409)
+	assert.equal((await request('prices/' + price.id)).isDeleted, false)
 	for (const language of ['ru', 'en']) {
 		const rows = await request('prices?breedId=' + breedId + '&language=' + language)
 		assert.equal(rows.length, 1)

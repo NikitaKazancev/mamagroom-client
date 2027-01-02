@@ -40,7 +40,7 @@ function actions(item: Item, roles: Roles) {
 	}
 }
 
-type Props = Editor & { iconClassname?: string; theme?: 'light' | 'dark'; isDeleted?: boolean }
+type Props = Editor & { iconClassname?: string; theme?: 'light' | 'dark'; isDeleted?: boolean; blocked?: boolean }
 
 export function Settings(props: Props) {
 	const { iconClassname, isDeleted } = props
@@ -79,10 +79,12 @@ export function Settings(props: Props) {
 		)
 	}
 
-	const { id } = props.data
+	const { id, updatedAt } = props.data
 	if (!id) return null
 	const { edit, remove, recover } = actions(props, roles)
-	const change = isDeleted ? edit && recover : remove && (() => remove(id))
+	const change = isDeleted
+		? !props.blocked && edit && recover
+		: remove && updatedAt && (() => remove(id, updatedAt))
 
 	async function update() {
 		if (busy.current || !change) return
@@ -134,7 +136,7 @@ export function Settings(props: Props) {
 					{isDeleted ? <PiArrowUUpLeftBold aria-hidden /> : <PiTrashBold aria-hidden />}
 				</button>
 			)}
-			{!isDeleted && edit && editButton}
+			{!isDeleted && !props.blocked && edit && editButton}
 		</div>
 	)
 }
