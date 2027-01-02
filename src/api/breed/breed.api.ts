@@ -4,6 +4,8 @@ import { readApi, requireData } from '../request'
 import { imageUrl, named, type LocalizedFilter } from '../schema'
 
 export const breedSchema = named.extend({
+	generalOrder: z.number().int().positive().nullable(),
+	preferred: z.boolean(),
 	beforeImage: imageUrl.optional(),
 	afterImage: imageUrl.optional(),
 	workText: z.string().nullish(),

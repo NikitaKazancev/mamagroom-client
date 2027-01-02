@@ -51,9 +51,9 @@ export function Studio({
 	const work = current && workFor(current)
 	const term = normalize(query)
 	const generalLabel = copy.general
-	const general = ['12999962', '11795366', '5408617'].flatMap(key =>
-		breeds.filter(b => b.id === 'mg-ru-' + key)
-	)
+	const general = breeds
+		.filter(b => b.type !== 'cat' && b.generalOrder !== null)
+		.sort((a, b) => Number(a.generalOrder) - Number(b.generalOrder))
 	const specific = breeds.filter(b => !general.includes(b))
 	const found = [...general, ...specific].filter(
 		b => (b.type === 'cat') === cat && normalize(b.name).includes(term)

@@ -230,6 +230,25 @@ for (const locale of ['ru', 'en'])
 		await expect(page.locator('#after')).toHaveAttribute('src', /\/api\/static\/breeds\/[a-f0-9-]+\.webp$/)
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
+test('breed suggestions and initial pets follow database preferences', async ({page}) => {
+	await page.goto('/ru')
+	await page.locator('[data-decline]').click()
+	const api = new URL(page.url()).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
+	const rows: {id: string; generalOrder: number | null; preferred: boolean; type: string}[] =
+		await (await page.request.get(api + '/breeds')).json()
+	const suggested = rows.filter(b => b.type !== 'cat' && b.generalOrder !== null)
+		.sort((a, b) => Number(a.generalOrder) - Number(b.generalOrder))
+	expect(suggested).toHaveLength(3)
+	expect(await page.locator('#choices .general button').evaluateAll(nodes =>
+		nodes.map(node => node.getAttribute('data-breed')))).toEqual(suggested.map(b => b.id))
+	for (const cat of [false, true]) {
+		if (cat) await page.locator('[data-species=cat]').click()
+		const initial = rows.find(b => b.preferred && (b.type === 'cat') === cat)
+		await expect(page.locator('#workBreed')).toHaveAttribute('data-value', initial!.id)
+	}
+	await expect(page.locator('#choices .general')).toHaveCount(0)
+})
+
 test('booking keeps the chosen service and weight, and resets on general booking', async ({ page }) => {
 	async function checkDestination(id: string, ru: boolean) {
 		const api = new URL(page.url()).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
