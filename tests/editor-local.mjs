@@ -4,8 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, unlinkSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { parseEnv } from 'node:util'
-import { studioCopy, copyKeys } from '../src/modules/studio/content.ts'
-import { CONSTANT_NAMES } from '../src/api/constant/constant.types.ts'
+import { STUDIO_NAMES } from '../src/api/constant/constant.types.ts'
 import { RoleName, roleGroups } from '../src/api/user/user.types.ts'
 
 const server = new URL('../../mamagroom-server/', import.meta.url)
@@ -45,13 +44,13 @@ const user = await db.user.create({
 let breedId
 const delegates = []
 try {
-	const defaults = Object.fromEntries(copyKeys.map(key => [CONSTANT_NAMES[key], {
-		value: studioCopy('ru', {})[key], value_en: studioCopy('en', {})[key],
-	}]))
-	const [snapshot] = await db.$queryRaw`
-		SELECT jsonb_object_agg(name, studio_text_default(name)) AS defaults
-		FROM unnest(string_to_array(${Object.keys(defaults).join(',')}, ',')) AS keys(name)`
-	assert.deepEqual(snapshot.defaults, defaults, 'Update studio_text_default in a new migration before publishing new default text')
+	const rows = await request('constants/studio')
+	const defaults = await db.studioTextDefault.findMany()
+	assert.deepEqual(rows.map(r => r.name).sort(), Object.values(STUDIO_NAMES).sort())
+	for (const row of defaults) {
+		const apiText = rows.find(t => t.name === row.name)
+		assert.deepEqual([apiText.defaultValue, apiText.defaultValueEn], [row.value, row.valueEn])
+	}
 	const { token } = await request('auth/login', 'POST', { email, password }, 201)
 	headers.Authorization = 'Bearer ' + token
 	assert.equal((await request('auth/me')).id, user.id)
@@ -166,7 +165,7 @@ try {
 			label: 'Тест очистки ' + name, changes: { price: 4, breed: 1 },
 		} })
 		const fixture = { canCreateText, canCreateNav, email, password, breedId, name, removedId: helper.id, delegates,
-			defaultIntro: defaults.intro.value, image: png.toString('base64') }
+			defaultIntro: defaults.find(t => t.name === 'intro').value, image: png.toString('base64') }
 		const result = spawnSync(
 			process.execPath,
 			[

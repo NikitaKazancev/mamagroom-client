@@ -141,7 +141,7 @@ export async function Catalog({
 }
 
 export async function Texts() {
-	const [rows, roles] = await Promise.all([constantApi.studioTranslations(), getRoles()])
+	const [rows, roles] = await Promise.all([constantApi.studioTranslations('private'), getRoles()])
 	return <TextGroups rows={rows} canCreate={roles.constantPost} canEdit={roles.constantPut} canReset={roles.constantDelete} />
 }
 

@@ -58,7 +58,7 @@ const readOnce = cache(async function readOnce<T>(
 
 export const sessionRead = cache(() => readOnce(apiUrl('auth/me'), sessionSchema, 'private'))
 
-type Endpoint = Resource | 'auth/me' | 'users' | `breeds/${string}`
+type Endpoint = Resource | 'constants/studio' | 'auth/me' | 'users' | `breeds/${string}`
 
 export function readApi<T>(
 	path: Endpoint,

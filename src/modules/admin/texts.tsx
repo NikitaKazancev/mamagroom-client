@@ -7,7 +7,8 @@ import { resetStudioText } from '@/api/constant/constant.server'
 import { failureMessage } from '@/api/result'
 import { CONSTANT_NAMES } from '@/api/constant/constant.types'
 import { Settings } from '@/modules/settings/settings'
-import { studioCopy, type CopyKey } from '@/modules/studio/content'
+import type { StudioText } from '@/api/constant/constant.api'
+import type { CopyKey } from '@/modules/studio/content'
 
 export const sections = {
 	'Главный экран': {
@@ -110,13 +111,11 @@ export const sections = {
 	},
 } satisfies Record<string, Partial<Record<CopyKey, string>>>
 
-type Row = { name: string; value: string; valueEn: string; updatedAt: string }
-const ru = studioCopy('ru', {})
-const en = studioCopy('en', {})
+type Row = StudioText & { updatedAt: string }
 const normalize = (s: string) => s.trim().toLowerCase().replaceAll('ё', 'е')
 
 export function TextGroups({ rows, canCreate, canEdit, canReset }: {
-	rows: Row[]
+	rows: StudioText[]
 	canCreate: boolean
 	canEdit: boolean
 	canReset: boolean
@@ -146,10 +145,11 @@ export function TextGroups({ rows, canCreate, canEdit, canReset }: {
 	const groups = Object.entries(sections).map(([title, labels], index) => {
 		const items = Object.entries(labels).map(([key, label]) => {
 			const name = CONSTANT_NAMES[key as CopyKey]
-			const row = saved.get(name)
-			const value = row?.value ?? ru[key as CopyKey]
-			const valueEn = row?.valueEn ?? en[key as CopyKey]
-			return { name, label, value, valueEn, row, key: key as CopyKey }
+			const text = saved.get(name)
+			if (!text) throw new Error('Missing studio text: ' + name)
+			const { value, valueEn, updatedAt } = text
+			const row = updatedAt ? { ...text, updatedAt } : undefined
+			return { name, label, value, valueEn, row }
 		}).filter(item => normalize([title, item.label, item.value, item.valueEn].join(' ')).includes(term))
 		return { title, items, index }
 	})
@@ -164,7 +164,7 @@ export function TextGroups({ rows, canCreate, canEdit, canReset }: {
 			{groups.map(({ title, items, index }) => items.length > 0 && (
 				<details key={title + Boolean(term)} open={!!term || index === 0}>
 					<summary>{title}<small>{items.length}</small><PiCaretDownBold aria-hidden /></summary>
-					{items.map(({ name, label, value, valueEn, row, key }) => (
+					{items.map(({ name, label, value, valueEn, row }) => (
 						<div key={name} className='data-row'>
 							<div>
 								<strong>{label}</strong>
@@ -173,8 +173,8 @@ export function TextGroups({ rows, canCreate, canEdit, canReset }: {
 								{canReset && row && confirm?.name === name && confirm.updatedAt === row.updatedAt && (
 									<div className='text-reset' role='group' aria-label='Подтверждение сброса'>
 										<strong>Вернуть исходный текст на обоих языках?</strong>
-										<p>{ru[key]}</p>
-										<p lang='en'>{en[key]}</p>
+										<p>{row.defaultValue}</p>
+										<p lang='en'>{row.defaultValueEn}</p>
 										{error && <p role='alert'>{error}</p>}
 										<button disabled={pending} onClick={() => setConfirm(undefined)}>Отмена</button>
 										<button className='primary' disabled={pending} onClick={() => reset(row)}>Вернуть исходный текст</button>

@@ -5,19 +5,27 @@ import { kebabToCamel } from '@/utils/functions'
 import { readApi, requireData } from '../request'
 import {
 	CONSTANT_TYPES,
+	STUDIO_NAMES,
 	ConstantType,
 	FullConstantName,
 } from './constant.types'
 
 const list = z.array(z.object({ type: z.string(), name: z.string(), value: z.string() }))
 
-const translations = z.array(z.object({
-	name: z.string(), value: z.string(), valueEn: z.string(), updatedAt: z.iso.datetime(),
-}))
+const text = z.string().regex(/\S/)
+const translation = z.object({
+	name: z.string(), value: text, valueEn: text, updatedAt: z.iso.datetime().nullable(),
+	defaultValue: text, defaultValueEn: text,
+})
+export type StudioText = z.infer<typeof translation>
+const translations = z.array(translation).refine(rows => {
+	const keys = new Set(rows.map(r => r.name))
+	return keys.size === rows.length && Object.values(STUDIO_NAMES).every(name => keys.has(name))
+})
 
 export const constantApi = {
-	async studioTranslations() {
-		return requireData(await readApi('constants', translations, 'private', { type: 'studio' }))
+	async studioTranslations(scope: 'private' | 'anonymous') {
+		return requireData(await readApi('constants/studio', translations, scope))
 	},
 	async findMany({
 		language,

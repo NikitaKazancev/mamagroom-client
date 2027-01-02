@@ -1,7 +1,6 @@
 import '@/modules/studio/studio.css'
 import '@/ui/fields.css'
 import { studioCopy } from '@/modules/studio/content'
-import { optionalBlock } from '@/api/optional'
 import { readRouteParams } from '@/i18n/route-params'
 import { constantApi } from '@/api/constant/constant.api'
 import { LINKS } from '@/constants/links.constants'
@@ -17,13 +16,13 @@ export async function generateMetadata({
 	const params = await readRouteParams(routeParams)
 	const [t, constants] = await Promise.all([
 		getTranslations({ namespace: 'Metadata', locale: params.locale }),
-		optionalBlock('metadata', constantApi.findMany({ language: params.locale, type: 'studio' })),
+		constantApi.studioTranslations('anonymous'),
 	])
 
 	const me = t('me')
 	const siteName = t('siteName')
 	const title = t('baseTitle')
-	const description = studioCopy(params.locale, constants ?? {}).intro
+	const description = studioCopy(params.locale, constants).copy.intro
 	const locale = params.locale
 
 	return {

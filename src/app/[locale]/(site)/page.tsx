@@ -33,10 +33,10 @@ export default async function Home({
 	const [list, rates, values, query] = await Promise.all([
 		optionalBlock('breeds', breedApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
 		optionalBlock('prices', priceApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
-		optionalBlock('studio', constantApi.findMany({ language: locale, type: 'studio' })),
+		constantApi.studioTranslations('anonymous'),
 		searchParams,
 	])
-	const copy = studioCopy(locale, values ?? {})
+	const { copy, original } = studioCopy(locale, values)
 	const localized = (list ?? [])
 		.filter(b => b.language === locale && !b.isDeleted)
 		.sort((a, b) => a.name.localeCompare(b.name, locale))
@@ -50,7 +50,7 @@ export default async function Home({
 		question: copy[`question${key}`],
 		answer: copy[`answer${key}`],
 	}))
-	const graph=studioGraph(locale,url,copy,faq,breeds,prices)
+	const graph=studioGraph(locale, url, copy, original, faq, breeds, prices)
 	const selected = typeof query.breed === 'string' ? breedKey(query.breed) : undefined
 	const initial =
 		breeds.find(b => b.id === selected) ?? preferred(breeds, query.pet === 'cats') ?? breeds[0]

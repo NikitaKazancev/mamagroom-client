@@ -13,7 +13,8 @@ export const CONSTANT_TYPES = {
 
 export type ConstantType = keyof typeof CONSTANT_TYPES
 
-export const CONSTANT_NAMES = {
+export const STUDIO_NAMES = {
+	title: 'title',
 	book: 'book',
 	seePrices: 'see-prices',
 	navPrices: 'nav-prices',
@@ -91,6 +92,10 @@ export const CONSTANT_NAMES = {
 	answerThree: 'answer-three',
 	questionFour: 'question-four',
 	answerFour: 'answer-four',
+} as const
+
+export const CONSTANT_NAMES = {
+	...STUDIO_NAMES,
 	mainTitle: 'main-title',
 	mainDescription: 'main-description',
 	aboutUsTitle: 'about-us-title',
@@ -100,7 +105,6 @@ export const CONSTANT_NAMES = {
 	proceduresForCatsTitle: 'procedures-for-cats-title',
 	proceduresForCatsDescription: 'procedures-for-cats-description',
 	valuesTitle: 'values-title',
-	title: 'title',
 	rating: 'rating',
 	amount: 'amount',
 	personalRating: 'personal-rating',

@@ -3,17 +3,17 @@ import type { Breed } from '@/api/breed/breed.api'
 import type { Language } from '@/i18n/types'
 import { weightLabel, isMinimum } from './tariff'
 import { LINKS } from '@/constants/links.constants'
-import { studioCopy, type Copy } from './content'
+import type { Copy } from './content'
 
 export function studioGraph(
 	locale: Language,
 	url: string,
 	copy: Copy,
+	defaults: Copy,
 	faq: { question: string; answer: string }[],
 	breeds: Breed[],
 	prices: Price[]
 ) {
-	const defaults = studioCopy(locale, {})
 	const ru = locale === 'ru'
 	const business = LINKS.site.url + '/#studio',
 		site = url + '#site',
