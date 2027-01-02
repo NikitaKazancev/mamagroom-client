@@ -3,7 +3,7 @@
 import { Select } from '@/ui/select/select'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import type { Breed } from '@/api/breed/breed.api'
 import type { Price } from '@/api/price/price.api'
@@ -47,12 +47,24 @@ export function Studio({
 	const ru = locale === 'ru'
 	const [id, setId] = useState(initial)
 	const [query, search] = useState('')
+	const searchField = useRef<HTMLInputElement>(null)
+	const choices = useRef<HTMLDivElement>(null)
 	const [visit, setVisit] = useState<Visit>()
 	const [warn, setWarn] = useState(missing)
 	const current = breeds.find(b => b.id === id)
 	const [cat, setCat] = useState(current?.type === 'cat')
 	const work = current && workFor(current)
 	const term = normalize(query)
+	// Move only the inner list, never the document or the gallery above the fold.
+	useLayoutEffect(() => {
+		const list = choices.current
+		const selected = list?.querySelector('[aria-pressed=true]')
+		if (!list || !selected || (term && document.activeElement === searchField.current)) return
+		const box = list.getBoundingClientRect()
+		const row = selected.getBoundingClientRect()
+		if (row.top < box.top) list.scrollTop += row.top - box.top - 4
+		else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + 4
+	}, [id, term])
 	const generalLabel = copy.general
 	const general = breeds
 		.filter(b => b.type !== 'cat' && b.generalOrder !== null)
@@ -81,11 +93,12 @@ export function Studio({
 	const label = copy.breed
 	function choose(b?: Breed) {
 		setId(b?.id)
-		search('')
+		if (!b || !found.includes(b)) search('')
 		setWarn(false)
 		if (b) setCat(b.type === 'cat')
 	}
 	function switchPet(c: boolean) {
+		if (c === cat) return
 		setCat(c)
 		choose(preferred(breeds, c))
 	}
@@ -147,6 +160,7 @@ export function Studio({
 									<div className='search'>
 										<Icon name='search' />
 										<input
+											ref={searchField}
 											type='search'
 											id='breed'
 											placeholder={copy.search}
@@ -154,11 +168,23 @@ export function Studio({
 											value={query}
 											onChange={e => search(e.target.value)}
 											onKeyDown={e => {
+												if (e.nativeEvent.isComposing) return
+												if (e.key === 'Escape') search('')
 												if (e.key === 'Enter' && found[0]) choose(found[0])
 											}}
 										/>
+										{query && (
+											<button type='button' className='clear-breed'
+												aria-label={ru ? 'Очистить поиск породы' : 'Clear breed search'}
+												onClick={() => {
+													search('')
+													searchField.current?.focus({ preventScroll: true })
+												}}>
+												<Icon name='cross' />
+											</button>
+										)}
 									</div>
-									<div key={String(cat) + term} id='choices' role='group' aria-label={label}>
+									<div ref={choices} key={String(cat) + term} id='choices' role='group' aria-label={label}>
 										{!term && suggested.length > 0 && (
 											<div className='general' role='group' aria-label={generalLabel}>
 												<strong>{generalLabel}</strong>
@@ -231,7 +257,8 @@ export function Studio({
 						)}
 					</div>
 					{current ? (
-						<Comparison ratesUnavailable={failed} copy={copy} key={current.id} breed={current} clear={() => search('')} />
+						<Comparison ratesUnavailable={failed} copy={copy} key={current.id} breed={current}
+							clear={() => { if (!found.includes(current)) search('') }} />
 					) : (
 						<p>
 							{failed ? (ru ? 'Галерея временно недоступна.' : 'Gallery temporarily unavailable.') : copy.pickPhotos}

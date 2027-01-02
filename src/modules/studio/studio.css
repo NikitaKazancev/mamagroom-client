@@ -576,7 +576,7 @@ label {
 	position: relative;
 	margin: 8px 0 14px;
 }
-.search .i {
+.search > .i {
 	position: absolute;
 	left: 15px;
 	width: 19px;
@@ -584,6 +584,24 @@ label {
 }
 #breed[type='search'] {
 	padding-inline-start: 42px;
+	padding-inline-end: 44px;
+}
+#breed::-webkit-search-cancel-button {
+	display: none;
+}
+.clear-breed {
+	position: absolute;
+	right: 4px;
+	width: 38px;
+	height: 38px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	color: var(--green);
+}
+.clear-breed:hover,
+.clear-breed:focus-visible {
+	background: var(--mint);
 }
 #choices {
 	max-height: 300px;
