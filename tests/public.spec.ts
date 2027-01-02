@@ -137,6 +137,7 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	)
 	await expect(page.locator('[data-species=cat]')).toHaveAttribute('aria-pressed', 'true')
 	await page.locator('header .btn').click()
+	await expect(page.locator('#go')).toHaveAccessibleName('Перейти к записи')
 	await expect(page.locator('#go')).toHaveAttribute('href', /^https:\/\/dikidi.ru\//)
 	await page.keyboard.press('Escape')
 	await expect(page.locator('header .btn')).toBeFocused()
@@ -149,6 +150,9 @@ test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 	await expect(page.locator('h1')).toContainText('Grooming')
 	await expect(page.locator('header a[hreflang=ru]')).toHaveText('RU')
+	await page.locator('header .btn').click()
+	await expect(page.locator('#go')).toHaveAccessibleName('Continue to booking')
+	await page.keyboard.press('Escape')
 	await page.evaluate(() => document.fonts.ready)
 	expect(
 		await page.locator('.copy h1').evaluate(title => {

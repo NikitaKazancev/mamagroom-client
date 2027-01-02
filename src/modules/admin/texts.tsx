@@ -77,7 +77,7 @@ const sections = {
 		askNote: 'Как уточнить цену',
 		selection: 'Выбранная услуга',
 		copySelection: 'Кнопка копирования',
-		bookingLink: 'Кнопка DIKIDI',
+		bookingLink: 'Кнопка перехода к записи',
 		telegram: 'Кнопка Telegram',
 		bookingWarning: 'Подтверждение записи',
 	},
