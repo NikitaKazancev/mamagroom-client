@@ -12,6 +12,7 @@ export function Comparison({ breed, clear, copy, ratesUnavailable }: { ratesUnav
 		pair = workFor(breed)
 	const [pos, setPos] = useState(initialSplit)
 	const [error, setError] = useState(false)
+	const [retried, setRetried] = useState({ before: false, after: false })
 	const before = copy.before,
 		after = copy.after
 	return (
@@ -23,14 +24,17 @@ export function Comparison({ breed, clear, copy, ratesUnavailable }: { ratesUnav
 							{(['before', 'after'] as const).map(side => (
 								<Image
 									unoptimized
-									key={side}
+									key={side + retried[side]}
 									id={side}
 									className={side}
 									src={pair[side]}
 									width={900}
 									height={900}
 									alt={breed.name + ' · ' + (side === 'before' ? before : after)}
-									onError={() => setError(true)}
+									onError={() => {
+										if (retried[side]) setError(true)
+										else setRetried(previous => ({ ...previous, [side]: true }))
+									}}
 								/>
 							))}
 							<span>{before}</span>
@@ -51,13 +55,21 @@ export function Comparison({ breed, clear, copy, ratesUnavailable }: { ratesUnav
 				) : (
 					<div className='compare empty'>
 						<Icon name='paw' />
-						<p>
+						<p role='status'>
 							{error
 								? ru
 									? 'Фото временно недоступны'
 									: 'Photos unavailable'
 								: copy.noPhotos}
 						</p>
+						{error && (
+							<button type='button' className='btn outline' onClick={() => {
+								setRetried({ before: false, after: false })
+								setError(false)
+							}}>
+								{ru ? 'Повторить' : 'Retry'}
+							</button>
+						)}
 					</div>
 				)}
 			</figure>

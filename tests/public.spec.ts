@@ -396,6 +396,34 @@ test('gallery stays in place when the length of the grooming rules changes', asy
 	}
 })
 
+test('gallery recovers after a dropped image and offers a retry after repeated failure', async ({ page }) => {
+	await page.goto('/en?breed=mg-ru-12999962')
+	await page.locator('[data-decline]').click()
+	const picker = page.locator('#workBreed')
+	let blocked = 1
+	let failed = 0
+	await page.route('**/api/static/breeds/**', route => {
+		if (!blocked) return route.continue()
+		blocked--
+		failed++
+		return route.abort('connectionreset')
+	})
+	await pick(picker, 'mg-ru-11795366')
+	const loaded = () => page.locator('.compare img').evaluateAll(nodes =>
+		nodes.filter(node => (node as HTMLImageElement).naturalWidth > 0).length)
+	await expect.poll(loaded, { timeout: 5000 }).toBe(2)
+	expect(failed).toBe(1)
+	blocked = 10
+	await pick(picker, 'mg-ru-5408617')
+	const retry = page.locator('#works').getByRole('button', { name: 'Retry' })
+	await expect(retry).toBeVisible()
+	expect(failed).toBeLessThanOrEqual(5)
+	blocked = 0
+	await retry.click()
+	await expect.poll(loaded).toBe(2)
+	await expect(picker).toHaveAttribute('data-value', 'mg-ru-5408617')
+})
+
 test('photo comparison follows the visible handle, taps and keyboard', async ({ page, isMobile, browserName }) => {
 	await page.goto('/ru')
 	await page.locator('[data-decline]').click()
