@@ -31,10 +31,11 @@ export default async function Home({
 	searchParams: Promise<{ breed?: string; pet?: string }>
 }) {
 	const { locale } = await readRouteParams(params)
-	const [list, rates, values, query] = await Promise.all([
+	const [list, rates, values, contacts, query] = await Promise.all([
 		optionalBlock('breeds', breedApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
 		optionalBlock('prices', priceApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
 		optionalBlock('studio texts', constantApi.studioTranslations('anonymous')),
+		optionalBlock('messenger links', constantApi.messengers('anonymous')),
 		searchParams,
 	])
 	if (!values) {
@@ -66,7 +67,8 @@ export default async function Home({
 		question: copy[`question${key}`],
 		answer: copy[`answer${key}`],
 	}))
-	const graph=studioGraph(locale, url, copy, original, faq, breeds, prices)
+	const links = (contacts ?? []).filter(link => link.value).map(({ name, value }) => ({ name, value }))
+	const graph = studioGraph(locale, url, copy, original, faq, breeds, prices, links)
 	const selected = typeof query.breed === 'string' ? breedKey(query.breed) : undefined
 	const initial =
 		breeds.find(b => b.id === selected) ?? preferred(breeds, query.pet === 'cats') ?? breeds[0]
@@ -78,6 +80,7 @@ export default async function Home({
 				key={initial?.id}
 				locale={locale}
 				copy={copy}
+				links={links}
 				faq={faq}
 				initial={initial?.id}
 				breeds={breeds}

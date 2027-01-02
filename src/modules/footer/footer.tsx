@@ -3,6 +3,7 @@ import { AcceptCookiePopUpServer } from '../accept-cookie-pop-up/accept-cookie-p
 import { Logout } from '@/components/logout/logout'
 import { YandexMap } from '@/components/yandex/map/yandex-map'
 import { LINKS } from '@/constants/links.constants'
+import { constantApi } from '@/api/constant/constant.api'
 import { getSession } from '@/context/viewer.server'
 import { TelegramIcon } from '@/ui/icons/telegram/telegram'
 import { WhatsAppIcon } from '@/ui/icons/whatsapp/whatsapp'
@@ -17,7 +18,7 @@ import styles from './footer.module.scss'
 export const Footer = async () => {
 	const t = await getTranslations('Footer')
 	const tYandex = await getTranslations('Yandex')
-	const session = await getSession()
+	const [session, links] = await Promise.all([getSession(), constantApi.messengers('anonymous')])
 
 	return (
 		<footer className={styles.footer} id='footer'>
@@ -44,8 +45,11 @@ export const Footer = async () => {
 									{LINKS.foreign.email}
 								</Link>
 								<div className={styles.socialNetworks}>
-									<TelegramIcon theme='light' />
-									<WhatsAppIcon theme='light' />
+									{links.filter(link => link.value).map(({ name, value }) =>
+										name === 'telegram' ? <TelegramIcon key={name} theme='light' href={value} /> :
+										name === 'whatsapp' ? <WhatsAppIcon key={name} theme='light' href={value} /> :
+										<a key={name} href={value} data-messenger={name} target='_blank' rel='noopener noreferrer'>MAX</a>
+									)}
 								</div>
 							</div>
 						</address>

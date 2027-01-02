@@ -482,6 +482,38 @@ test('photo comparison follows the visible handle, taps and keyboard', async ({ 
 	await at(0)
 })
 
+test('messenger links match the shared settings in both locales and booking modes', async ({page, baseURL}) => {
+	const api = new URL(baseURL!).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
+	const response = await page.request.get(api + '/constants?type=messenger')
+	expect(response.ok()).toBe(true)
+	const rows: { name: string; value: string }[] = await response.json()
+	expect(rows.map(r => r.name).sort()).toEqual(['max', 'telegram', 'whatsapp'])
+	async function verify(container: string) {
+		for (const { name, value } of rows) {
+			const link = page.locator(container + ' [data-messenger="' + name + '"]')
+			if (!value) await expect(link).toHaveCount(0)
+			else {
+				await expect(link).toHaveAttribute('href', value)
+				await expect(link).toBeVisible()
+			}
+		}
+	}
+	for (const lang of ['ru', 'en']) {
+		await page.goto('/' + lang)
+		if (lang === 'ru') await page.locator('[data-decline]').click()
+		await verify('#contacts')
+		const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!)
+		expect((graph['@graph'][0].sameAs ?? []).sort()).toEqual(rows.map(row => row.value).filter(Boolean).sort())
+		for (const selector of ['header .btn', '#missing', '.tariff']) {
+			await page.locator(selector).first().click()
+			await expect(page.locator('#visit')).toBeVisible()
+			await verify('#visit')
+			expect(await page.locator('#visit').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+			await page.keyboard.press('Escape')
+		}
+	}
+})
+
 test('analytics requires a choice and consent can be withdrawn', async ({ page }) => {
 	const requests: string[] = []
 	page.on('request', request => {
@@ -521,9 +553,16 @@ test('analytics requires a choice and consent can be withdrawn', async ({ page }
 		await page.locator('.tariff').first().click()
 		await page.keyboard.press('Escape')
 		await page.locator('#seeWork').click()
-		for (const href of ['tel:', 'https://t.me/', 'https://wa.me/', 'https://yandex.ru/maps/']) {
-			await page.locator('a[href^="' + href + '"]:visible').last().click()
+		await page.locator('#contacts a[href^="tel:"]').click()
+		const messengerGoals: string[] = []
+		for (const name of ['telegram', 'whatsapp', 'max']) {
+			const link = page.locator('#contacts a[data-messenger="' + name + '"]')
+			if (await link.count()) {
+				await link.click()
+				messengerGoals.push(name + '_click')
+			}
 		}
+		await page.locator('a[href^="https://yandex.ru/maps/"]:visible').last().click()
 		const queue = await page.evaluate(() => {
 			const w = window as Window & { ym?: { a?: unknown[][] } }
 			return w.ym?.a?.map(call => Array.from(call).slice(0, 3))
@@ -531,7 +570,7 @@ test('analytics requires a choice and consent can be withdrawn', async ({ page }
 		expect(queue?.filter(item => item[1] === 'init')).toHaveLength(1)
 		const goals = [
 			'booking_open', 'dikidi_click', 'missing_breed', 'price_select', 'before_after',
-			'phone_click', 'telegram_click', 'whatsapp_click', 'map_click',
+			'phone_click', ...messengerGoals, 'map_click',
 		]
 		expect(queue?.filter(item => item[1] === 'reachGoal')).toEqual(
 			goals.map(goal => [counterId || 1, 'reachGoal', goal])

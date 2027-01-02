@@ -19,7 +19,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 	const fixture = process.env.E2E_EDITOR_FIXTURE
 	test.skip(!fixture, 'Requires the isolated local fixture')
 	expect(baseURL).toBe('http://localhost')
-	test.setTimeout(180_000)
+	test.setTimeout(210_000)
 	const { canCreateText, canCreateNav, email, password, breedId, name, image, removedId, defaultIntro, delegates } = JSON.parse(fixture!)
 	expect(name).toMatch(/^e2e-[a-f0-9-]{36}$/)
 	await page.route('https://mc.yandex.ru/**', route => route.abort())
@@ -564,9 +564,44 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(page.locator('[name=workTitle]')).toHaveCount(0)
 		await page.goto('/ru/admin?tab=texts')
 		await expect(page.locator('.panel-card h2').first()).not.toContainText('RU')
-		await expect(page.locator('.texts details')).toHaveCount(10)
-		await expect(page.locator('.texts .data-row')).toHaveCount(78)
+		await expect(page.locator('.texts details')).toHaveCount(11)
+		await expect(page.locator('.texts .data-row')).toHaveCount(83)
 		const findText = page.getByRole('searchbox', { name: 'Поиск текстов' })
+		await findText.fill('мессенджеры')
+		for (const [channel, example] of [['Telegram', 'https://t.me/username'], ['WhatsApp', 'https://wa.me/79991234567'], ['MAX', 'https://max.ru/u/…']]) {
+			await button('Ссылка на ' + channel).click()
+			await expect(field('value')).toHaveAttribute('placeholder', example)
+			await expect(field('valueEn')).toHaveCount(0)
+			await page.keyboard.press('Escape')
+		}
+		await button('Ссылка на MAX').click()
+		if (!await field('value').inputValue()) {
+			const link = 'https://max.ru/u/' + name + '?ref=a%2Fb&ref=studio#Contact'
+			await field('value').fill('http://example.test')
+			await button('Сохранить').click()
+			await expect(dialog.getByRole('alert')).toContainText('https://')
+			await field('value').fill(link)
+			await save()
+			await expect(page.getByText(link, { exact: true })).toBeVisible()
+			for (const lang of ['ru', 'en']) {
+				await page.goto('/' + lang)
+				await expect(page.locator('#contacts [data-messenger=max]')).toHaveAttribute('href', link)
+				await page.locator('header .btn').click()
+				await expect(page.locator('#visit [data-messenger=max]')).toHaveAttribute('href', link)
+				await page.keyboard.press('Escape')
+			}
+			await page.goto('/ru/admin?tab=texts')
+			await findText.fill('Ссылка на MAX')
+			await button('Ссылка на MAX').click()
+			await expect(field('value')).toHaveValue(link)
+			await field('value').clear()
+			await save()
+			await expect(page.locator('.texts')).toContainText('Кнопка скрыта')
+			await page.goto('/ru')
+			await expect(page.locator('#contacts')).toBeVisible()
+			await expect(page.locator('[data-messenger=max]')).toHaveCount(0)
+			await page.goto('/ru/admin?tab=texts')
+		} else await page.keyboard.press('Escape')
 		if (canCreateNav) {
 			await findText.fill('Contact')
 			await button('Ссылка на контакты').click()
@@ -704,6 +739,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 				if (canCreateText) {
 					await page.getByRole('link', { name: 'Тексты', exact: true }).click()
 					await expect(button('Вступление')).toHaveCount(0)
+					await expect(button('Ссылка на MAX')).toHaveCount(0)
 					await button('Сбросить текст · Вступление').click()
 					await expect(page.getByRole('group', { name: 'Подтверждение сброса' })).toContainText(defaultIntro)
 					await button('Отмена').click()

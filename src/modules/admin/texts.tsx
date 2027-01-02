@@ -8,6 +8,7 @@ import { failureMessage } from '@/api/result'
 import { CONSTANT_NAMES } from '@/api/constant/constant.types'
 import { Settings } from '@/modules/settings/settings'
 import type { StudioText } from '@/api/constant/constant.api'
+import { messengerNames, type MessengerSetting } from '@/api/constant/messenger'
 import type { CopyKey } from '@/modules/studio/content'
 
 export const sections = {
@@ -82,6 +83,8 @@ export const sections = {
 		copySelection: 'Кнопка копирования',
 		bookingLink: 'Кнопка перехода к записи',
 		telegram: 'Кнопка Telegram',
+		whatsapp: 'Кнопка WhatsApp',
+		max: 'Кнопка MAX',
 		bookingWarning: 'Подтверждение записи',
 	},
 	'О салоне': {
@@ -114,8 +117,9 @@ export const sections = {
 type Row = StudioText & { updatedAt: string }
 const normalize = (s: string) => s.trim().toLowerCase().replaceAll('ё', 'е')
 
-export function TextGroups({ rows, canCreate, canEdit, canReset }: {
+export function TextGroups({ rows, links, canCreate, canEdit, canReset }: {
 	rows: StudioText[]
+	links: MessengerSetting[]
 	canCreate: boolean
 	canEdit: boolean
 	canReset: boolean
@@ -153,14 +157,31 @@ export function TextGroups({ rows, canCreate, canEdit, canReset }: {
 		}).filter(item => normalize([title, item.label, item.value, item.valueEn].join(' ')).includes(term))
 		return { title, items, index }
 	})
-	const count = groups.reduce((sum, group) => sum + group.items.length, 0)
+	const contacts = links.map(link => ({
+		link, label: 'Ссылка на ' + messengerNames[link.name],
+	})).filter(({ label, link }) => normalize('Мессенджеры ' + label + ' ' + link.value).includes(term))
+	const count = groups.reduce((sum, group) => sum + group.items.length, contacts.length)
 	return (
 		<section className='panel-card texts'>
 			<h2>Тексты сайта</h2>
 			<input type='search' aria-label='Поиск текстов' placeholder='Заголовок или фраза на любом языке'
 				value={query} onChange={event => search(event.target.value)} />
-			<p role='status'>{count ? 'Найдено текстов · ' + count : 'Совпадений нет'}</p>
+			<p role='status'>{count ? 'Найдено · ' + count : 'Совпадений нет'}</p>
 			{notice && <p role='status'>{notice}</p>}
+			{contacts.length > 0 && (
+				<details key={'links' + Boolean(term)} open={!!term}>
+					<summary>Мессенджеры<small>{contacts.length}</small><PiCaretDownBold aria-hidden /></summary>
+					{contacts.map(({ link, label }) => (
+						<div key={link.name} className='data-row'>
+							<div>
+								<strong>{label}</strong>
+								<p>{link.value || 'Кнопка скрыта'}</p>
+							</div>
+							{canEdit && <Settings type='messenger' title={label} formTitle={label} data={link} />}
+						</div>
+					))}
+				</details>
+			)}
 			{groups.map(({ title, items, index }) => items.length > 0 && (
 				<details key={title + Boolean(term)} open={!!term || index === 0}>
 					<summary>{title}<small>{items.length}</small><PiCaretDownBold aria-hidden /></summary>

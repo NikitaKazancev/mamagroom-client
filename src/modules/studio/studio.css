@@ -880,6 +880,14 @@ footer .wave {
 .foot p {
 	margin-top: 9px;
 }
+.messengers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 18px;
+}
+.messengers a {
+	white-space: nowrap;
+}
 footer a:hover {
 	color: var(--mint);
 }

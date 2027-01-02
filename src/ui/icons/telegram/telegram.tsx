@@ -1,17 +1,16 @@
-import { LINKS } from '@/constants/links.constants'
 import classNames from 'classnames'
-import Link from 'next/link'
 import { FaTelegramPlane } from 'react-icons/fa'
 import styles from './telegram.module.scss'
 
 type Props = {
+	href: string
 	theme: 'light' | 'dark'
 }
 
-export const TelegramIcon = ({ theme }: Props) => {
+export const TelegramIcon = ({ theme, href }: Props) => {
 	return (
-		<Link aria-label='Telegram' href={LINKS.foreign.telegram} target='_blank'>
+		<a aria-label='Telegram' data-messenger='telegram' href={href} target='_blank' rel='noopener noreferrer'>
 			<FaTelegramPlane className={classNames(styles.icon, styles[theme])} />
-		</Link>
+		</a>
 	)
 }

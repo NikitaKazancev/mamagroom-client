@@ -1,4 +1,5 @@
 import type { Copy } from './content'
+import type { MessengerLink } from '@/api/constant/messenger'
 import { useRef, useState, useEffect } from 'react'
 import { LINKS, serviceBookingUrl } from '@/constants/links.constants'
 import { Icon } from './icon'
@@ -7,7 +8,9 @@ export type Visit =
 	| { mode: 'ask' | 'book' }
 	| { mode: 'selection'; bookingUrl?: string | null; text: string }
 
-export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; ru: boolean; close: () => void }) {
+export function Booking({ visit, ru, close, copy, links }: {
+	copy: Copy; visit: Visit; ru: boolean; close: () => void; links: MessengerLink[]
+}) {
 	const ref = useRef<HTMLDialogElement>(null)
 	const [copied, setCopied] = useState('')
 	useEffect(() => {
@@ -16,7 +19,8 @@ export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; 
 	const ask = visit.mode === 'ask'
 	const selected = visit.mode === 'selection'
 	const serviceUrl = selected ? serviceBookingUrl(visit.bookingUrl) : undefined
-	const description = selected ? visit.text : ask ? copy.askNote : copy.bookingNote
+	const description = selected ? visit.text : ask ? (links.length ? copy.askNote :
+		ru ? 'Позвоните нам, чтобы уточнить цену.' : 'Call us for a quote.') : copy.bookingNote
 	async function copyMessage() {
 		try {
 			await navigator.clipboard.writeText(description)
@@ -75,9 +79,14 @@ export function Booking({ visit, ru, close, copy }: { copy: Copy; visit: Visit; 
 					{copy.bookingLink} <Icon name='up' />
 				</a>
 			)}
-			<a className='btn outline' href={LINKS.foreign.telegram} target='_blank' rel='noopener'>
-				{copy.telegram} <Icon name='up' />
-			</a>
+			{links.map(({ name, value }) => (
+				<a key={name} data-messenger={name} className='btn outline' href={value} target='_blank' rel='noopener noreferrer'>
+					{copy[name]} <Icon name='up' />
+				</a>
+			))}
+			{ask && !links.length && <a className='btn outline' href={'tel:' + LINKS.foreign.phone}>
+				{LINKS.foreign.phone} <Icon name='up' />
+			</a>}
 			{selected && <small>{serviceUrl ? copy.bookingWarning : copy.bookingNote}</small>}
 		</dialog>
 	)

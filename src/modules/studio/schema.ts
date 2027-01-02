@@ -4,6 +4,7 @@ import type { Language } from '@/i18n/types'
 import { weightLabel, isMinimum } from './tariff'
 import { LINKS } from '@/constants/links.constants'
 import type { Copy } from './content'
+import type { MessengerLink } from '@/api/constant/messenger'
 
 export function studioGraph(
 	locale: Language,
@@ -12,7 +13,8 @@ export function studioGraph(
 	defaults: Copy,
 	faq: { question: string; answer: string }[],
 	breeds: Breed[],
-	prices: Price[]
+	prices: Price[],
+	links: MessengerLink[]
 ) {
 	const ru = locale === 'ru'
 	const business = LINKS.site.url + '/#studio',
@@ -101,7 +103,7 @@ export function studioGraph(
 				telephone: LINKS.foreign.phone,
 				email: LINKS.foreign.email,
 				hasMap: LINKS.yandex.map,
-				sameAs: [LINKS.foreign.telegram],
+				sameAs: links.length ? links.map(link => link.value) : undefined,
 				logo,
 				image: logo,
 				hasOfferCatalog: items.length

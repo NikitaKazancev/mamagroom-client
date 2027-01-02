@@ -4,6 +4,16 @@ import { mutate } from '../mutate'
 import { httpError } from '../result'
 import type { ConstantDto } from './constant.types'
 import { z } from 'zod'
+import { messengers, validMessengerLink, type MessengerSetting } from './messenger'
+
+export async function saveMessenger(form: FormData, { name, updatedAt }: MessengerSetting) {
+	const value = form.get('value')
+	if (!messengers.includes(name) || !z.iso.datetime().safeParse(updatedAt).success ||
+		typeof value !== 'string' || !validMessengerLink(value)) return httpError(400)
+	return mutate('constants', 'PUT', {
+		type: 'messenger', name, value, expectedUpdatedAt: updatedAt,
+	}, 'constantPut', ['constants'])
+}
 
 export async function resetStudioText(name: string, version: string) {
 	if (!z.string().regex(/^[a-z0-9-]+$/).max(100).safeParse(name).success ||

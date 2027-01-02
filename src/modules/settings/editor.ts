@@ -1,4 +1,5 @@
 import type { ConstantDto } from '@/api/constant/constant.types'
+import type { MessengerSetting } from '@/api/constant/messenger'
 import type { ExternalPath } from '@/api/file/file.api'
 import type { BreedDto } from '@/api/breed/breed.api'
 import type { PriceDto } from '@/api/price/price.api'
@@ -14,6 +15,7 @@ export type Item =
 export type Editor = { formTitle: string } & (
 	| Item
 	| { type: ConstantKind; data: ConstantDto; title: string }
+	| { type: 'messenger'; data: MessengerSetting; title: string }
 	| { type: 'file'; data: { path: ExternalPath } }
 	| { type: 'auth' }
 )

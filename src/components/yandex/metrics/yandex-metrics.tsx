@@ -10,8 +10,9 @@ const counterId = publishedCounter || (process.env.NODE_ENV === 'development' ? 
 const clicks = [
 	['#go', 'dikidi_click'],
 	['a[href^="tel:"]', 'phone_click'],
-	['a[href^="https://t.me/"]', 'telegram_click'],
-	['a[href^="https://wa.me/"]', 'whatsapp_click'],
+	['a[data-messenger="telegram"]', 'telegram_click'],
+	['a[data-messenger="whatsapp"]', 'whatsapp_click'],
+	['a[data-messenger="max"]', 'max_click'],
 	['a[href^="https://yandex.ru/maps/"]', 'map_click'],
 	['#missing', 'missing_breed'],
 	['.tariff', 'price_select'],

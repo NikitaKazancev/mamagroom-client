@@ -70,6 +70,8 @@ export const STUDIO_NAMES = {
 	copySelection: 'copy-selection',
 	bookingLink: 'booking-link',
 	telegram: 'telegram',
+	whatsapp: 'whatsapp',
+	max: 'max',
 	bookingWarning: 'booking-warning',
 	faqStart: 'faq-start',
 	faqEnd: 'faq-end',

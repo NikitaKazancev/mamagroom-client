@@ -11,8 +11,6 @@ export const LINKS = {
 		users: '/users',
 	},
 	foreign: {
-		telegram: 'https://t.me/mamagroom',
-		whatsapp: 'https://wa.me/79164842727',
 		email: 'zabotamg@yandex.ru',
 		phone: '+79164842727',
 	},

@@ -204,6 +204,8 @@ try {
 		db.user.delete({ where: { id: user.id } }),
 		db.user.deleteMany({ where: { email: helperEmail } }),
 		db.procedure.deleteMany({ where: { name: 'Услуга ' + name } }),
+		db.constant.updateMany({ where: { type: 'messenger', name: 'max',
+			value: 'https://max.ru/u/' + name + '?ref=a%2Fb&ref=studio#Contact' }, data: { value: '' } }),
 		db.constant.deleteMany({ where: { type: 'studio', name: 'nav-contacts', value: 'Связь ' + name.slice(-6),
 			valueEn: 'Call ' + name.slice(-6) } }),
 		db.constant.deleteMany({ where: { type: 'studio', name: 'intro', value: 'Салон ' + name,

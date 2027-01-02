@@ -9,6 +9,7 @@ import type { Breed } from '@/api/breed/breed.api'
 import type { Price } from '@/api/price/price.api'
 import type { Language } from '@/i18n/types'
 import { LINKS } from '@/constants/links.constants'
+import { messengerNames, type MessengerLink } from '@/api/constant/messenger'
 import type { Copy } from './content'
 import { Header, Hero, Logo } from './hero'
 import { Comparison } from './gallery'
@@ -21,6 +22,7 @@ import { Icon, Wave } from './icon'
 type Props = {
 	locale: Language
 	copy: Copy
+	links: MessengerLink[]
 	initial?: string
 	breeds: Breed[]
 	prices: Price[]
@@ -33,6 +35,7 @@ const normalize = (value: string) => value.toLowerCase().trim().replaceAll('ё',
 export function Studio({
 	locale,
 	copy,
+	links,
 	initial,
 	breeds,
 	prices,
@@ -294,15 +297,13 @@ export function Studio({
 						<div>
 							<h3>{copy.contactTitle}</h3>
 							<a href={'tel:' + LINKS.foreign.phone}>+7 916 484-27-27</a>
-							<p>
-								<a href={LINKS.foreign.telegram} target='_blank' rel='noopener'>
-									Telegram <Icon name='up' />
-								</a>{' '}
-								&nbsp;{' '}
-								<a href={LINKS.foreign.whatsapp} target='_blank' rel='noopener'>
-									WhatsApp <Icon name='up' />
-								</a>
-							</p>
+							{!!links.length && <p className='messengers'>
+								{links.map(({ name, value }) => (
+									<a key={name} data-messenger={name} href={value} target='_blank' rel='noopener noreferrer'>
+										{messengerNames[name]} <Icon name='up' />
+									</a>
+								))}
+							</p>}
 						</div>
 					</div>
 					<div className='legal'>
@@ -315,7 +316,7 @@ export function Studio({
 					</div>
 				</div>
 			</footer>
-			{visit && <Booking copy={copy} visit={visit} ru={ru} close={() => setVisit(undefined)} />}
+			{visit && <Booking copy={copy} links={links} visit={visit} ru={ru} close={() => setVisit(undefined)} />}
 		</>
 	)
 }

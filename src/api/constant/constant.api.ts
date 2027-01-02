@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { Language } from '@/i18n/types'
 import { kebabToCamel } from '@/utils/functions'
 import { readApi, requireData } from '../request'
+import { messengers, validMessengerLink } from './messenger'
 import {
 	CONSTANT_TYPES,
 	STUDIO_NAMES,
@@ -11,6 +12,10 @@ import {
 } from './constant.types'
 
 const list = z.array(z.object({ type: z.string(), name: z.string(), value: z.string() }))
+
+const addresses = z.array(z.object({
+	name: z.enum(messengers), value: z.string().refine(validMessengerLink), updatedAt: z.iso.datetime(),
+})).length(messengers.length).refine(rows => new Set(rows.map(row => row.name)).size === rows.length)
 
 const text = z.string().regex(/\S/)
 const translation = z.object({
@@ -24,6 +29,10 @@ const translations = z.array(translation).refine(rows => {
 })
 
 export const constantApi = {
+	async messengers(scope: 'private' | 'anonymous') {
+		const rows = requireData(await readApi('constants', addresses, scope, { type: 'messenger' }))
+		return rows.sort((a, b) => messengers.indexOf(a.name) - messengers.indexOf(b.name))
+	},
 	async studioTranslations(scope: 'private' | 'anonymous') {
 		return requireData(await readApi('constants/studio', translations, scope))
 	},
