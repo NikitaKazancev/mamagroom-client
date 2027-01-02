@@ -6,7 +6,7 @@
 
 - Используй существующий App Router в `src/app/[locale]`. Компоненты маршрута по умолчанию серверные. Добавляй `'use client'` в ближайший компонент, которому нужны события, хуки состояния или браузерные API. Передавай через эту границу только нужные сериализуемые данные. [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components)
 - Оставляй в `page.tsx` и `layout.tsx` композицию маршрута. Переиспользуй код из `src/api`, `src/modules`, `src/components` и `src/ui` по их текущим задачам. Страницы и элементы интерфейса должны опираться на существующие TS-типы и контракты Nest API. [Project structure](https://nextjs.org/docs/app/getting-started/project-structure)
-- Сохраняй поведение `ru` и `en`, пока задача явно его не меняет. Используй навигацию из `src/i18n/routing.ts`, обновляй оба файла в `messages/`, проверяй прямые URL, переключение языка и редиректы. При миграции `middleware.ts` в `proxy.ts` проверяй matcher и совместимость установленного `next-intl`. [next-intl routing](https://next-intl.dev/docs/routing/setup) · [next-intl proxy](https://next-intl.dev/docs/routing/middleware)
+- Сохраняй поведение `ru` и `en`, пока задача явно его не меняет. Используй навигацию из `src/i18n/routing.ts`, для системных строк обновляй оба перевода в `messages/`, для редактируемых текстов используй API и исходные данные БД, проверяй прямые URL, переключение языка и редиректы. При миграции `middleware.ts` в `proxy.ts` проверяй matcher и совместимость установленного `next-intl`. [next-intl routing](https://next-intl.dev/docs/routing/setup) · [next-intl proxy](https://next-intl.dev/docs/routing/middleware)
 
 ## Данные и права доступа
 
@@ -17,6 +17,6 @@
 
 ## Интерфейс и проверка изменений
 
-- Переиспользуй UI-примитивы. Своди цвета, интервалы и типографику к общим токенам. В существующих страницах учитывай SCSS Modules и Tailwind. Решение о едином подходе к стилям принимай в рамках редизайна.
+- Переиспользуй UI-примитивы. Своди цвета, интервалы и типографику к общим токенам. В существующих страницах учитывай SCSS Modules и Tailwind. Ориентируйся на [стили главной](../src/modules/studio/studio.css), текущие поля форм и общие компоненты.
 - Используй семантический HTML, видимый фокус, подписи полей и осмысленные альтернативы для содержательных изображений. Указывай размеры изображений, используй `next/image` с конкретными разрешёнными источниками. При изменении публичных страниц проверяй metadata, canonical, языковые альтернативы и sitemap. [Production checklist](https://nextjs.org/docs/app/guides/production-checklist)
 - Перед завершением запускай доступные проверки типов, lint и production build. Проверяй изменённый сценарий в браузере на мобильной и настольной ширине. Для изменений маршрутизации, входа или контента проверяй соответственно обе локали, поведение с разными ролями или появление обновления после публикации. Используй изолированное окружение, когда сборка или проверка требует API. [Production checklist](https://nextjs.org/docs/app/guides/production-checklist)
