@@ -9,7 +9,7 @@ export function Picker({
 	selected,
 	photos,
 }: {
-	breeds: (Pick<Breed, 'id' | 'name' | 'nameEn' | 'type' | 'isDeleted'> & { preview?: 'saved' | 'demo' })[]
+	breeds: (Pick<Breed, 'id' | 'name' | 'nameEn' | 'type' | 'isDeleted'> & { uploaded: boolean })[]
 	selected?: string
 	photos: boolean
 }) {
@@ -47,17 +47,7 @@ export function Picker({
 					>
 						{b.type === 'cat' ? <PiCat aria-hidden /> : <PiDog aria-hidden />}
 						<span>{b.name}</span>
-						{b.preview && (
-							<small aria-hidden>
-								{b.preview === 'saved'
-									? locale === 'ru'
-										? 'Фото'
-										: 'Photos'
-									: locale === 'ru'
-										? 'Пример'
-										: 'Example'}
-							</small>
-						)}
+						{b.uploaded && <small aria-hidden>{locale === 'ru' ? 'Фото' : 'Photos'}</small>}
 					</Link>
 				))}
 			</div>

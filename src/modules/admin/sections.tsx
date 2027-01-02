@@ -70,13 +70,7 @@ export async function Catalog({
 						nameEn: b.nameEn,
 						type: b.type,
 						isDeleted: b.isDeleted,
-						preview: photos
-							? b.beforeImage && b.afterImage
-								? 'saved'
-								: workFor(b)
-									? 'demo'
-									: undefined
-							: undefined,
+						uploaded: photos && !!(b.beforeImage && b.afterImage),
 					}))}
 					selected={breed?.id}
 					photos={photos}
