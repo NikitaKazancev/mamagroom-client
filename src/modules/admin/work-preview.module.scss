@@ -1,27 +1,7 @@
 .main {
-	display: grid;
-	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-	gap: 20px;
-	align-items: center;
-	margin-bottom: 24px;
+	margin: 0;
+	min-width: 0;
 	font-size: 14px;
-	.actions {
-		display: grid;
-		gap: 12px;
-		button {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 8px;
-			padding: 12px;
-			background: var(--mint);
-			color: var(--pine);
-			border-radius: 14px;
-			font-weight: 600;
-			&:hover { background: #d3ebe3; }
-		}
-		svg { font-size: 20px; }
-	}
 	.photos {
 		position: relative;
 		overflow: hidden;
@@ -79,14 +59,15 @@
 		}
 	}
 }
-@media (max-width: 1120px) {
-	.main {
-		grid-template-columns: 1fr;
-		gap: 12px;
-		.actions { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
-	}
-	.photos {
-		width: min(100%, 360px);
-		margin: auto;
-	}
+.download {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 14px;
+	background: var(--mint);
+	color: var(--pine);
+	font-size: 22px;
+	&:hover { background: #d3ebe3; }
 }
+.error { grid-column: 1 / -1; }

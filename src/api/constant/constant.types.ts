@@ -56,7 +56,6 @@ export const CONSTANT_NAMES = {
 	before: 'before',
 	after: 'after',
 	slide: 'slide',
-	exampleNote: 'example-note',
 	exampleText: 'example-text',
 	noPhotos: 'no-photos',
 	backPrices: 'back-prices',

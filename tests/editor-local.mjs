@@ -191,7 +191,9 @@ try {
 		process.stdout.write('Database, file download and session revocation passed\n')
 	}
 } finally {
-	const pair = breedId ? await db.breed.findUnique({ where: { id: breedId } }) : null
+	const changes = breedId ? await db.changeHistory.findMany({ where: { entity: 'breed', objectId: breedId } }) : []
+	const files = new Set(changes.flatMap(({changes}) =>
+		[changes.before_image?.after, changes.after_image?.after].filter(Boolean)))
 	await db.$transaction([
 		// Only this disposable local fixture. No global retention or trash cleanup.
 		db.changeHistory.deleteMany({ where: { OR: [
@@ -207,7 +209,7 @@ try {
 			valueEn: { startsWith: 'Salon ' + name } } }),
 		...(breedId ? [db.breed.delete({ where: { id: breedId } })] : []),
 	])
-	for (const image of [pair?.beforeImage, pair?.afterImage]) {
+	for (const image of files) {
 		if (image && /^[a-f0-9-]{36}[.]webp$/.test(image))
 			unlinkSync(new URL('static/breeds/' + image, server))
 	}

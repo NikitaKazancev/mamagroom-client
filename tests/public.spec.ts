@@ -184,7 +184,7 @@ for (const locale of ['ru', 'en'])
 		await page.goto('/' + locale + '/dogs/demo-' + locale + '-smallDog')
 		await page.locator('[data-decline]').click()
 		await expect(page.locator('#workBreed')).toHaveAttribute('data-value', demo + 'smallDog')
-		await expect(page.locator('#before')).toHaveAttribute('src', /\/studio\/spitz-before\.webp$/)
+		await expect(page.locator('#before')).toHaveAttribute('src', /\/api\/static\/breeds\/[a-f0-9-]+\.webp$/)
 		await page.locator('#breed').fill('zzzzzzzz')
 		await expect(page.locator('#matching')).toHaveCount(0)
 		await page.locator('#missing').click()
@@ -209,25 +209,25 @@ for (const locale of ['ru', 'en'])
 		await page.keyboard.press('Escape')
 		await page.locator('#seeWork').click()
 		await expect(page.locator('#works figcaption')).toContainText(
-			locale === 'ru' ? 'Визуализация возможного результата' : 'Illustrative grooming example'
+			locale === 'ru' ? 'Подвигайте ползунок' : 'Drag to compare'
 		)
-		await expect(page.locator('#after')).toHaveAttribute('src', /\/studio\/york-after\.webp$/)
+		await expect(page.locator('#after')).toHaveAttribute('src', /\/api\/static\/breeds\/[a-f0-9-]+\.webp$/)
 		const slider = page.locator('.compare input')
 		await slider.press('ArrowRight')
 		await expect(slider).toHaveValue('23')
 		await pick(page.locator('#workBreed'), demo + 'malt')
-		await expect(page.locator('#before')).toHaveAttribute('src', /\/studio\/malt-before\.webp$/)
+		await expect(page.locator('#before')).toHaveAttribute('src', /\/api\/static\/breeds\/[a-f0-9-]+\.webp$/)
 		await expect(page.locator('#works, footer').filter({ hasText: /ИИ|\bAI\b/ })).toHaveCount(0)
 		await expect(page.locator('.tariff').first()).toBeVisible()
 		await pick(page.locator('#workBreed'), demo + 'cat')
 		await expect(slider).toHaveValue('22')
-		await expect(page.locator('#before')).toHaveAttribute('src', /\/studio\/coon-before\.webp$/)
+		await expect(page.locator('#before')).toHaveAttribute('src', /\/api\/static\/breeds\/[a-f0-9-]+\.webp$/)
 		await expect(page.locator('#subject')).toHaveText(locale === 'ru' ? 'Мейн-кун' : 'Maine Coon')
 		await page.locator('#backRates').click()
 		await expect(page.locator('#picked h3')).toHaveText(locale === 'ru' ? 'Мейн-кун' : 'Maine Coon')
 		await page.locator('[data-species=dog]').click()
 		await expect(page.locator('#workBreed')).toHaveAttribute('data-value', demo + 'smallDog')
-		await expect(page.locator('#after')).toHaveAttribute('src', /\/studio\/spitz-after\.webp$/)
+		await expect(page.locator('#after')).toHaveAttribute('src', /\/api\/static\/breeds\/[a-f0-9-]+\.webp$/)
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
 test('booking keeps the chosen service and weight, and resets on general booking', async ({ page }) => {
@@ -473,16 +473,18 @@ for (const locale of ['ru', 'en'])
 		)
 		const api = new URL(page.url()).hostname === 'localhost' ? 'http://localhost:8080' : 'https://mamagroom.ru'
 		const breeds = await (await page.request.get(api + '/api/breeds?language=' + locale)).json()
-		const notes = new Map<string, string>(breeds.map((b: {id: string; workText: string}) => [b.id, b.workText]))
+		type Photos = { id: string; workText: string; beforeImage: string; afterImage: string }
+		const catalog = new Map<string, Photos>(breeds.map((b: Photos) => [b.id, b]))
 		expect(ids.length).toBeGreaterThan(0)
 		await page.keyboard.press('Escape')
 		expect(new Set(ids).size).toBe(ids.length)
 		expect(await page.evaluate(() => performance.getEntriesByType('resource')
-			.filter(r => r.name.includes('/studio/breeds/')).length)).toBeLessThanOrEqual(2)
+			.filter(r => r.name.includes('/api/static/breeds/')).length)).toBeLessThanOrEqual(2)
 		await picker.scrollIntoViewIfNeeded()
 		for (const id of ids.filter(key => /^(mg|demo)-/.test(key))) {
 			await pick(picker, id)
-			if (notes.get(id)) await expect(page.locator('#technique')).toHaveText(notes.get(id)!)
+			const rules = catalog.get(id)?.workText
+			if (rules) await expect(page.locator('#technique')).toHaveText(rules)
 			const images = page.locator('.compare img')
 			await expect(images).toHaveCount(2)
 			const paths = await images.evaluateAll(nodes => Promise.all(nodes.map(async node => {
@@ -492,14 +494,8 @@ for (const locale of ['ru', 'en'])
 				return image.getAttribute('src')
 			})))
 			expect(paths[0]).not.toEqual(paths[1])
-			if (paths.some(path => path?.startsWith('/studio/'))) {
-				await expect(page.locator('#works figcaption')).toContainText(
-					locale === 'ru' ? 'Визуализация возможного результата' : 'Illustrative grooming example'
-				)
-				if (id.startsWith('mg-')) {
-					for (const path of paths) expect(path).toContain('/studio/breeds/' + id.split('-')[2] + '-')
-				}
-			}
+			const row = catalog.get(id)!
+			expect(paths).toEqual([api + '/api' + row.beforeImage, api + '/api' + row.afterImage])
 		}
 	})
 

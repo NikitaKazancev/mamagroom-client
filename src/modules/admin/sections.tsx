@@ -8,7 +8,6 @@ import { getRoles } from '@/context/viewer.server'
 import { Settings } from '@/modules/settings/settings'
 import { AddItem } from '@/modules/settings/add/add-item'
 import type { Language } from '@/i18n/types'
-import { workFor } from '@/modules/studio/work'
 import { WorkForm } from './work-form'
 import { Picker } from './picker'
 import { weightLabel, priceLabel } from '@/modules/studio/tariff'
@@ -30,9 +29,6 @@ export async function Catalog({
 	})
 	const breed =
 		breeds.find(b => b.id === selected) ??
-		(photos
-			? (breeds.find(b => b.beforeImage && b.afterImage) ?? breeds.find(b => workFor(b)))
-			: undefined) ??
 		breeds.find(b => !b.isDeleted) ??
 		breeds[0]
 	const [items, rates] = photos
@@ -70,7 +66,6 @@ export async function Catalog({
 						nameEn: b.nameEn,
 						type: b.type,
 						isDeleted: b.isDeleted,
-						uploaded: photos && !!(b.beforeImage && b.afterImage),
 					}))}
 					selected={breed?.id}
 					photos={photos}

@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useState, useRef, useEffect, useSyncExternalStore, type FormEvent } from 'react'
 import { PiImageSquare } from 'react-icons/pi'
 import { useRouter } from 'next/navigation'
-import { WorkPreview } from './work-preview'
+import { DownloadPhoto, WorkPreview } from './work-preview'
 import { PhotoCrop, readPhoto, exportPhoto } from './photo-crop'
 import styles from './photo-crop.module.scss'
 import type { Breed } from '@/api/breed/breed.api'
@@ -60,20 +60,18 @@ export function WorkForm({ breed }: { breed: Breed }) {
 		event.preventDefault()
 		if (busy.current || draft) return
 		const data = new FormData(event.currentTarget)
-		const clear = (event.nativeEvent as SubmitEvent).submitter?.id === 'clear-work'
-		if (clear && !confirm('Снять оба фото с публикации? Сохранённые правила останутся.')) return
-		data.delete('before')
-		data.delete('after')
-		if (!clear && (photos.before || photos.after)) {
-			if (!photos.before || !photos.after) return setMessage('Выберите оба фото или отмените выбор.')
-			data.set('before', photos.before)
-			data.set('after', photos.after)
+		for (const side of ['before', 'after'] as const) {
+			const file = photos[side]
+			if (file) data.set(side, file)
+			else data.delete(side)
 		}
+		if (!present && !!photos.before !== !!photos.after)
+			return setMessage('Выберите оба фото или отмените выбор.')
 		busy.current = true
 		setPending(true)
 		setMessage('')
 		try {
-			const result = await saveWork(breed.id, breed.updatedAt, clear ? null : data)
+			const result = await saveWork(breed.id, breed.updatedAt, data)
 			if (!result.ok) return setMessage(failureMessage(result, 'Проверьте поля и изображения.'))
 			if (result.cacheIncomplete) window.alert('Сохранено. Часть сайта обновится позже.')
 			router.refresh()
@@ -86,37 +84,43 @@ export function WorkForm({ breed }: { breed: Breed }) {
 	}
 	return (
 		<>
-			<WorkPreview breed={breed} />
 			<form onSubmit={submit} className='work-editor'>
 				<fieldset disabled={!ready || pending || !!draft}>
-					<div className='pair'>
-						{(['before', 'after'] as const).map(side => {
-							const file = photos[side]
-							return (
-								<label key={side} className={styles.upload}>
-									{file ? <Thumbnail file={file} /> : <PiImageSquare aria-hidden />}
-									<span><strong>{labels[side]}</strong>{file ? 'Выбрать другое' : 'Выбрать фото'}</span>
-									<input type='file' name={side} accept='image/png,image/jpeg,image/webp'
-										onChange={event => {
-											const selected = event.target.files?.[0]
-											event.target.value = ''
-											if (!selected) return
-											void prepare(side, async () => {
-												const photo = await readPhoto(selected)
-												if (photo.naturalWidth !== photo.naturalHeight) {
-													setDraft({ side, photo })
-													return
-												}
-												return exportPhoto(photo, { x: 0, y: 0, size: photo.naturalWidth })
-											})
-										}} />
-								</label>
-							)
-						})}
+					<div className={styles.gallery}>
+						<WorkPreview breed={breed} />
+						<div className={styles.controls}>
+							{(['before', 'after'] as const).map(side => {
+								const file = photos[side]
+								const url = side === 'before' ? breed.beforeImage : breed.afterImage
+								return (
+									<div key={side} className={styles.row}>
+										<label className={styles.upload}>
+											{file ? <Thumbnail file={file} /> : <PiImageSquare aria-hidden />}
+											<span><strong>{labels[side]}</strong>{file ? 'Выбрать другое' : 'Выбрать фото'}</span>
+											<input type='file' name={side} accept='image/png,image/jpeg,image/webp'
+												onChange={event => {
+													const selected = event.target.files?.[0]
+													event.target.value = ''
+													if (!selected) return
+													void prepare(side, async () => {
+														const photo = await readPhoto(selected)
+														if (photo.naturalWidth !== photo.naturalHeight) {
+															setDraft({ side, photo })
+															return
+														}
+														return exportPhoto(photo, { x: 0, y: 0, size: photo.naturalWidth })
+													})
+												}} />
+										</label>
+										{url && <DownloadPhoto name={breed.name} url={url} label={labels[side]} />}
+									</div>
+								)
+							})}
+							{(photos.before || photos.after) && (
+								<button type='button' onClick={() => { setPhotos({}); setMessage('') }}>Отменить выбор фото</button>
+							)}
+						</div>
 					</div>
-					{(photos.before || photos.after) && (
-						<button type='button' onClick={() => { setPhotos({}); setMessage('') }}>Отменить выбор фото</button>
-					)}
 					<div className='pair'>
 						{(['ru', 'en'] as const).map(language => {
 							const en = language === 'en'
@@ -136,7 +140,6 @@ export function WorkForm({ breed }: { breed: Breed }) {
 					</div>
 					<div className={styles.actions}>
 						<button className='primary'>{pending ? '…' : 'Сохранить'}</button>
-						{present && <button id='clear-work' formNoValidate>Снять с публикации</button>}
 					</div>
 					{message && <p role='alert'>{message}</p>}
 				</fieldset>

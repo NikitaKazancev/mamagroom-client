@@ -5,12 +5,12 @@ import type { Breed } from '@/api/breed/breed.api'
 import { PhotoSlider } from '@/ui/photo-slider/photo-slider'
 import { Icon } from './icon'
 
-import { exampleSplit, workFor } from './work'
+import { initialSplit, workFor } from './work'
 
 export function Comparison({ breed, clear, copy }: { copy: Copy; breed: Breed; clear: () => void }) {
 	const ru = breed.language === 'ru',
 		pair = workFor(breed)
-	const [pos, setPos] = useState(pair?.example ? exampleSplit : 50)
+	const [pos, setPos] = useState(initialSplit)
 	const [error, setError] = useState(false)
 	const before = copy.before,
 		after = copy.after
@@ -46,11 +46,7 @@ export function Comparison({ breed, clear, copy }: { copy: Copy; breed: Breed; c
 								}
 							/>
 						</div>
-						<figcaption>
-							{pair.example
-								? copy.exampleNote
-								: copy.slide}
-						</figcaption>
+						<figcaption>{copy.slide}</figcaption>
 					</>
 				) : (
 					<div className='compare empty'>
