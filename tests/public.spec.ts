@@ -292,7 +292,7 @@ for (const locale of ['ru', 'en'])
 		await page.locator('#backRates').click()
 		await expect(page.locator('#picked h3')).toHaveText(locale === 'ru' ? 'Мейн-кун' : 'Maine Coon')
 		await page.locator('[data-species=dog]').click()
-		await expect(page.locator('#workBreed')).toHaveAttribute('data-value', demo + 'smallDog')
+		await expect(page.locator('#workBreed')).toHaveAttribute('data-value', demo + 'malt')
 		await expect(page.locator('#after')).toHaveAttribute('src', /\/api\/static\/breeds\/[a-f0-9-]+\.webp$/)
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 	})
@@ -339,6 +339,8 @@ test('breed search keeps the query and scroll when selecting a result', async ({
 test('breed suggestions and initial pets follow database preferences', async ({page}) => {
 	await page.goto('/ru')
 	await page.locator('[data-decline]').click()
+	await expect(page.locator('#picked h3')).toHaveText('Мальтипу')
+	await expect(page.locator('#subject')).toHaveText('Мальтипу')
 	const api = new URL(page.url()).hostname === 'localhost' ? 'http://localhost:8080/api' : '/api'
 	const rows: {id: string; generalOrder: number | null; preferred: boolean; type: string}[] =
 		await (await page.request.get(api + '/breeds')).json()
