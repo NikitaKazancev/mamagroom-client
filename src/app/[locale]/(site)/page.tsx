@@ -8,6 +8,7 @@ import { constantApi } from '@/api/constant/constant.api'
 import { AcceptCookiePopUpServer } from '@/modules/accept-cookie-pop-up/accept-cookie-pop-up-server'
 import { studioCopy } from '@/modules/studio/content'
 import { breedKey, preferred } from '@/modules/studio/preferred'
+import { LINKS } from '@/constants/links.constants'
 import { Studio } from '@/modules/studio/studio'
 import { Symbols } from '@/modules/studio/icon'
 import { jsonLd } from '@/utils/json-ld'
@@ -33,9 +34,24 @@ export default async function Home({
 	const [list, rates, values, query] = await Promise.all([
 		optionalBlock('breeds', breedApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
 		optionalBlock('prices', priceApi.findMany({ language: locale, isDeleted: false }, 'anonymous')),
-		constantApi.studioTranslations('anonymous'),
+		optionalBlock('studio texts', constantApi.studioTranslations('anonymous')),
 		searchParams,
 	])
+	if (!values) {
+		const ru = locale === 'ru'
+		return (
+			<main className='wrap' data-studio-error>
+				<section>
+					<h1>МамагруМ</h1>
+					<p role='status'>{ru ? 'Не удалось загрузить сайт. Запись по телефону и онлайн доступна.' :
+						'The site could not load. You can still book online or by phone.'}</p>
+					<p><a href={'tel:' + LINKS.foreign.phone}>{LINKS.foreign.phone}</a></p>
+					<a className='btn' href={LINKS.dikidi.book}>{ru ? 'Записаться' : 'Book online'}</a>
+					<a className='btn outline' href={'/' + locale}>{ru ? 'Повторить' : 'Retry'}</a>
+				</section>
+			</main>
+		)
+	}
 	const { copy, original } = studioCopy(locale, values)
 	const localized = (list ?? [])
 		.filter(b => b.language === locale && !b.isDeleted)

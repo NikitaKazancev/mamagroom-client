@@ -129,7 +129,7 @@ try {
 	process.stdout.write('HTTP history, attribution, booking link, retention preview and cascade passed\n')
 	if (process.argv.includes('--cache')) {
 		const { verifyCache } = await import('./cache-local.mjs')
-		await verifyCache({ email, password, data, price, request, headers })
+		await verifyCache({ email, password, data, price, request })
 	} else {
 		await db.price.delete({ where: { id: price.id, breedId } })
 		for (const rights of [['historyGet'], ['historyDelete', 'userPost', 'constantDelete']]) {

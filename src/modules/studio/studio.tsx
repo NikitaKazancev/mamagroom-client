@@ -110,7 +110,7 @@ export function Studio({
 						<p className='subtitle'>
 							{copy.pricesIntro}
 						</p>
-						{warn && (
+						{warn && !failed && (
 							<p role='status' className='center'>
 								{ru
 									? 'Этой породы больше нет в каталоге. Выберите другую.'
@@ -211,7 +211,7 @@ export function Studio({
 						<h2 id='workTitle'>{copy.galleryTitle}</h2>
 						{!!breeds.length && (
 							<div className='choose'>
-								<Select id='workBreed' title={label} value={current?.id ?? null} hint='breedHint'
+								<Select id='workBreed' title={label} value={current?.id ?? null} hint={current && !failed ? 'breedHint' : undefined}
 									empty={copy.chooseBreed}
 									options={groups.flatMap(([group, items]) =>
 										items.map(b => ({ group, name: b.name, value: b.id })))}
@@ -227,11 +227,11 @@ export function Studio({
 							</div>
 						)}
 					</div>
-					{current && !failed ? (
-						<Comparison copy={copy} key={current.id} breed={current} clear={() => search('')} />
+					{current ? (
+						<Comparison ratesUnavailable={failed} copy={copy} key={current.id} breed={current} clear={() => search('')} />
 					) : (
 						<p>
-							{copy.pickPhotos}
+							{failed ? (ru ? 'Галерея временно недоступна.' : 'Gallery temporarily unavailable.') : copy.pickPhotos}
 						</p>
 					)}
 				</section>

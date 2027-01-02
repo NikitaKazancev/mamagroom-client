@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { breedKey } from '../src/modules/studio/preferred.ts'
 import { minutesToHours } from '../src/utils/duration.ts'
 import { serviceBookingUrl } from '../src/constants/links.constants.ts'
 
@@ -21,4 +22,9 @@ test('fractional durations retain locale and round before the hour boundary', ()
 	assert.equal(minutesToHours(61.1, 'en'), '1h 1.1min')
 	assert.equal(minutesToHours(59.999, 'ru'), '1ч')
 	assert.equal(minutesToHours(0, 'en'), '0min')
+})
+
+test('imported English breed bookmarks use the same record as the API', () => {
+	for (const source of ['demo', 'mg', 'dikidi']) assert.equal(breedKey(source + '-en-123'), source + '-ru-123')
+	assert.equal(breedKey('new-en-123'), 'new-en-123')
 })

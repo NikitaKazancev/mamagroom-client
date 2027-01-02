@@ -7,7 +7,7 @@ import { Icon } from './icon'
 
 import { initialSplit, workFor } from './work'
 
-export function Comparison({ breed, clear, copy }: { copy: Copy; breed: Breed; clear: () => void }) {
+export function Comparison({ breed, clear, copy, ratesUnavailable }: { ratesUnavailable: boolean; copy: Copy; breed: Breed; clear: () => void }) {
 	const ru = breed.language === 'ru',
 		pair = workFor(breed)
 	const [pos, setPos] = useState(initialSplit)
@@ -66,12 +66,14 @@ export function Comparison({ breed, clear, copy }: { copy: Copy; breed: Breed; c
 					<h3 id='subject'>{breed.name}</h3>
 					<p id='technique'>{breed.workText ?? copy.exampleText}</p>
 				</div>
-				<a href='#picked' onClick={clear} id='backRates' className='btn outline'>
-					{copy.backPrices} <Icon name='up' />
-				</a>
-				<small id='breedHint'>
-					{copy.sameBreed}
-				</small>
+				{!ratesUnavailable && (
+					<>
+						<a href='#picked' onClick={clear} id='backRates' className='btn outline'>
+							{copy.backPrices} <Icon name='up' />
+						</a>
+						<small id='breedHint'>{copy.sameBreed}</small>
+					</>
+				)}
 			</div>
 		</>
 	)

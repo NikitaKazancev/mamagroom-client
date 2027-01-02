@@ -45,6 +45,11 @@ const readOnce = cache(async function readOnce<T>(
 		tag: cookie || scope === 'private' ? undefined : tag,
 		timeout: scope === 'private' ? 5000 : 15000,
 	}, schema)
+	// Retry only a guest GET against a different origin, without credentials.
+	if (scope === 'anonymous' && url === apiUrl('constants/studio') && target !== url && !result.ok &&
+		(result.kind !== 'http' || result.status >= 500)) {
+		return send(url, { timeout: 5000 }, schema)
+	}
 	// An invalid 200 may already be in the Next fetch cache. Bypass it once.
 	if (!cookie && tag && !result.ok && result.status === 200 && result.kind === 'invalid-response') {
 		return send(target, {}, schema)

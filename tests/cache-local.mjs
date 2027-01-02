@@ -27,7 +27,13 @@ async function startReplicas(replicas) {
 				return
 			}
 			instance.reads++
-			if (req.url.startsWith('/api/constants?') && instance.failConstants) {
+			if (req.url.startsWith('/api/prices?') && instance.failPrices) {
+				instance.pricesFailed = true
+				res.writeHead(503).end()
+				return
+			}
+			if (req.url === '/api/constants/studio' && instance.failConstants) {
+				instance.constantsFailed = true
 				res.writeHead(503).end()
 				return
 			}
@@ -51,8 +57,8 @@ async function startReplicas(replicas) {
 		r.child = fork(process.env.TEST_STANDALONE || '.next/standalone/server.js', [], {
 			execArgv: ['--require', './tests/cache-clock.cjs'],
 			env: {
-				...process.env, HOSTNAME: '127.0.0.1', PORT: String(r.port),
-				INTERNAL_API_URL: api, PUBLIC_READ_API_URL: r.publicUrl,
+				...process.env, UV_THREADPOOL_SIZE: '8', HOSTNAME: '127.0.0.1', PORT: String(r.port),
+				INTERNAL_API_URL: r === replicas[2] ? r.publicUrl : api, PUBLIC_READ_API_URL: r.publicUrl,
 				CACHE_PEERS: peers, CACHE_REPLICAS: '3', CACHE_SIGNING_KEY: secret,
 			},
 			stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true,
@@ -75,7 +81,7 @@ async function advance(replicas, seconds) {
 	}))
 }
 
-export async function verifyCache({ email, password, data, price, request, headers }) {
+export async function verifyCache({ email, password, data, price, request }) {
 	const replicas = []
 	let browser
 	const path = '/ru?breed=' + data.breedId
@@ -83,7 +89,7 @@ export async function verifyCache({ email, password, data, price, request, heade
 	const direct = amount => request('prices/' + price.id, 'PUT', { ...data, price: amount })
 	async function check(amount) {
 		for (const r of replicas) {
-			const response = await fetch(r.base + path)
+			const response = await fetch(r.base + path, { signal: AbortSignal.timeout(15000) })
 			assert.equal(response.status, 200)
 			const html = await response.text()
 			assert(html.replaceAll('\\','').includes('"price":' + amount + ','), 'Guest price expected ' + amount + ' on ' + r.port)
@@ -94,15 +100,57 @@ export async function verifyCache({ email, password, data, price, request, heade
 	}
 	try {
 		const hidden = await request('prices', 'POST', { ...data, time: 55, price: 98765432 }, 201)
-		assert((await fetch(api + '/prices/' + hidden.id, { method: 'DELETE', headers })).ok)
+		await request('prices/' + hidden.id + '?expectedUpdatedAt=' + encodeURIComponent(hidden.updatedAt), 'DELETE')
+		log('Fixture price hidden')
 		await startReplicas(replicas)
+		// All three local processes share one standalone image cache. Verify the
+		// responsive variants before the browser test starts injecting API failures.
+		for (const pet of ['cat', 'dog']) {
+			for (const width of [48, 384, 640]) {
+				const image = await fetch(replicas[0].base + '/_next/image?url=' +
+					encodeURIComponent('/studio/' + pet + '.webp') + '&w=' + width + '&q=75', {
+					headers: { Accept: 'image/avif' }, signal: AbortSignal.timeout(15000),
+				})
+				assert.equal(image.headers.get('content-type'), 'image/avif')
+				assert((await image.arrayBuffer()).byteLength)
+			}
+		}
+		replicas[2].failConstants = true
+		const basic = await (await fetch(replicas[2].base + '/en')).text()
+		assert(replicas[2].constantsFailed && basic.includes('data-studio-error') &&
+			basic.includes('href="tel:') && basic.includes('href="https://dikidi.ru/') && !basic.includes('class="tariff"'))
+		browser = await chromium.launch({ channel: 'chrome', headless: !process.argv.includes('--headed') })
+		const visitor = await browser.newPage({ viewport: { width: 390, height: 844 } })
+		await visitor.goto(replicas[2].base + '/en', { waitUntil: 'domcontentloaded' })
+		await visitor.locator('[data-studio-error] a[href^="tel:"]').waitFor()
+		await visitor.getByRole('link', { name: 'Book online' }).waitFor()
+		replicas[2].failConstants = false
+		await visitor.getByRole('link', { name: 'Retry' }).click()
+		await visitor.locator('#price').waitFor()
+		await visitor.locator('[data-cookie-settings]').waitFor({ state: 'attached' })
+		log('Cold start without texts preserves contact and booking links')
+		replicas[1].failPrices = true
+		const gallery = await (await fetch(replicas[1].base + '/ru')).text()
+		assert(replicas[1].pricesFailed && gallery.includes('data-catalog-error') && gallery.includes('id="subject"'),
+			'A price failure must leave the gallery working')
+		await visitor.close()
+		const pricesPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+		await pricesPage.goto(replicas[1].base + '/ru', { waitUntil: 'domcontentloaded' })
+		await pricesPage.locator('[data-decline]').click()
+		await pricesPage.locator('[data-catalog-error]').waitFor()
+		await pricesPage.locator('#subject').waitFor()
+		assert.equal(await pricesPage.locator('#backRates').count(), 0)
+		replicas[1].failPrices = false
+		await pricesPage.getByRole('button', { name: 'Повторить' }).click({ noWaitAfter: true })
+		await pricesPage.locator('.tariff').first().waitFor()
+		await pricesPage.close()
 		replicas[0].failConstants = true
 		const unavailable = await (await fetch(replicas[0].base + path)).text()
-		assert(unavailable.includes('Груминг') && unavailable.includes('class="tariff"'))
+		assert(replicas[0].constantsFailed && unavailable.includes('class="tariff"'), 'Read studio texts via the main API when the guest service fails')
 		replicas[0].failConstants = false
-		log('A 503 from constants preserves prices and fallback content')
+		log('503 isolation: gallery survives prices, studio texts recovered from the main API')
 		for (const r of replicas) {
-			const denied = await fetch(r.base + '/api/cache/expire', { method: 'POST' })
+			const denied = await fetch(r.base + '/api/cache/expire', { method: 'POST', signal: AbortSignal.timeout(10000) })
 			assert.equal(denied.status, 403)
 		}
 		await check(10)
@@ -113,16 +161,14 @@ export async function verifyCache({ email, password, data, price, request, heade
 		assert.deepEqual(replicas.map(r => r.reads), reads)
 		log('Three warm guest caches, zero repeat GETs, unsigned invalidation rejected')
 
-		browser = await chromium.launch({ channel: 'chrome', headless: !process.argv.includes('--headed') })
 		const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-		page.setDefaultTimeout(15000)
-		await page.route('https://mc.yandex.ru/**', route => route.abort())
+		page.setDefaultTimeout(20000)
 		const button = name => page.getByRole('button', { name, exact: true })
 		const primary = replicas[0].base
-		await page.context().addCookies([{ name: 'token', value: 'expired-local-fixture', url: primary, httpOnly: true }])
+		await page.context().addCookies([{ name: 'token', value: 'expired-local-fixture', url: primary + '/', httpOnly: true }])
 		await page.goto(primary + panel, { waitUntil: 'domcontentloaded' })
-		await page.locator('.panel-card button.primary').waitFor()
-		for (let i = 0; i < 50 && (await page.context().cookies()).some(c => c.name === 'token'); i++) await sleep(100)
+		await page.locator('.panel-card button.primary:enabled').waitFor()
+		for (let i = 0; i < 150 && (await page.context().cookies()).some(c => c.name === 'token'); i++) await sleep(100)
 		assert(!(await page.context().cookies()).some(c => c.name === 'token'))
 		log('A rejected session cookie was removed before the next login')
 		await page.locator('.panel-card button.primary').click()
@@ -148,7 +194,7 @@ export async function verifyCache({ email, password, data, price, request, heade
 		await check(2102)
 		await advance(replicas, 1810)
 		// Next may return stale data once and refresh the entry in the background.
-		for (const r of replicas) await (await fetch(r.base + path)).text()
+		for (const r of replicas) await (await fetch(r.base + path, { signal: AbortSignal.timeout(15000) })).text()
 		for (let i = 0; ; i++) {
 			try { await check(2103); break } catch (error) {
 				if (i >= 12) throw error

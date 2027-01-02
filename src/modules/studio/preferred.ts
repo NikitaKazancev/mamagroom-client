@@ -2,7 +2,7 @@ import type { Breed } from '@/api/breed/breed.api'
 
 // Existing English bookmarks use the former translated row ID.
 export function breedKey(id: string) {
-	return id.replace(/^(demo|mg)-en-/, '$1-ru-')
+	return id.replace(/^(demo|mg|dikidi)-en-/, '$1-ru-')
 }
 
 export function preferred(breeds: Breed[], cat: boolean) {
