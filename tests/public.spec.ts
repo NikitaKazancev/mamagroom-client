@@ -114,6 +114,21 @@ test('a stroke gives both pets a single gentle squint unless motion is reduced',
 	await expect(eyes).toHaveCSS('opacity', '0')
 })
 
+test('responsive portraits support AVIF and WebP without altering gallery files', async ({request}) => {
+	for (const pet of ['cat', 'dog']) {
+		const url = '/_next/image?url=' + encodeURIComponent('/studio/' + pet + '.webp') + '&w=640&q=75'
+		const size: number[] = []
+		for (const format of ['image/avif', 'image/webp']) {
+			const image = await request.get(url, {headers: {Accept: format}})
+			expect(image.status()).toBe(200)
+			expect(image.headers()['content-type']).toContain(format)
+			expect(image.headers().vary?.toLowerCase()).toContain('accept')
+			size.push((await image.body()).length)
+		}
+		expect(size[0]).toBeLessThan(size[1])
+	}
+})
+
 test('second pet is decoded before the swap and both portraits are reused', async ({page}) => {
 	for (const first of ['dog', 'cat']) {
 		await page.goto(first === 'dog' ? '/ru' : '/en?pet=cats')

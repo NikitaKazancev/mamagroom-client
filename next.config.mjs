@@ -10,9 +10,9 @@ const nextConfig = {
 	devIndicators: false,
 	output: 'standalone',
 	images: {
-		// Local Nest serves images over loopback during development.
-		unoptimized: process.env.NODE_ENV === 'development' ||
-			process.env.NEXT_PUBLIC_API === 'http://localhost:8080/api',
+		// Static portraits use the same optimizer in dev and production.
+		// Photos served by Nest explicitly use unoptimized at their call sites.
+		formats: ['image/avif', 'image/webp'],
 		remotePatterns: [
 			{
 				protocol: 'https',
