@@ -14,6 +14,8 @@ import { sections } from './texts'
 import styles from './history.module.scss'
 
 const retired: Record<string, string> = {
+	historyGet: 'Просмотр истории', historyDelete: 'Очистка истории',
+	deleteMarkedForDeletion: 'Очистка корзины', constantDelete: 'Сброс текста',
 	userGet: 'Просмотр сотрудников', userPost: 'Добавление сотрудников',
 	userPut: 'Изменение сотрудников', userDelete: 'Отключение сотрудников',
 	breedPut: 'Изменение пород и фото', pricePut: 'Изменение цен',
@@ -86,7 +88,7 @@ type Result = Awaited<ReturnType<typeof readHistory>>
 type Position = { filter: HistoryFilter; cursors: string[] }
 const first: Position = { filter: {}, cursors: [] }
 
-export function History({ initial, canClean }: { initial: Result | null; canClean: boolean }) {
+export function History({ initial }: { initial: Result }) {
 	const [result, setResult] = useState(initial)
 	const [position, setPosition] = useState(first)
 	const [draft, setDraft] = useState<HistoryFilter>({})
@@ -95,7 +97,7 @@ export function History({ initial, canClean }: { initial: Result | null; canClea
 	const [pending, start] = useTransition()
 	const top = useRef<HTMLHeadingElement>(null)
 	const { filter, cursors } = position
-	const next = result?.ok && result.data.next
+	const next = result.ok && result.data.next
 
 	async function load(target: Position) {
 		const response = await readHistory({ ...target.filter, cursor: target.cursors.at(-1) })
@@ -105,7 +107,7 @@ export function History({ initial, canClean }: { initial: Result | null; canClea
 		top.current?.focus()
 	}
 	function navigate(filter: HistoryFilter, cursors: string[] = []) {
-		if (!initial || pending) return
+		if (pending) return
 		setPreview(undefined)
 		notify('')
 		start(async () => {
@@ -128,7 +130,7 @@ export function History({ initial, canClean }: { initial: Result | null; canClea
 			setPreview(undefined)
 			if (response?.ok) {
 				notify('История очищена. Удалено записей — ' + response.data.count)
-				if (initial) await load(first).catch(() => notify('История очищена. Обновите страницу для просмотра.'))
+				await load(first).catch(() => notify('История очищена. Обновите страницу для просмотра.'))
 			} else notify(response?.status === 409
 				? 'Состав журнала изменился. Проверьте количество ещё раз.'
 				: 'Очистка не подтверждена. Обновите страницу и проверьте журнал.')
@@ -144,19 +146,18 @@ export function History({ initial, canClean }: { initial: Result | null; canClea
 		<div className="panel-card">
 			<div className={styles.line}>
 				<h2>Журнал изменений</h2>
-				{canClean && <button className={styles.subtle} disabled={pending} onClick={() => preview ? setPreview(undefined) : review()}>
+				<button className={styles.subtle} disabled={pending} onClick={() => preview ? setPreview(undefined) : review()}>
 					<PiTrashBold aria-hidden />{preview ? 'Отмена' : 'Очистить историю'}
-				</button>}
+				</button>
 			</div>
-			{!initial && <p>Доступна только очистка записей старше года. Перед подтверждением вы увидите их количество.</p>}
-			{canClean && preview && <div className={styles.review} role="status">
+			{preview && <div className={styles.review} role="status">
 				{preview.count === 0 ? 'Записей старше года нет.' : <>
 					<p>Из всего журнала безвозвратно исчезнут записи до {stamp(preview.before)} МСК, независимо от фильтров. За последний год всё сохранится.</p>
 					<button className={styles.danger} disabled={pending} onClick={remove}>Удалить навсегда ({preview.count})</button>
 				</>}
 			</div>}
 			{message && <p role="status">{message}</p>}
-			{initial && <form onSubmit={event => { event.preventDefault(); navigate(draft) }}>
+			<form onSubmit={event => { event.preventDefault(); navigate(draft) }}>
 				<fieldset disabled={pending} className={styles.grid}>
 					{field('q', 'Объект', 'Название или ID')}
 					{field('actor', 'Автор', 'Имя или почта')}
@@ -171,9 +172,9 @@ export function History({ initial, canClean }: { initial: Result | null; canClea
 					<button className="primary" disabled={pending}>Показать</button>
 					<button type="button" className={styles.subtle} disabled={pending} onClick={() => navigate({})}>Сбросить</button>
 				</div>
-			</form>}
+			</form>
 		</div>
-		{initial && result && <div className="panel-card">
+		<div className="panel-card">
 			<div className={styles.line}>
 				<h2 ref={top} tabIndex={-1}>События</h2>
 				<button className={styles.subtle} disabled={pending} onClick={() => navigate(filter)}>
@@ -213,6 +214,6 @@ export function History({ initial, canClean }: { initial: Result | null; canClea
 				{next && <button className={styles.subtle} disabled={pending}
 					onClick={() => navigate(filter, [...cursors, next])}>Далее</button>}
 			</div>}
-		</div>}
+		</div>
 	</section>
 }

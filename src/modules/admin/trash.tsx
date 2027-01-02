@@ -5,7 +5,7 @@ import { previewTrash, emptyTrash } from '@/api/trash'
 
 type Preview = Extract<Awaited<ReturnType<typeof previewTrash>>, { ok: true }>['data']
 
-export function Trash({ ru, includeUsers }: { ru: boolean; includeUsers: boolean }) {
+export function Trash({ ru }: { ru: boolean }) {
 	const [snapshot, show] = useState<Preview>()
 	const [message, notify] = useState('')
 	const [confirmed, confirm] = useState(false)
@@ -49,7 +49,7 @@ export function Trash({ ru, includeUsers }: { ru: boolean; includeUsers: boolean
 	return (
 		<section className='panel-card trash' aria-busy={pending}>
 			<h2>{ru ? 'Окончательное удаление' : 'Permanent deletion'}</h2>
-			<p>{!includeUsers ? 'Очистка затронет только каталог и связанные цены. Отключённые сотрудники и история сохранятся.' : ru
+			<p>{ru
 				? 'Вместе с породами и процедурами удалятся связанные цены, вместе с пользователями — их сессии. История удалённых записей сохранится. В журнале появится итог очистки по типам данных.'
 				: 'Removing breeds and services also removes their prices. Deleted users lose their sessions. The log keeps the history of removed records and adds a summary of the totals by type.'}</p>
 			<button className='primary' disabled={pending} onClick={review}>
@@ -57,7 +57,7 @@ export function Trash({ ru, includeUsers }: { ru: boolean; includeUsers: boolean
 			</button>
 			{snapshot && (
 				<dl>
-					{(Object.keys(labels) as Array<keyof typeof labels>).filter(key => includeUsers || (key !== 'user' && key !== 'sessions')).map(key => (
+					{(Object.keys(labels) as Array<keyof typeof labels>).map(key => (
 						<div key={key}><dt>{labels[key]}</dt><dd>{snapshot.counts[key]}</dd></div>
 					))}
 				</dl>

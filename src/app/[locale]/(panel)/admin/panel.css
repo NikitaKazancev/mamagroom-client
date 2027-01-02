@@ -659,18 +659,6 @@ body.panel {
 .texts details[open] summary svg {transform: rotate(180deg)}
 .texts .data-row {gap: 16px; overflow-wrap: anywhere}
 .texts .data-row p {white-space: pre-line}
-.texts .text-reset {
-	padding: 14px;
-	margin-top: 12px;
-	background: var(--cream);
-	border-radius: 14px;
-}
-.texts .text-reset button {
-	padding: 10px 12px;
-	margin-top: 8px;
-	max-width: 100%;
-	white-space: normal;
-}
 .texts .data-row > button[data-editor] { flex: none; }
 @media (max-width: 520px) {
 	.texts .data-row { flex-wrap: wrap; gap: 8px; }

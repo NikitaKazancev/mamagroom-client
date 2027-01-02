@@ -137,14 +137,13 @@ try {
 		await verifyCache({ email, password, data, price, request })
 	} else {
 		await db.price.delete({ where: { id: price.id, breedId } })
-		for (const rights of [['historyGet'], ['historyDelete', 'constantDelete'], ['workText'], ['priceAmount']]) {
+		for (const rights of [['constantPut'], ['linkTelegram'], ['workText'], ['priceAmount']]) {
 			const credentials = { email: crypto.randomUUID() + '@example.test', password: crypto.randomUUID() }
 			const record = await request('users', 'POST', { ...credentials, roles: rights }, 201)
 			delegates.push({ id: record.id, ...credentials })
 			const session = await request('auth/login', 'POST', credentials, 201)
 			headers.Authorization = 'Bearer ' + session.token
-			const read = rights.includes('historyGet')
-			await request('history', 'GET', undefined, read ? 200 : 403)
+			await request('history', 'GET', undefined, 403)
 			if (rights.includes('workText')) {
 				const breed = await readRow('breeds', breedId)
 				const draft = { ...rules, expectedUpdatedAt: breed.updatedAt, workTextEn: 'Rules only' }
@@ -152,13 +151,14 @@ try {
 				assert.equal((await request(work, 'PUT', draft)).workTextEn, 'Rules only')
 				await request(work, 'PUT', draft, 409)
 			} else await request(work, 'PUT', rules, 403)
-			await request('history/cleanup', 'GET', undefined, rights.includes('historyDelete') ? 200 : 403)
-			await request('history/cleanup', 'DELETE', {}, rights.includes('historyDelete') ? 400 : 403)
+			await request('history/cleanup', 'GET', undefined, 403)
+			await request('history/cleanup', 'DELETE', {}, 403)
 			await request('delete-marked-for-deletion', 'GET', undefined, 403)
+			await request('delete-marked-for-deletion', 'DELETE', undefined, 403)
 			await request('users', 'GET', undefined, 403)
 			headers.Authorization = 'Bearer ' + token
 		}
-		process.stdout.write('All role keys and independent HTTP history permissions passed\n')
+		process.stdout.write('All role keys and admin-only history and trash HTTP checks passed\n')
 		const logout = await fetch(api + 'auth/logout', { method: 'POST', headers, redirect: 'error' })
 		assert(logout.ok)
 		process.stdout.write(

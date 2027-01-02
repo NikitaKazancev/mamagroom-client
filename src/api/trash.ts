@@ -18,12 +18,12 @@ const snapshot = z.object({
 })
 
 export async function previewTrash() {
-	const token = await access('deleteMarkedForDeletion')
+	const token = await access('fullAccess')
 	if (typeof token !== 'string') return token
 	return send(apiUrl(path), { token }, snapshot)
 }
 
 export async function emptyTrash(version: string) {
 	if (!revision.safeParse(version).success) return httpError(400)
-	return mutate(path, 'DELETE', undefined, 'deleteMarkedForDeletion', [...resources], version)
+	return mutate(path, 'DELETE', undefined, 'fullAccess', [...resources], version)
 }

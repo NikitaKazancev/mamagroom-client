@@ -152,7 +152,7 @@ export async function Texts() {
 	const [rows, links, roles] = await Promise.all([
 		constantApi.studioTranslations('private'), constantApi.messengers('private'), getRoles(),
 	])
-	return <TextGroups rows={rows} links={links} roles={roles} canEdit={roles.constantPut} canReset={roles.constantDelete} />
+	return <TextGroups rows={rows} links={links} roles={roles} />
 }
 
 export async function Services({ language }: { language: Language }) {

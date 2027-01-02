@@ -26,13 +26,9 @@ export const RoleName = {
 	procedureDelete: 'Пометить процедуру на удаление',
 	procedureRestore: 'Восстановить процедуру',
 	constantPut: 'Изменить текст',
-	constantDelete: 'Сбросить текст к исходному',
 	linkTelegram: 'Изменить ссылку на Telegram',
 	linkWhatsapp: 'Изменить ссылку на WhatsApp',
 	linkMax: 'Изменить ссылку на MAX',
-	deleteMarkedForDeletion: 'Проверять и очищать корзину каталога',
-	historyGet: 'Просматривать историю',
-	historyDelete: 'Очищать историю старше года',
 } as const
 
 export type Role = keyof typeof RoleName
@@ -44,9 +40,7 @@ export const roleGroups = {
 	'До и после': ['workText', 'workBefore', 'workAfter'],
 	'Цены и ссылки на запись': ['pricePost', 'priceProcedure', 'priceWeight', 'priceMaxWeight', 'priceTime', 'priceAmount', 'priceFrom', 'priceBilling', 'priceBooking', 'priceDelete', 'priceRestore'],
 	'Процедуры': ['procedurePost', 'procedureName', 'procedureDelete', 'procedureRestore'],
-	'Тексты': ['constantPut', 'constantDelete', 'linkTelegram', 'linkWhatsapp', 'linkMax'],
-	'Корзина': ['deleteMarkedForDeletion'],
-	'История': ['historyGet', 'historyDelete'],
+	'Тексты': ['constantPut', 'linkTelegram', 'linkWhatsapp', 'linkMax'],
 } satisfies Record<string, Role[]>
 
 export const editRoles = {

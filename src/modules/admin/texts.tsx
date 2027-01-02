@@ -1,10 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
-import { PiCaretDownBold, PiArrowCounterClockwiseBold } from 'react-icons/pi'
-import { resetStudioText } from '@/api/constant/constant.server'
-import { failureMessage } from '@/api/result'
+import { useState } from 'react'
+import { PiCaretDownBold } from 'react-icons/pi'
 import { STUDIO_NAMES } from '@/api/constant/constant.types'
 import { Settings } from '@/modules/settings/settings'
 import type { StudioText } from '@/api/constant/constant.api'
@@ -116,36 +113,14 @@ export const sections = {
 	},
 } satisfies Record<string, Partial<Record<CopyKey, string>>>
 
-type Row = StudioText & { updatedAt: string }
 const normalize = (s: string) => s.trim().toLowerCase().replaceAll('ё', 'е')
 
-export function TextGroups({ rows, links, roles, canEdit, canReset }: {
+export function TextGroups({ rows, links, roles }: {
 	rows: StudioText[]
 	links: MessengerSetting[]
 	roles: Roles
-	canEdit: boolean
-	canReset: boolean
 }) {
 	const [query, search] = useState('')
-	const [confirm, setConfirm] = useState<Row>()
-	const [error, setError] = useState('')
-	const [notice, setNotice] = useState('')
-	const [pending, start] = useTransition()
-	const router = useRouter()
-	function reset(row: Row) {
-		if (!canReset || pending || confirm?.updatedAt !== row.updatedAt || confirm.name !== row.name) return
-		setError('')
-		start(async () => {
-			const result = await resetStudioText(row.name, row.updatedAt).catch(() => null)
-			if (!result?.ok) {
-				setError(result ? failureMessage(result, 'Не удалось сбросить текст.') : 'Проверьте соединение и обновите страницу.')
-				return
-			}
-			setConfirm(undefined)
-			setNotice(result.cacheIncomplete ? 'Текст сброшен. Обновление сайта может занять до 30 минут.' : 'Исходный текст восстановлен на обоих языках.')
-			router.refresh()
-		})
-	}
 	const term = normalize(query)
 	const saved = new Map(rows.map(row => [row.name, row]))
 	const groups = Object.entries(sections).map(([title, labels], index) => {
@@ -154,8 +129,7 @@ export function TextGroups({ rows, links, roles, canEdit, canReset }: {
 			const text = saved.get(name)
 			if (!text) throw new Error('Missing studio text: ' + name)
 			const { value, valueEn, updatedAt } = text
-			const row = updatedAt ? { ...text, updatedAt } : undefined
-			return { name, label, value, valueEn, row }
+			return { name, label, value, valueEn, updatedAt }
 		}).filter(item => normalize([title, item.label, item.value, item.valueEn].join(' ')).includes(term))
 		return { title, items, index }
 	})
@@ -169,7 +143,6 @@ export function TextGroups({ rows, links, roles, canEdit, canReset }: {
 			<input type='search' aria-label='Поиск текстов' placeholder='Заголовок или фраза на любом языке'
 				value={query} onChange={event => search(event.target.value)} />
 			<p role='status'>{count ? 'Найдено · ' + count : 'Совпадений нет'}</p>
-			{notice && <p role='status'>{notice}</p>}
 			{contacts.length > 0 && (
 				<details key={'links' + Boolean(term)} open={!!term}>
 					<summary>Мессенджеры<small>{contacts.length}</small><PiCaretDownBold aria-hidden /></summary>
@@ -187,33 +160,16 @@ export function TextGroups({ rows, links, roles, canEdit, canReset }: {
 			{groups.map(({ title, items, index }) => items.length > 0 && (
 				<details key={title + Boolean(term)} open={!!term || index === 0}>
 					<summary>{title}<small>{items.length}</small><PiCaretDownBold aria-hidden /></summary>
-					{items.map(({ name, label, value, valueEn, row }) => (
+					{items.map(({ name, label, value, valueEn, updatedAt }) => (
 						<div key={name} className='data-row'>
 							<div>
 								<strong>{label}</strong>
 								<p>{value}</p>
 								<p lang='en' className='translation'>{valueEn}</p>
-								{canReset && row && confirm?.name === name && confirm.updatedAt === row.updatedAt && (
-									<div className='text-reset' role='group' aria-label='Подтверждение сброса'>
-										<strong>Вернуть исходный текст на обоих языках?</strong>
-										<p>{row.defaultValue}</p>
-										<p lang='en'>{row.defaultValueEn}</p>
-										{error && <p role='alert'>{error}</p>}
-										<button disabled={pending} onClick={() => setConfirm(undefined)}>Отмена</button>
-										<button className='primary' disabled={pending} onClick={() => reset(row)}>Вернуть исходный текст</button>
-									</div>
-								)}
 							</div>
-							{canEdit && (
+							{roles.constantPut && (
 								<Settings type='constant_long' formTitle={label} title={label}
-									data={{ create: !row, updatedAt: row?.updatedAt, type: 'studio', name, value, valueEn }} />
-							)}
-							{row && canReset && (
-								<button type='button' data-editor title='Сбросить текст' disabled={pending}
-									aria-label={'Сбросить текст · ' + label}
-									onClick={() => { setNotice(''); setError(''); setConfirm(row) }}>
-									<PiArrowCounterClockwiseBold aria-hidden />
-								</button>
+									data={{ create: !updatedAt, updatedAt: updatedAt ?? undefined, type: 'studio', name, value, valueEn }} />
 							)}
 						</div>
 					))}
