@@ -50,8 +50,8 @@ export function Trash({ ru }: { ru: boolean }) {
 		<section className='panel-card trash' aria-busy={pending}>
 			<h2>{ru ? 'Окончательное удаление' : 'Permanent deletion'}</h2>
 			<p>{ru
-				? 'Вместе с породами и процедурами удалятся связанные цены, вместе с пользователями — их сессии. История удалённых записей исчезнет. В журнале останется итог очистки по типам данных.'
-				: 'Removing breeds and services also removes their prices. Deleted users lose their sessions. The history of deleted records is removed. Only the totals by type remain in the log.'}</p>
+				? 'Вместе с породами и процедурами удалятся связанные цены, вместе с пользователями — их сессии. История удалённых записей сохранится. В журнале появится итог очистки по типам данных.'
+				: 'Removing breeds and services also removes their prices. Deleted users lose their sessions. The log keeps the history of removed records and adds a summary of the totals by type.'}</p>
 			<button className='primary' disabled={pending} onClick={review}>
 				{ru ? 'Проверить корзину' : 'Review trash'}
 			</button>

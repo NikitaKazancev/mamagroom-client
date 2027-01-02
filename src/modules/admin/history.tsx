@@ -58,7 +58,7 @@ function Changes({ item }: { item: HistoryItem }) {
 		{changes.map(([key, total]) => <li key={key}>{totals[key] ?? key} · {String(total)}</li>)}
 	</ul> : <p>Корзина была пуста.</p>
 	if (item.action === 'cleanup') return <p>Удалено записей до {stamp(String(item.changes.before))} МСК — {String(item.changes.deleted)}</p>
-	if (item.action === 'delete') return <p>Текст сброшен. Предыдущие значения удалены.</p>
+	if (!changes.length) return <p>{item.action === 'delete' ? 'Текст сброшен.' : 'Значения не изменились.'}</p>
 	const edit = item.action !== 'create'
 	return <table className={styles.changes}>
 		<thead><tr><th>Поле</th>{edit && <th>Было</th>}<th>Стало</th></tr></thead>

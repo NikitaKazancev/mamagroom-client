@@ -1,5 +1,5 @@
-import { Language } from '@/i18n/types'
-import { CamelToKebab } from '@/utils/types'
+import type { Language } from '@/i18n/types'
+import type { CamelToKebab } from '@/utils/types'
 
 export const CONSTANT_TYPES = {
 	studio: 'studio',

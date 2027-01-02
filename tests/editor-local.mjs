@@ -4,6 +4,8 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, unlinkSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { parseEnv } from 'node:util'
+import { studioCopy, copyKeys } from '../src/modules/studio/content.ts'
+import { CONSTANT_NAMES } from '../src/api/constant/constant.types.ts'
 
 const server = new URL('../../mamagroom-server/', import.meta.url)
 const requireServer = createRequire(new URL('package.json', server))
@@ -39,6 +41,13 @@ const user = await db.user.create({
 })
 let breedId
 try {
+	const defaults = Object.fromEntries(copyKeys.map(key => [CONSTANT_NAMES[key], {
+		value: studioCopy('ru', {})[key], value_en: studioCopy('en', {})[key],
+	}]))
+	const [snapshot] = await db.$queryRaw`
+		SELECT jsonb_object_agg(name, studio_text_default(name)) AS defaults
+		FROM unnest(string_to_array(${Object.keys(defaults).join(',')}, ',')) AS keys(name)`
+	assert.deepEqual(snapshot.defaults, defaults, 'Update studio_text_default in a new migration before publishing new default text')
 	const { token } = await request('auth/login', 'POST', { email, password }, 201)
 	headers.Authorization = 'Bearer ' + token
 	assert.equal((await request('auth/me')).id, user.id)
@@ -69,7 +78,7 @@ try {
 	assert(Math.abs(Date.parse(edits.items[0].happenedAt) - Date.now()) < 10000)
 	assert(!JSON.stringify(edits).includes(password))
 	await db.user.delete({ where: { id: helper.id } })
-	assert.equal((await request('history?objectId=' + helper.id)).items.length, 0)
+	assert.deepEqual((await request('history?objectId=' + helper.id)).items, edits.items)
 	const nameEn = 'English ' + name
 	breedId = (await request('breeds', 'POST', { name, nameEn, type: 'smallDog' }, 201)).id
 	assert.equal((await request('breeds/' + breedId + '?language=en')).name, nameEn)
@@ -129,7 +138,8 @@ try {
 			actorId: user.id, actor: email, objectId: name, entity: 'purge', action: 'purge',
 			label: 'Тест очистки ' + name, changes: { price: 4, breed: 1 },
 		} })
-		const fixture = { canCreateText, canCreateNav, email, password, breedId, name, image: png.toString('base64') }
+		const fixture = { canCreateText, canCreateNav, email, password, breedId, name, removedId: helper.id,
+			defaultIntro: defaults.intro.value, image: png.toString('base64') }
 		const result = spawnSync(
 			process.execPath,
 			[
@@ -156,7 +166,10 @@ try {
 } finally {
 	const pair = breedId ? await db.breed.findUnique({ where: { id: breedId } }) : null
 	await db.$transaction([
-		db.changeHistory.deleteMany({ where: { entity: 'purge', actorId: user.id, objectId: name } }),
+		// Only this disposable local fixture. No global retention or trash cleanup.
+		db.changeHistory.deleteMany({ where: { OR: [
+			{ actorId: user.id }, { entity: 'user', objectId: user.id },
+		] } }),
 		db.user.delete({ where: { id: user.id } }),
 		db.user.deleteMany({ where: { email: helperEmail } }),
 		db.procedure.deleteMany({ where: { name: 'Услуга ' + name } }),
