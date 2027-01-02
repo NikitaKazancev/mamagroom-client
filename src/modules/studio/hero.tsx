@@ -27,9 +27,15 @@ export function Phone() {
 	)
 }
 
-function Pet({ cat, swap, ru, copy }: { copy: Copy; cat: boolean; swap: () => void; ru: boolean }) {
-	const [pet, setPet] = useState<{ n: number; x: number; y: number }>()
-	const count = useRef(0)
+function Pet({ cat: requestedCat, swap, ru, copy }: { copy: Copy; cat: boolean; swap: () => void; ru: boolean }) {
+	// Keep both responsive images mounted. A slow swap must not blank the stage.
+	const [loaded, setLoaded] = useState({ dog: false, cat: false })
+	const [failed, setFailed] = useState({ dog: false, cat: false })
+	const waiting = requestedCat ? !loaded.cat && loaded.dog : !loaded.dog && loaded.cat
+	const cat = waiting ? !requestedCat : requestedCat
+	const [pet, setPet] = useState<{ cat: boolean; n: number; x: number; y: number }>()
+	if (pet && pet.cat !== cat) setPet(undefined)
+	const count = useRef({ cat, n: 0 })
 	useEffect(() => {
 		if (pet) {
 			const id = setTimeout(() => setPet(undefined), 2600)
@@ -38,8 +44,10 @@ function Pet({ cat, swap, ru, copy }: { copy: Copy; cat: boolean; swap: () => vo
 	}, [pet])
 	function stroke(e: MouseEvent<HTMLButtonElement>) {
 		const box = e.currentTarget.parentElement!.getBoundingClientRect()
+		if (count.current.cat !== cat) count.current = { cat, n: 0 }
 		setPet({
-			n: count.current++,
+			cat,
+			n: count.current.n++,
 			x: e.detail ? e.clientX - box.left : box.width / 2,
 			y: e.detail ? e.clientY - box.top : box.height / 2,
 		})
@@ -83,24 +91,29 @@ function Pet({ cat, swap, ru, copy }: { copy: Copy; cat: boolean; swap: () => vo
 				onClick={stroke}
 			>
 				<span className='portrait'>
-					<Image
-						id='portrait'
-						sizes='(max-width: 760px) 78vw, (max-width: 1300px) 42vw, 550px'
-						src={cat ? '/studio/cat.webp' : '/studio/dog.webp'}
-						width={1254}
-						height={1254}
-						loading='eager'
-						fetchPriority='high'
-						alt={
-							cat
-								? ru
-									? 'Котик Пломбир'
-									: 'Plombir the cat'
-								: ru
-									? 'Мальтипу Персик'
-									: 'Peach the Maltipoo'
-						}
-					/>
+					{(['dog', 'cat'] as const).map(kind => {
+						const isCat = kind === 'cat'
+						const active = cat === isCat
+						// Retry a failed background request when that portrait is requested.
+						const retry = failed[kind] && requestedCat === isCat
+						return (
+							<Image
+								key={retry ? kind + '-retry' : kind}
+								id={active ? 'portrait' : undefined}
+								data-portrait={kind}
+								aria-hidden={!active}
+								sizes='(max-width: 760px) 78vw, (max-width: 1300px) 42vw, 550px'
+								src={'/studio/' + kind + '.webp'}
+								width={1254}
+								height={1254}
+								loading='eager'
+								fetchPriority={requestedCat === isCat ? 'high' : 'low'}
+								onError={() => setFailed(prev => prev[kind] ? prev : { ...prev, [kind]: true })}
+								onLoad={() => setLoaded(prev => prev[kind] ? prev : { ...prev, [kind]: true })}
+								alt={isCat ? (ru ? 'Котик Пломбир' : 'Plombir the cat') : (ru ? 'Мальтипу Персик' : 'Peach the Maltipoo')}
+							/>
+						)
+					})}
 					<Image
 						className='blink'
 						data-stroked={!!pet}
@@ -128,10 +141,10 @@ function Pet({ cat, swap, ru, copy }: { copy: Copy; cat: boolean; swap: () => vo
 					/>
 				</svg>
 			</div>
-			<button id='swap' onClick={swap}>
-				<Image src={cat ? '/studio/dog.webp' : '/studio/cat.webp'} width={42} height={42} alt='' />
+			<button id='swap' aria-busy={waiting && !(requestedCat ? failed.cat : failed.dog)} onClick={swap}>
+				<Image src={requestedCat ? '/studio/dog.webp' : '/studio/cat.webp'} width={42} height={42} alt='' />
 				<span>
-					{cat ? copy.callDog : copy.callCat}
+					{requestedCat ? copy.callDog : copy.callCat}
 				</span>
 				<Icon name='arrow' />
 			</button>
@@ -291,7 +304,7 @@ export function Hero({
 						</a>
 					</div>
 				</div>
-				<Pet copy={copy} key={String(cat)} cat={cat} ru={ru} swap={swap} />
+				<Pet copy={copy} cat={cat} ru={ru} swap={swap} />
 			</div>
 			<Wave />
 		</section>

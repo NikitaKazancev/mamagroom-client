@@ -387,6 +387,11 @@ h1 span {
 	display: block;
 	position: relative;
 }
+[data-portrait][aria-hidden='true'] {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+}
 .blink {
 	/* Both eye details occupy the same crop in the original 1254 px portrait. */
 	position: absolute;
@@ -1888,7 +1893,7 @@ aside,
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	.portrait {
+	#portrait {
 		animation: appear 0.38s ease-out;
 	}
 	@keyframes appear {

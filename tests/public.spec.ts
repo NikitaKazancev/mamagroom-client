@@ -114,6 +114,57 @@ test('a stroke gives both pets a single gentle squint unless motion is reduced',
 	await expect(eyes).toHaveCSS('opacity', '0')
 })
 
+test('second pet is decoded before the swap and both portraits are reused', async ({page}) => {
+	for (const first of ['dog', 'cat']) {
+		await page.goto(first === 'dog' ? '/ru' : '/en?pet=cats')
+		if (await page.locator('[data-decline]').isVisible()) await page.locator('[data-decline]').click()
+		const other = first === 'dog' ? 'cat' : 'dog'
+		const images = page.locator('[data-portrait]')
+		await expect(images).toHaveCount(2)
+		await images.evaluateAll(nodes => Promise.all(nodes.map(el => (el as HTMLImageElement).decode())))
+		const active = page.locator('#portrait')
+		await expect(active).toHaveAttribute('data-portrait', first)
+		const alternate = page.locator('[data-portrait=' + other + ']')
+		await expect(alternate).toHaveAttribute('fetchpriority', 'low')
+		const original = await alternate.elementHandle()
+		for (const kind of [other, first, other]) {
+			await page.locator('#swap').click()
+			await expect(active).toHaveAttribute('data-portrait', kind)
+			await expect(active).toBeVisible()
+			expect(await active.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+		}
+		expect(await original!.evaluate(el => el.id)).toBe('portrait')
+	}
+})
+
+test('a late portrait never blanks the hero and can be requested again', async ({page}) => {
+	let release!: () => void
+	const hold = new Promise<void>(resolve => { release = resolve })
+	await page.route(url => url.pathname === '/studio/cat.webp' ||
+		(url.searchParams.get('url') === '/studio/cat.webp' && Number(url.searchParams.get('w')) > 128), async route => {
+		await hold
+		await route.continue()
+	})
+	try {
+		await page.goto('/ru', {waitUntil: 'domcontentloaded'})
+		await page.locator('[data-decline]').click()
+		const active = page.locator('#portrait')
+		await active.evaluate((el: HTMLImageElement) => el.decode())
+		await page.locator('#swap').click()
+		await expect(page.locator('#swap')).toHaveAttribute('aria-busy', 'true')
+		await expect(active).toHaveAttribute('data-portrait', 'dog')
+		await expect(active).toBeVisible()
+		await page.locator('#swap').click()
+		release()
+		await page.locator('[data-portrait=cat]').evaluate((el: HTMLImageElement) => el.decode())
+		await expect(active).toHaveAttribute('data-portrait', 'dog')
+		await page.locator('#swap').click()
+		await expect(active).toHaveAttribute('data-portrait', 'cat')
+	} finally {
+		release()
+	}
+})
+
 test('mobile menu, pet, booking and language', async ({ page, isMobile }) => {
 	await page.goto('/ru')
 	await page.locator('[data-decline]').click()
