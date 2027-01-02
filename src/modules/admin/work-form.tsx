@@ -10,6 +10,7 @@ import { PhotoCrop, readPhoto, exportPhoto } from './photo-crop'
 import styles from './photo-crop.module.scss'
 import type { Breed } from '@/api/breed/breed.api'
 import { saveWork } from '@/api/breed/work.server'
+import { notifySaved } from '@/utils/dynamics/toast'
 import { failureMessage } from '@/api/result'
 
 const labels = { before: 'До', after: 'После' }
@@ -79,7 +80,7 @@ export function WorkForm({ breed }: { breed: Breed }) {
 		try {
 			const result = await saveWork(breed.id, breed.updatedAt, data)
 			if (!result.ok) return setMessage(failureMessage(result, 'Проверьте поля и изображения.'))
-			if (result.cacheIncomplete) window.alert('Сохранено. Часть сайта обновится позже.')
+			notifySaved(result.cacheIncomplete)
 			router.refresh()
 		} catch {
 			setMessage('Проверьте результат перед повтором.')

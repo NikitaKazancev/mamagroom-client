@@ -6,7 +6,7 @@ import { useLocale } from 'next-intl'
 import { useRouter } from '@/i18n/routing'
 import { ExitIcon } from '@/ui/icons/exit/exit'
 import { Button } from '@/ui/button/button'
-import myToast from '@/utils/dynamics/toast'
+import { notifySaved } from '@/utils/dynamics/toast'
 import { compressImage } from '@/utils/functions'
 import styles from './settings-form.module.scss'
 
@@ -25,7 +25,7 @@ type Props = {
 
 export function SettingsForm({
 	children, save, validate, onFailure, image, actions,
-	submitLabel = 'Сохранить', success = 'Данные успешно сохранены',
+	submitLabel = 'Сохранить', success,
 }: Props) {
 	const en = useLocale() === 'en'
 	const dialog = useContext(DialogContext)
@@ -117,7 +117,7 @@ export function SettingsForm({
 				router.refresh()
 				close()
 			})
-			void myToast().then(toast => toast.success(result.cacheIncomplete ? 'Сохранено. Часть сайта обновится позже. Повторно сохранять не нужно.' : success)).catch(() => undefined)
+			notifySaved(result.cacheIncomplete, success)
 		} catch {
 			setError(en ? 'No response. Check the result before retrying.' : 'Нет ответа сервера. Проверьте изменения перед повторной отправкой.')
 		} finally {

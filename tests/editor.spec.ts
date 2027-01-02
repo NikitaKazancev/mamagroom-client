@@ -412,7 +412,10 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(page.getByText('Краткие правила стрижки')).toHaveCount(2)
 		await page.locator('[name=workText]').fill(name)
 		await page.locator('[name=workTextEn]').fill('English ' + name)
+		const saved = page.getByText('Данные успешно сохранены', { exact: true })
+		await expect(saved).toHaveCount(0)
 		await button('Сохранить').click()
+		await expect(saved).toBeVisible()
 		await expect(page.locator('[name=workText]')).toHaveValue(name)
 		await expect.poll(async () => (await (await page.request.get(
 			'http://localhost:8080/api/breeds/' + breedId
@@ -431,6 +434,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		await expect(dialog).toHaveCount(0)
 		await button('Сохранить').click()
 		await expect(page.locator('.work-editor [role=alert]')).toContainText('оба фото')
+		await expect(saved).toHaveCount(0)
 		for (const side of ['before', 'after']) {
 			const bytes = await page.evaluate(vertical => {
 				const c = document.createElement('canvas')
@@ -476,6 +480,7 @@ test('staff dashboard, price lifecycle, breed gallery and public price', async (
 		}
 		await expect(thumbs).toHaveCount(2)
 		await button('Сохранить').click()
+		await expect(saved).toBeVisible()
 		async function download(label: string) {
 			const downloading = page.waitForEvent('download')
 			await button('Скачать «' + label + '»').click()
